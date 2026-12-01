@@ -11,7 +11,7 @@ from services.postgres_db import get_db_connection
 
 router = APIRouter(prefix="/api/learning-delivery", tags=["Learning & Delivery"])
 UPLOAD_ROOT = Path(os.getenv("LEARNING_DELIVERY_UPLOAD_DIR", "uploads/learning_delivery")).resolve()
-ALLOWED_ROLES = {"company_admin", "department_head", "learning_delivery_head"}
+ALLOWED_ROLES = {"company_admin", "department_head", "learning_delivery_head", "employee"}
 
 
 def _company(user):
@@ -138,6 +138,47 @@ def overview(user=Depends(get_current_user)):
         {"id":r[0],"title":r[1],"status":r[2],"priority":r[3],"department":r[4],"requested_by":r[5],"created_at":r[6].isoformat() if r[6] else None,"updated_at":r[7].isoformat() if r[7] else None}
         for r in rows
     ]}
+
+
+@router.get("/my-trainings")
+def employee_trainings(user=Depends(get_current_user)):
+    if user.get("role") != "employee":
+        raise HTTPException(status_code=403, detail="Employee access only.")
+    company_id = _company(user)
+    department_id = int(user.get("department_id") or 0)
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT r.id, r.title, r.description, r.objectives, r.material_name,
+                       d.department_name, r.ld_deployment_approved_at
+                FROM learning_delivery_requests r
+                JOIN departments d ON d.id=r.department_id
+                WHERE r.company_id=%s AND r.department_id=%s
+                  AND r.status='published' AND r.material_path IS NOT NULL
+                ORDER BY r.ld_deployment_approved_at DESC, r.id DESC
+            """, (company_id, department_id))
+            rows=cur.fetchall()
+    return [{"id":r[0],"title":r[1],"description":r[2],"objectives":r[3],"material_name":r[4],"department":r[5],"published_at":r[6].isoformat() if r[6] else None} for r in rows]
+
+
+@router.get("/my-trainings/{request_id}/material")
+def employee_training_material(request_id: int, user=Depends(get_current_user)):
+    if user.get("role") != "employee":
+        raise HTTPException(status_code=403, detail="Employee access only.")
+    company_id = _company(user)
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT r.material_path, r.material_name
+                FROM learning_delivery_requests r
+                WHERE r.id=%s AND r.company_id=%s AND r.department_id=%s
+                  AND r.status='published' AND r.material_path IS NOT NULL
+            """, (request_id, company_id, int(user.get("department_id") or 0)))
+            row=cur.fetchone()
+    if not row or not Path(row[0]).is_file():
+        raise HTTPException(status_code=404, detail="Published training material not found.")
+    from fastapi.responses import FileResponse
+    return FileResponse(row[0], filename=row[1] or "training-material")
 
 
 @router.get("/requests")
