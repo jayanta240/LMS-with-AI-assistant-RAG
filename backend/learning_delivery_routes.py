@@ -114,6 +114,8 @@ def _history(cur, request_id, company_id, actor_id, action, note=""):
 
 @router.get("/overview")
 def overview(user=Depends(get_current_user)):
+    if user.get("role") not in {"company_admin","department_head","learning_delivery_head"}:
+        raise HTTPException(status_code=403, detail="This view is not available for this role.")
     company_id = _company(user)
     role = user.get("role")
     with get_db_connection() as conn:
@@ -183,6 +185,8 @@ def employee_training_material(request_id: int, user=Depends(get_current_user)):
 
 @router.get("/requests")
 def list_requests(user=Depends(get_current_user)):
+    if user.get("role") not in {"company_admin","department_head","learning_delivery_head"}:
+        raise HTTPException(status_code=403, detail="This view is not available for this role.")
     company_id = _company(user)
     role = user.get("role")
     with get_db_connection() as conn:
@@ -197,6 +201,8 @@ def list_requests(user=Depends(get_current_user)):
 
 @router.get("/requests/{request_id}")
 def request_detail(request_id: int, user=Depends(get_current_user)):
+    if user.get("role") not in {"company_admin","department_head","learning_delivery_head"}:
+        raise HTTPException(status_code=403, detail="This view is not available for this role.")
     company_id = _company(user)
     with get_db_connection() as conn:
         with conn.cursor() as cur:
@@ -279,6 +285,8 @@ async def upload_material(request_id: int, file: UploadFile = File(...), user=De
 @router.get("/requests/{request_id}/material")
 def download_material(request_id: int, user=Depends(get_current_user)):
     from fastapi.responses import FileResponse
+    if user.get("role") not in {"company_admin","department_head","learning_delivery_head"}:
+        raise HTTPException(status_code=403, detail="This material is not available for this role.")
     company_id = _company(user)
     with get_db_connection() as conn:
         with conn.cursor() as cur:
