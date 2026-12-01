@@ -195,6 +195,11 @@ const departmentMenu: MenuItem[] = [
 
 const employeeMenu: MenuItem[] = [
   {
+    name: "Learning & Delivery",
+    href: "/dashboard/learning-delivery",
+    icon: Workflow,
+  },
+  {
     name: "Certificate Requests",
     href: "/dashboard/certificate-approvals",
     icon: ClipboardList,
