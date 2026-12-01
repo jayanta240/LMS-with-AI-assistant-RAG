@@ -17,6 +17,7 @@ import {
   LogOut,
   FolderOpen,
   ClipboardList,
+  Workflow,
   X,
 } from "lucide-react";
 
@@ -116,6 +117,11 @@ const companyMenu: MenuItem[] = [
     icon: UserCog,
   },
   {
+    name: "Learning & Delivery",
+    href: "/dashboard/learning-delivery",
+    icon: Workflow,
+  },
+  {
     name: "Courses",
     href: "/dashboard/courses",
     icon: GraduationCap,
@@ -153,6 +159,11 @@ const departmentMenu: MenuItem[] = [
     name: "Assignment Approvals",
     href: "/dashboard/course-assignment-approvals",
     icon: ClipboardList,
+  },
+  {
+    name: "Learning & Delivery",
+    href: "/dashboard/learning-delivery",
+    icon: Workflow,
   },
   {
     name: "Audit Logs",
@@ -240,6 +251,8 @@ export default function Sidebar({
       setMenu(companyMenu);
     } else if (storedRole === "department_head") {
       setMenu(departmentMenu);
+    } else if (storedRole === "learning_delivery_head") {
+      setMenu([{ name: "Learning & Delivery", href: "/dashboard/learning-delivery", icon: Workflow }]);
     } else if (storedRole === "employee") {
       setMenu(employeeMenu);
     } else {
@@ -258,6 +271,9 @@ export default function Sidebar({
 
       case "department_head":
         return "Department Head";
+
+      case "learning_delivery_head":
+        return "Learning & Delivery Head";
 
       case "employee":
         return "Employee";
