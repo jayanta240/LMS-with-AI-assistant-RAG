@@ -18,7 +18,7 @@ const statusStyles: Record<string,string> = {
   department_material_approved:"bg-sky-50 text-sky-700", department_deployment_approved:"bg-violet-50 text-violet-700",
   material_uploaded:"bg-amber-50 text-amber-700"
 };
-type RequestItem = {id:number;title:string;status:string;priority:string;department:string;requested_by:string;created_at:string;updated_at:string;description?:string;objectives?:string;target_audience?:string;material_notes?:string;material_name?:string;department_review_note?:string;deployment_review_note?:string;history?:{action:string;note:string;actor:string;created_at:string}[]};
+type RequestItem = {id:number;title:string;status:string;priority:string;department:string;requested_by:string;requester_name?:string;created_at:string;updated_at:string;description?:string;objectives?:string;target_audience?:string;material_notes?:string;material_name?:string;department_review_note?:string;deployment_review_note?:string;history?:{action:string;note:string;actor:string;created_at:string}[]};
 type Department = {id:number;department_name:string};
 type User = {id:number;name:string;email:string;role:string};
 
