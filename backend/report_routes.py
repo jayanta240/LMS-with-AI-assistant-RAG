@@ -108,17 +108,47 @@ def download_report(
             if course_id is not None:
                 conditions.append("c.id = %s")
                 params.append(course_id)
-            if start_date:
-                conditions.append("e.assigned_at >= %s")
-                params.append(start_date)
-            if end_date:
-                # assigned_at is stored as ISO-formatted TEXT in the enrollments table.
-                # Compare against the next day's ISO date boundary to include the full end date.
-                end_exclusive = (
-                    datetime.strptime(end_date, "%Y-%m-%d") + timedelta(days=1)
-                ).strftime("%Y-%m-%d")
-                conditions.append("e.assigned_at < %s")
-                params.append(end_exclusive)
+            if start_date or end_date:
+                # Learning Analytics dates refer to learner activity, not course
+                # assignment. Match a learner/course when a lesson was completed
+                # or a SCORM attempt was active inside the selected date window.
+                activity_conditions = []
+                activity_params = []
+                if start_date:
+                    activity_conditions.append("activity_at >= %s")
+                    activity_params.append(start_date)
+                if end_date:
+                    end_exclusive = (
+                        datetime.strptime(end_date, "%Y-%m-%d") + timedelta(days=1)
+                    ).strftime("%Y-%m-%d")
+                    activity_conditions.append("activity_at < %s")
+                    activity_params.append(end_exclusive)
+                activity_window = " AND ".join(activity_conditions)
+                conditions.append(f"""
+                    (
+                        EXISTS (
+                            SELECT 1
+                            FROM lesson_progress lp_date
+                            WHERE lp_date.user_id = u.id
+                              AND lp_date.course_id = e.course_id
+                              AND lp_date.completed = 1
+                              AND lp_date.completed_at IS NOT NULL
+                              AND {activity_window.replace("activity_at", "lp_date.completed_at")}
+                        )
+                        OR EXISTS (
+                            SELECT 1
+                            FROM scorm_attempts sa_date
+                            JOIN scorm_packages sp_date ON sp_date.id = sa_date.package_id
+                            WHERE sa_date.user_id = u.id
+                              AND sa_date.company_id = u.company_id
+                              AND sp_date.course_id = e.course_id
+                              AND {activity_window.replace("activity_at", "sa_date.last_accessed_at")}
+                        )
+                    )
+                """)
+                # Each activity branch has the same date predicates.
+                params.extend(activity_params)
+                params.extend(activity_params)
 
             cursor.execute(
                 f"""
@@ -129,7 +159,7 @@ def download_report(
                     COALESCE(u.email, ''),
                     COALESCE(u.employee_id, ''),
                     COALESCE(c.title, ''),
-                    e.assigned_at,
+                    activity.last_activity_at,
                     COUNT(DISTINCT l.id) + COUNT(DISTINCT sp.id) AS total_learning_units,
                     COUNT(DISTINCT lp.lesson_id)
                         + COUNT(DISTINCT CASE
@@ -160,6 +190,24 @@ def download_report(
                 LEFT JOIN departments d ON d.id = u.department_id
                 LEFT JOIN enrollments e ON e.user_id = u.id
                 LEFT JOIN courses c ON c.id = e.course_id
+                LEFT JOIN LATERAL (
+                    SELECT MAX(activity_at) AS last_activity_at
+                    FROM (
+                        SELECT lp_activity.completed_at AS activity_at
+                        FROM lesson_progress lp_activity
+                        WHERE lp_activity.user_id = u.id
+                          AND lp_activity.course_id = c.id
+                          AND lp_activity.completed = 1
+                        UNION ALL
+                        SELECT sa_activity.last_accessed_at AS activity_at
+                        FROM scorm_attempts sa_activity
+                        JOIN scorm_packages sp_activity
+                          ON sp_activity.id = sa_activity.package_id
+                        WHERE sa_activity.user_id = u.id
+                          AND sa_activity.company_id = u.company_id
+                          AND sp_activity.course_id = c.id
+                    ) learner_activity
+                ) activity ON TRUE
                 LEFT JOIN lessons l ON l.course_id = c.id
                 LEFT JOIN lesson_progress lp
                     ON lp.lesson_id = l.id
@@ -174,7 +222,7 @@ def download_report(
                 WHERE {" AND ".join(conditions)}
                 GROUP BY
                     co.company_name, d.department_name, u.id, u.name,
-                    u.email, u.employee_id, c.id, c.title, e.assigned_at
+                    u.email, u.employee_id, c.id, c.title, activity.last_activity_at
                 ORDER BY co.company_name, d.department_name, u.name, c.title
                 """,
                 tuple(params),
@@ -191,7 +239,7 @@ def download_report(
     writer = csv.writer(output)
     writer.writerow([
         "Company", "Department", "Employee", "Email", "Employee ID",
-        "Course", "Assigned At", "Total Lessons", "Completed Lessons",
+        "Course", "Last Learning Activity", "Total Lessons", "Completed Lessons",
         "Completion %", "Learning Hours",
     ])
 
