@@ -133,7 +133,7 @@ def download_report(
                               AND lp_date.course_id = e.course_id
                               AND lp_date.completed = 1
                               AND lp_date.completed_at IS NOT NULL
-                              AND {activity_window.replace("activity_at", "lp_date.completed_at")}
+                              AND {activity_window.replace("activity_at", "lp_date.completed_at::timestamptz")}
                         )
                         OR EXISTS (
                             SELECT 1
