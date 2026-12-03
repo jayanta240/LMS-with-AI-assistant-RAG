@@ -133,6 +133,7 @@ export async function uploadVideos(
   const fileArray = Array.from(files);
 
   const uploaded: string[] = [];
+  const pending: string[] = [];
   const failed: {
     file: string;
     error: string;
@@ -317,6 +318,13 @@ export async function uploadVideos(
                */
 
               if (
+                Array.isArray(data?.pending) &&
+                data.pending.some((item: any) => item?.filename === file.name)
+              ) {
+
+                pending.push(file.name);
+
+              } else if (
                 Array.isArray(
                   data?.uploaded
                 ) &&
@@ -493,6 +501,8 @@ export async function uploadVideos(
       failed.length === 0,
 
     uploaded,
+
+    pending,
 
     failed,
   };
