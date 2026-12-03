@@ -21,11 +21,13 @@ const statusStyles: Record<string,string> = {
 type RequestItem = {id:number;title:string;status:string;priority:string;department:string;requested_by:string;requester_name?:string;created_at:string;updated_at:string;description?:string;objectives?:string;target_audience?:string;material_notes?:string;material_name?:string;department_review_note?:string;deployment_review_note?:string;history?:{action:string;note:string;actor:string;created_at:string}[]};
 type Department = {id:number;department_name:string};
 type User = {id:number;name:string;email:string;role:string};
+type AssistantUpload = {id:number;filename:string;visibility:"company"|"department";status:string;size_mb:number;created_at:string|null;department:string|null;uploaded_by:string};
 
 export default function LearningDeliveryPage() {
   const current = getCurrentUser();
   const role = typeof window !== "undefined" ? localStorage.getItem("role") || current.role : current.role;
   const [requests,setRequests] = useState<RequestItem[]>([]);
+  const [pendingUploads,setPendingUploads] = useState<AssistantUpload[]>([]);
   const [departments,setDepartments] = useState<Department[]>([]);
   const [users,setUsers] = useState<User[]>([]);
   const [selected,setSelected] = useState<RequestItem|null>(null);
@@ -61,6 +63,10 @@ export default function LearningDeliveryPage() {
       const data = await res.json();
       if(!res.ok) throw new Error(data?.detail || "Unable to load Learning & Delivery.");
       setRequests(Array.isArray(data.requests)?data.requests:[]);
+      const approvalsRes = await fetch(API+"/api/assistant-uploads/pending",{headers:headers()});
+      const approvalsData = await approvalsRes.json();
+      if(!approvalsRes.ok) throw new Error(approvalsData?.detail || "Unable to load AI knowledge approvals.");
+      setPendingUploads(Array.isArray(approvalsData)?approvalsData:[]);
       if(role==="company_admin") {
         const [deptData,userData] = await Promise.all([getDepartments(current.companyId),getUsers()]);
         setDepartments(Array.isArray(deptData)?deptData:[]);
@@ -80,6 +86,17 @@ export default function LearningDeliveryPage() {
   const openDetail = async (id:number) => {
     try { const res=await fetch(API+`/api/learning-delivery/requests/${id}`,{headers:headers()}); const data=await res.json(); if(!res.ok) throw new Error(data?.detail||"Unable to open requirement."); setSelected(data); setMaterialNotes(data.material_notes||""); setUploadFile(null); }
     catch(e:any){setError(e.message);}
+  };
+  const decideAssistantUpload = async (id:number, decision:"approve"|"reject") => {
+    setSaving(true);setError("");setSuccess("");
+    try {
+      const res=await fetch(API+`/api/assistant-uploads/${id}/decision`,{method:"POST",headers:headers(),body:JSON.stringify({decision,note:""})});
+      const data=await res.json();
+      if(!res.ok) throw new Error(data?.detail || "Could not update AI knowledge approval.");
+      setSuccess(decision==="approve" ? (data.status==="pending_learning_delivery" ? "Department approval recorded. Sent to Learning & Delivery for final approval." : "Approved content has been added to the AI knowledge base.") : "Upload rejected.");
+      await load();
+    } catch(e:any) { setError(e.message || "Approval action failed."); }
+    finally { setSaving(false); }
   };
   const submitRequirement = async () => {
     setSaving(true);setError("");setSuccess("");
@@ -134,6 +151,11 @@ export default function LearningDeliveryPage() {
       </div>
       {error&&<div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
       {success&&<div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{success}</div>}
+      {role!=="employee"&&<section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-100 p-5"><div className="flex items-center gap-2"><ShieldCheck size={18} className="text-indigo-600"/><h2 className="font-semibold text-slate-900">AI Assistant knowledge approvals</h2></div><p className="mt-1 text-sm text-slate-500">Company and Department uploads stay out of the AI knowledge base until the required approvals are complete.</p></div>
+        {pendingUploads.length===0?<div className="px-5 py-8 text-center text-sm text-slate-500">No AI knowledge uploads are waiting for your approval.</div>:<div className="divide-y divide-slate-100">{pendingUploads.map(item=><div key={item.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="font-semibold text-slate-900">{item.filename}</span><span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">{item.status==="pending_department"?"Department Head review":"Learning & Delivery review"}</span></div><p className="mt-1 text-xs text-slate-500">{item.visibility==="company"?"Company-wide":item.department||"Department"} · Uploaded by {item.uploaded_by} · {item.size_mb} MB</p></div>
+          <div className="flex shrink-0 gap-2">{((role==="department_head"&&item.status==="pending_department")||(role==="learning_delivery_head"&&item.status==="pending_learning_delivery"))&&<><button disabled={saving} onClick={()=>void decideAssistantUpload(item.id,"reject")} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 disabled:opacity-50">Reject</button><button disabled={saving} onClick={()=>void decideAssistantUpload(item.id,"approve")} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Approve</button></>}</div></div>)}</div>}
+      </section>}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[["All requirements",requests.length,Activity],["In preparation", (counts.submitted||0)+(counts.material_in_preparation||0)+(counts.material_revision_requested||0),Clock3],["Awaiting approvals",(counts.material_ready_for_review||0)+(counts.material_uploaded||0)+(counts.department_deployment_approved||0),ShieldCheck],["Published",counts.published||0,CheckCircle2]].map(([label,value,Icon]:any)=><div key={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm font-medium text-slate-500">{label}</span><span className="rounded-xl bg-indigo-50 p-2 text-indigo-600"><Icon size={18}/></span></div><div className="mt-3 text-3xl font-bold text-slate-900">{value}</div></div>)}
       </div>
