@@ -11,6 +11,7 @@ from scorm_routes import router as scorm_router, init_scorm_db
 from bookmark_routes import router as bookmark_router, init_bookmark_db
 from learner_notes_routes import router as learner_notes_router, init_learner_notes_db
 from learning_delivery_routes import router as learning_delivery_router, init_learning_delivery_db
+from assistant_upload_approval_routes import router as assistant_upload_approval_router, init_assistant_upload_approval_db, stage_assistant_upload
 from config import settings
 from services.certificate_expiry_reminder_service import process_due_certificate_expiry_reminders
 import asyncio
@@ -190,6 +191,7 @@ app.include_router(scorm_router)
 app.include_router(bookmark_router)
 app.include_router(learner_notes_router)
 app.include_router(learning_delivery_router)
+app.include_router(assistant_upload_approval_router)
 
 # Lightweight diagnostics: log only slow API requests. Never log query
 # strings, request bodies, authorization headers, or personal data.
@@ -297,6 +299,7 @@ def startup():
     init_bookmark_db()
     init_learner_notes_db()
     init_learning_delivery_db()
+    init_assistant_upload_approval_db()
     init_password_reset_db()
     print("🚀 Initializing Qdrant...")
     init_qdrant()
@@ -1343,8 +1346,30 @@ async def upload(
     from services.document_processor import process_document
 
     role = current_user.get("role")
-    if role != "company_admin":
-        raise HTTPException(status_code=403, detail="Only Company Admins can upload assistant content.")
+
+    # Company and Department knowledge is staged for approval. It is not
+    # embedded or searchable until the required approvals are complete.
+    if visibility in {"company", "department"}:
+        staged = []
+        failed = []
+        for pending_file in files:
+            try:
+                staged.append(stage_assistant_upload(pending_file, visibility, department_id, current_user))
+            except HTTPException as exc:
+                failed.append({"file": pending_file.filename, "error": exc.detail})
+            except Exception as exc:
+                _perf_logger.exception("Assistant upload staging failed")
+                failed.append({"file": pending_file.filename, "error": "Could not stage this file for approval."})
+        return {
+            "success": len(failed) == 0,
+            "uploaded": [],
+            "pending": staged,
+            "failed": failed,
+            "message": "Company and Department files remain unavailable to the AI Assistant until approval is complete."
+        }
+
+    if role not in {"company_admin", "department_head"}:
+        raise HTTPException(status_code=403, detail="Only Company Admins or Department Heads can upload course content.")
 
     # =================================================
     # GET COMPANY / USER FROM AUTHENTICATED USER
