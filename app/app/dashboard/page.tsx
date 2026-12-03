@@ -197,7 +197,7 @@ export default function DashboardPage() {
   useEffect(() => {
 
     async function loadStats() {
-      if (localStorage.getItem("role") === "learning_delivery_head") {
+      if (["learning_delivery_head", "learning_delivery_agent"].includes(localStorage.getItem("role") || "")) {
         setLoading(false);
         return;
       }
