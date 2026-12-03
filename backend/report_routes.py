@@ -193,7 +193,7 @@ def download_report(
                 LEFT JOIN LATERAL (
                     SELECT MAX(activity_at) AS last_activity_at
                     FROM (
-                        SELECT lp_activity.completed_at AS activity_at
+                        SELECT lp_activity.completed_at::timestamptz AS activity_at
                         FROM lesson_progress lp_activity
                         WHERE lp_activity.user_id = u.id
                           AND lp_activity.course_id = c.id
