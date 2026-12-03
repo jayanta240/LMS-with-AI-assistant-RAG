@@ -665,6 +665,11 @@ ${diagnosis.solution}
           : [];
 
 
+      const pending =
+        Array.isArray(response?.pending)
+          ? response.pending
+          : [];
+
       const failed =
         Array.isArray(
           response?.failed
@@ -707,7 +712,22 @@ ${diagnosis.solution}
       // SUCCESS MESSAGE
       // -----------------------------------------------------
 
-      if (
+      if (pending.length > 0 && failed.length === 0) {
+
+        setUploadMessage(
+          `${pending.length} file${pending.length === 1 ? "" : "s"} submitted for approval. They will become available to the AI Assistant after approval.`
+        );
+
+      } else if (
+        pending.length > 0 &&
+        failed.length > 0
+      ) {
+
+        setUploadMessage(
+          `${pending.length} submitted for approval, ${failed.length} failed.`
+        );
+
+      } else if (
         uploaded.length > 0 &&
         failed.length === 0
       ) {
