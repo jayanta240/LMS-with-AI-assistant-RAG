@@ -96,7 +96,7 @@ class ApprovalDecision(BaseModel):
 @router.get("/pending")
 def pending_uploads(user=Depends(get_current_user)):
     role = user.get("role")
-    if role not in {"company_admin", "department_head", "learning_delivery_head"}:
+    if role not in {"company_admin", "department_head", "learning_delivery_head", "learning_delivery_agent"}:
         raise HTTPException(status_code=403, detail="You cannot view upload approvals.")
     company_id = user.get("company_id")
     if not company_id:
@@ -113,7 +113,7 @@ def pending_uploads(user=Depends(get_current_user)):
                     WHERE a.company_id=%s AND a.department_id=%s AND a.status='pending_department'
                     ORDER BY a.created_at DESC
                 """, (company_id, int(user.get("department_id") or 0)))
-            elif role == "learning_delivery_head":
+            elif role == "learning_delivery_head", "learning_delivery_agent":
                 cur.execute("""
                     SELECT a.id,a.filename,a.visibility,a.status,a.size_mb,a.created_at,
                            d.department_name,u.name
@@ -147,7 +147,7 @@ def decide_upload(upload_id: int, payload: ApprovalDecision, user=Depends(get_cu
         raise HTTPException(status_code=400, detail="Decision must be approve or reject.")
     role = user.get("role")
     company_id = user.get("company_id")
-    if role not in {"department_head", "learning_delivery_head"} or not company_id:
+    if role not in {"department_head", "learning_delivery_head", "learning_delivery_agent"} or not company_id:
         raise HTTPException(status_code=403, detail="Only the relevant Department Head or Learning & Delivery Head can approve.")
     with get_db_connection() as conn:
         with conn.cursor() as cur:
