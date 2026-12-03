@@ -8,6 +8,8 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from pydantic import BaseModel, Field
 from services.auth_dependency import get_current_user
 from services.postgres_db import get_db_connection
+from services.auth_service import hash_password
+from services.user_db import create_user
 
 router = APIRouter(prefix="/api/learning-delivery", tags=["Learning & Delivery"])
 UPLOAD_ROOT = Path(os.getenv("LEARNING_DELIVERY_UPLOAD_DIR", "uploads/learning_delivery")).resolve()
@@ -63,6 +65,12 @@ def init_learning_delivery_db():
             """)
             cur.execute("CREATE INDEX IF NOT EXISTS idx_ld_requests_company_status ON learning_delivery_requests(company_id, status, updated_at DESC)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_ld_requests_department ON learning_delivery_requests(company_id, department_id)")
+
+
+class LearningDeliveryAgentCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=160)
+    email: str = Field(min_length=5, max_length=254)
+    password: str = Field(min_length=8, max_length=128)
 
 
 class RequirementCreate(BaseModel):
@@ -342,18 +350,63 @@ def decision(request_id: int, payload: ReviewDecision, user=Depends(get_current_
     return {"success":True,"status":new_status}
 
 
-@router.post("/users/{user_id}/assign-head")
-def assign_learning_delivery_head(user_id: int, user=Depends(get_current_user)):
+@router.get("/agent")
+def get_learning_delivery_agent(user=Depends(get_current_user)):
     company_id = _company(user)
     if user.get("role") != "company_admin":
-        raise HTTPException(status_code=403,detail="Only Company Admin can assign the Learning & Delivery Head.")
+        raise HTTPException(status_code=403, detail="Only Company Admin can view the Learning & Delivery Agent account.")
     with get_db_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT id,role FROM users WHERE id=%s AND company_id=%s",(user_id,company_id))
-            target=cur.fetchone()
-            if not target:
-                raise HTTPException(status_code=404,detail="User not found in your company.")
-            cur.execute("UPDATE users SET role='employee', department_id=NULL, department_head_id=NULL WHERE company_id=%s AND role='learning_delivery_head' AND id<>%s",(company_id,user_id))
-            cur.execute("UPDATE users SET role='learning_delivery_head',department_id=NULL,department_head_id=NULL WHERE id=%s AND company_id=%s",(user_id,company_id))
-            cur.execute("UPDATE learning_delivery_requests SET assigned_ld_head=%s WHERE company_id=%s AND status NOT IN ('published')",(user_id,company_id))
-    return {"success":True,"user_id":user_id}
+            cur.execute("""
+                SELECT id, name, email, created_at
+                FROM users
+                WHERE company_id=%s AND role='learning_delivery_head'
+                ORDER BY id DESC
+                LIMIT 1
+            """, (company_id,))
+            row = cur.fetchone()
+    if not row:
+        return None
+    return {"id": row[0], "name": row[1], "email": row[2], "created_at": row[3]}
+
+
+@router.post("/agent")
+def create_learning_delivery_agent(payload: LearningDeliveryAgentCreate, user=Depends(get_current_user)):
+    company_id = _company(user)
+    if user.get("role") != "company_admin":
+        raise HTTPException(status_code=403, detail="Only Company Admin can create the Learning & Delivery Agent.")
+    name = payload.name.strip()
+    email = payload.email.strip().lower()
+    password = payload.password
+    if not name or not email or any(ch.isspace() for ch in email):
+        raise HTTPException(status_code=422, detail="Enter a valid name and email address.")
+    if "@" not in email or "." not in email.rsplit("@", 1)[-1]:
+        raise HTTPException(status_code=422, detail="Enter a valid email address.")
+    if len(password) < 8 or password.isspace():
+        raise HTTPException(status_code=422, detail="Password must be at least 8 characters long.")
+
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM users WHERE LOWER(email)=LOWER(%s) LIMIT 1", (email,))
+            if cur.fetchone():
+                raise HTTPException(status_code=409, detail="An account with this email already exists.")
+            cur.execute("SELECT id FROM users WHERE company_id=%s AND role='learning_delivery_head' LIMIT 1", (company_id,))
+            if cur.fetchone():
+                raise HTTPException(status_code=409, detail="A Learning & Delivery Agent account already exists for this company. Contact support if you need to replace it.")
+
+    user_id = create_user(
+        name=name,
+        email=email,
+        password_hash=hash_password(password),
+        role="learning_delivery_head",
+        company_id=company_id,
+        department_id=None,
+    )
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                UPDATE learning_delivery_requests
+                SET assigned_ld_head=%s
+                WHERE company_id=%s AND status NOT IN ('published')
+            """, (user_id, company_id))
+    return {"success": True, "user_id": user_id, "name": name, "email": email, "role": "learning_delivery_head"}
