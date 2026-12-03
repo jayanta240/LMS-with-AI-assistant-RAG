@@ -26,6 +26,7 @@ type AssistantUpload = {id:number;filename:string;visibility:"company"|"departme
 export default function LearningDeliveryPage() {
   const current = getCurrentUser();
   const role = typeof window !== "undefined" ? localStorage.getItem("role") || current.role : current.role;
+  const isLearningDeliveryAgent = role === "learning_delivery_agent" || role === "learning_delivery_head";
   const [requests,setRequests] = useState<RequestItem[]>([]);
   const [pendingUploads,setPendingUploads] = useState<AssistantUpload[]>([]);
   const [departments,setDepartments] = useState<Department[]>([]);
@@ -149,10 +150,10 @@ export default function LearningDeliveryPage() {
     if(!selected)return;const res=await fetch(API+`/api/learning-delivery/requests/${selected.id}/material`,{headers:{Authorization:`Bearer ${token()}`}});if(!res.ok){const d=await res.json();setError(d?.detail||"Download failed.");return;}const blob=await res.blob();const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=selected.material_name||"training-material";a.click();URL.revokeObjectURL(url);
   };
   const canCreate = role==="department_head";
-  const canPrepare = role==="learning_delivery_head" && selected && ["submitted","material_in_preparation","material_revision_requested"].includes(selected.status);
+  const canPrepare = isLearningDeliveryAgent && selected && ["submitted","material_in_preparation","material_revision_requested"].includes(selected.status);
   const canUpload = role==="company_admin" && selected?.status==="department_material_approved";
   const canDeptReview = role==="department_head" && selected && ["material_ready_for_review","material_uploaded"].includes(selected.status);
-  const canFinalApprove = role==="learning_delivery_head" && selected?.status==="department_deployment_approved";
+  const canFinalApprove = isLearningDeliveryAgent && selected?.status==="department_deployment_approved";
 
   return <DashboardLayout>
     <div className="space-y-6">
@@ -168,7 +169,7 @@ export default function LearningDeliveryPage() {
       {role!=="employee"&&<section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-100 p-5"><div className="flex items-center gap-2"><ShieldCheck size={18} className="text-indigo-600"/><h2 className="font-semibold text-slate-900">AI Assistant knowledge approvals</h2></div><p className="mt-1 text-sm text-slate-500">Company and Department uploads stay out of the AI knowledge base until the required approvals are complete.</p></div>
         {pendingUploads.length===0?<div className="px-5 py-8 text-center text-sm text-slate-500">No AI knowledge uploads are waiting for your approval.</div>:<div className="divide-y divide-slate-100">{pendingUploads.map(item=><div key={item.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="font-semibold text-slate-900">{item.filename}</span><span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">{item.status==="pending_department"?"Department Head review":"Learning & Delivery review"}</span></div><p className="mt-1 text-xs text-slate-500">{item.visibility==="company"?"Company-wide":item.department||"Department"} · Uploaded by {item.uploaded_by} · {item.size_mb} MB</p></div>
-          <div className="flex shrink-0 gap-2">{((role==="department_head"&&item.status==="pending_department")||(role==="learning_delivery_head"&&item.status==="pending_learning_delivery"))&&<><button disabled={saving} onClick={()=>void decideAssistantUpload(item.id,"reject")} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 disabled:opacity-50">Reject</button><button disabled={saving} onClick={()=>void decideAssistantUpload(item.id,"approve")} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Approve</button></>}</div></div>)}</div>}
+          <div className="flex shrink-0 gap-2">{((role==="department_head"&&item.status==="pending_department")||(isLearningDeliveryAgent&&item.status==="pending_learning_delivery"))&&<><button disabled={saving} onClick={()=>void decideAssistantUpload(item.id,"reject")} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 disabled:opacity-50">Reject</button><button disabled={saving} onClick={()=>void decideAssistantUpload(item.id,"approve")} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Approve</button></>}</div></div>)}</div>}
       </section>}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[["All requirements",requests.length,Activity],["In preparation", (counts.submitted||0)+(counts.material_in_preparation||0)+(counts.material_revision_requested||0),Clock3],["Awaiting approvals",(counts.material_ready_for_review||0)+(counts.material_uploaded||0)+(counts.department_deployment_approved||0),ShieldCheck],["Published",counts.published||0,CheckCircle2]].map(([label,value,Icon]:any)=><div key={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm font-medium text-slate-500">{label}</span><span className="rounded-xl bg-indigo-50 p-2 text-indigo-600"><Icon size={18}/></span></div><div className="mt-3 text-3xl font-bold text-slate-900">{value}</div></div>)}
