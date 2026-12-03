@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
 
@@ -146,6 +147,7 @@ function SectionCard({
 
 
 export default function DashboardPage() {
+  const router = useRouter();
 
   /* ==========================================================
      ROLE
@@ -182,8 +184,11 @@ export default function DashboardPage() {
       localStorage.getItem("role") || "";
 
     setRole(storedRole);
+    if (storedRole === "learning_delivery_head") {
+      router.replace("/dashboard/learning-delivery");
+    }
 
-  }, []);
+  }, [router]);
 
   /* ==========================================================
      LOAD DASHBOARD STATS
@@ -192,6 +197,10 @@ export default function DashboardPage() {
   useEffect(() => {
 
     async function loadStats() {
+      if (localStorage.getItem("role") === "learning_delivery_head") {
+        setLoading(false);
+        return;
+      }
 
       try {
 
@@ -258,6 +267,17 @@ export default function DashboardPage() {
   const aiMessages =
     stats.ai_messages ?? 0;
 
+
+  if (role === "learning_delivery_head") {
+    return (
+      <DashboardLayout>
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <h1 className="text-2xl font-bold text-slate-900">Learning &amp; Delivery Workspace</h1>
+          <p className="mt-2 text-sm text-slate-500">Opening your company’s Learning &amp; Delivery approvals.</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   if (loading) {
     return (
