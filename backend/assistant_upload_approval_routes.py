@@ -113,7 +113,7 @@ def pending_uploads(user=Depends(get_current_user)):
                     WHERE a.company_id=%s AND a.department_id=%s AND a.status='pending_department'
                     ORDER BY a.created_at DESC
                 """, (company_id, int(user.get("department_id") or 0)))
-            elif role == "learning_delivery_head", "learning_delivery_agent":
+            elif role in {"learning_delivery_head", "learning_delivery_agent"}:
                 cur.execute("""
                     SELECT a.id,a.filename,a.visibility,a.status,a.size_mb,a.created_at,
                            d.department_name,u.name
