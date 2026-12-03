@@ -216,14 +216,15 @@ export default function ReportSettings({ role }: { role: string }) {
 
             <div className="mb-3 grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="report-start-date" className="mb-1 block text-xs font-medium text-slate-600">From date</label>
+                <label htmlFor="report-start-date" className="mb-1 block text-xs font-medium text-slate-600">Activity from</label>
                 <input id="report-start-date" type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="w-full rounded-lg border border-slate-200 px-2 py-2 text-sm text-slate-700" />
               </div>
               <div>
-                <label htmlFor="report-end-date" className="mb-1 block text-xs font-medium text-slate-600">To date</label>
+                <label htmlFor="report-end-date" className="mb-1 block text-xs font-medium text-slate-600">Activity to</label>
                 <input id="report-end-date" type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="w-full rounded-lg border border-slate-200 px-2 py-2 text-sm text-slate-700" />
               </div>
             </div>
+            <p className="mb-3 text-[11px] text-slate-500">Date filters use lesson completion and SCORM learning activity dates, not course assignment dates.</p>
 
             {role === "department_head" && (
               <p className="mb-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600"><Building2 size={14} className="mr-1 inline" />Report is limited to your assigned department.</p>
