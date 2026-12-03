@@ -130,23 +130,47 @@ def download_report(
                     COALESCE(u.employee_id, ''),
                     COALESCE(c.title, ''),
                     e.assigned_at,
-                    COUNT(DISTINCT l.id) AS total_lessons,
-                    COUNT(DISTINCT lp.lesson_id) AS completed_lessons,
-                    COALESCE((
-                        SELECT SUM(lt.seconds)
-                        FROM learning_time lt
-                        WHERE lt.user_id = u.id AND lt.course_id = c.id
-                    ), 0) AS learning_seconds
+                    COUNT(DISTINCT l.id) + COUNT(DISTINCT sp.id) AS total_learning_units,
+                    COUNT(DISTINCT lp.lesson_id)
+                        + COUNT(DISTINCT CASE
+                            WHEN sa.completion_status IN ('completed', 'passed')
+                             AND COALESCE(sa.success_status, 'unknown') <> 'failed'
+                            THEN sp.id
+                          END) AS completed_learning_units,
+                    (
+                        COALESCE((
+                            SELECT SUM(lt.seconds)
+                            FROM learning_time lt
+                            WHERE lt.user_id = u.id AND lt.course_id = c.id
+                        ), 0)
+                        +
+                        COALESCE((
+                            SELECT SUM(
+                                split_part(a.total_time, ':', 1)::numeric * 3600
+                                + split_part(a.total_time, ':', 2)::numeric * 60
+                                + split_part(a.total_time, ':', 3)::numeric
+                            )
+                            FROM scorm_attempts a
+                            INNER JOIN scorm_packages p ON p.id = a.package_id
+                            WHERE a.user_id = u.id AND p.course_id = c.id
+                        ), 0)
+                    ) AS learning_seconds
                 FROM users u
                 LEFT JOIN companies co ON co.id = u.company_id
                 LEFT JOIN departments d ON d.id = u.department_id
-                INNER JOIN enrollments e ON e.user_id = u.id
-                INNER JOIN courses c ON c.id = e.course_id
+                LEFT JOIN enrollments e ON e.user_id = u.id
+                LEFT JOIN courses c ON c.id = e.course_id
                 LEFT JOIN lessons l ON l.course_id = c.id
                 LEFT JOIN lesson_progress lp
                     ON lp.lesson_id = l.id
                    AND lp.user_id = u.id
+                   AND lp.course_id = c.id
                    AND lp.completed = 1
+                LEFT JOIN scorm_packages sp ON sp.course_id = c.id
+                LEFT JOIN scorm_attempts sa
+                    ON sa.package_id = sp.id
+                   AND sa.user_id = u.id
+                   AND sa.company_id = u.company_id
                 WHERE {" AND ".join(conditions)}
                 GROUP BY
                     co.company_name, d.department_name, u.id, u.name,
@@ -156,6 +180,12 @@ def download_report(
                 tuple(params),
             )
             rows = cursor.fetchall()
+
+    if not rows:
+        raise HTTPException(
+            status_code=404,
+            detail="No employees matched this report scope and filter selection. Try clearing the course, employee, or date filters.",
+        )
 
     output = io.StringIO(newline="")
     writer = csv.writer(output)
