@@ -121,6 +121,9 @@ export default function LoginPage() {
         case "learning_delivery_head":
           router.push("/dashboard/learning-delivery");
           break;
+        case "learning_delivery_agent":
+          router.push("/dashboard/learning-delivery");
+          break;
 
         case "employee":
           router.push("/learning");
