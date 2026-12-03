@@ -119,7 +119,7 @@ export default function LoginPage() {
           break;
 
         case "learning_delivery_head":
-          router.push("/dashboard");
+          router.push("/dashboard/learning-delivery");
           break;
 
         case "employee":
