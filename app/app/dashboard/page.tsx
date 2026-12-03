@@ -184,7 +184,7 @@ export default function DashboardPage() {
       localStorage.getItem("role") || "";
 
     setRole(storedRole);
-    if (storedRole === "learning_delivery_head") {
+    if ((storedRole === "learning_delivery_head" || storedRole === "learning_delivery_agent")) {
       router.replace("/dashboard/learning-delivery");
     }
 
@@ -268,7 +268,7 @@ export default function DashboardPage() {
     stats.ai_messages ?? 0;
 
 
-  if (role === "learning_delivery_head") {
+  if ((role === "learning_delivery_head" || role === "learning_delivery_agent")) {
     return (
       <DashboardLayout>
         <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
