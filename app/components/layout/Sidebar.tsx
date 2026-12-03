@@ -256,7 +256,7 @@ export default function Sidebar({
       setMenu(companyMenu);
     } else if (storedRole === "department_head") {
       setMenu(departmentMenu);
-    } else if (storedRole === "learning_delivery_head") {
+    } else if ((storedRole === "learning_delivery_head" || storedRole === "learning_delivery_agent")) {
       setMenu([{ name: "Learning & Delivery", href: "/dashboard/learning-delivery", icon: Workflow }]);
     } else if (storedRole === "employee") {
       setMenu(employeeMenu);
@@ -279,6 +279,9 @@ export default function Sidebar({
 
       case "learning_delivery_head":
         return "Learning & Delivery Head";
+
+      case "learning_delivery_agent":
+        return "Learning & Delivery Agent";
 
       case "employee":
         return "Employee";
