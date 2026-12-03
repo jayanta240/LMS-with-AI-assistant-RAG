@@ -152,16 +152,18 @@ def decide_upload(upload_id: int, payload: ApprovalDecision, user=Depends(get_cu
     with get_db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT id,company_id,department_id,filename,file_path,visibility,status
+                SELECT id,uploaded_by,company_id,department_id,filename,file_path,visibility,status
                 FROM assistant_upload_approvals WHERE id=%s AND company_id=%s FOR UPDATE
             """, (upload_id, company_id))
             row = cur.fetchone()
             if not row:
                 raise HTTPException(status_code=404, detail="Pending upload not found.")
-            _, _, department_id, filename, file_path, visibility, status = row
+            _, uploaded_by, _, department_id, filename, file_path, visibility, status = row
             if role == "department_head":
                 if visibility != "department" or status != "pending_department" or int(user.get("department_id") or 0) != int(department_id or 0):
                     raise HTTPException(status_code=403, detail="This upload is not awaiting your department's approval.")
+                if int(uploaded_by) == int(user["user_id"]):
+                    raise HTTPException(status_code=403, detail="You cannot approve your own Department knowledge upload.")
                 if payload.decision == "reject":
                     cur.execute("UPDATE assistant_upload_approvals SET status='rejected',department_review_by=%s,department_review_note=%s,updated_at=NOW() WHERE id=%s",
                                 (user["user_id"], payload.note.strip(), upload_id))
