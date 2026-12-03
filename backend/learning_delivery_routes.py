@@ -193,7 +193,7 @@ def employee_training_material(request_id: int, user=Depends(get_current_user)):
 
 @router.get("/requests")
 def list_requests(user=Depends(get_current_user)):
-    if user.get("role") not in {"company_admin","department_head","learning_delivery_head"}:
+    if user.get("role") not in {"company_admin","department_head","learning_delivery_head","learning_delivery_agent"}:
         raise HTTPException(status_code=403, detail="This view is not available for this role.")
     company_id = _company(user)
     role = user.get("role")
@@ -209,7 +209,7 @@ def list_requests(user=Depends(get_current_user)):
 
 @router.get("/requests/{request_id}")
 def request_detail(request_id: int, user=Depends(get_current_user)):
-    if user.get("role") not in {"company_admin","department_head","learning_delivery_head"}:
+    if user.get("role") not in {"company_admin","department_head","learning_delivery_head","learning_delivery_agent"}:
         raise HTTPException(status_code=403, detail="This view is not available for this role.")
     company_id = _company(user)
     with get_db_connection() as conn:
@@ -293,7 +293,7 @@ async def upload_material(request_id: int, file: UploadFile = File(...), user=De
 @router.get("/requests/{request_id}/material")
 def download_material(request_id: int, user=Depends(get_current_user)):
     from fastapi.responses import FileResponse
-    if user.get("role") not in {"company_admin","department_head","learning_delivery_head"}:
+    if user.get("role") not in {"company_admin","department_head","learning_delivery_head","learning_delivery_agent"}:
         raise HTTPException(status_code=403, detail="This material is not available for this role.")
     company_id = _company(user)
     with get_db_connection() as conn:
@@ -390,7 +390,7 @@ def create_learning_delivery_agent(payload: LearningDeliveryAgentCreate, user=De
             cur.execute("SELECT id FROM users WHERE LOWER(email)=LOWER(%s) LIMIT 1", (email,))
             if cur.fetchone():
                 raise HTTPException(status_code=409, detail="An account with this email already exists.")
-            cur.execute("SELECT id FROM users WHERE company_id=%s AND role='learning_delivery_head' LIMIT 1", (company_id,))
+            cur.execute("SELECT id FROM users WHERE company_id=%s AND role='learning_delivery_agent' LIMIT 1", (company_id,))
             if cur.fetchone():
                 raise HTTPException(status_code=409, detail="A Learning & Delivery Agent account already exists for this company. Contact support if you need to replace it.")
 
