@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import { getDepartments, getUsers } from "@/lib/course-api";
+import { getDepartments } from "@/lib/course-api";
 import { getCurrentUser } from "@/lib/current-user";
 import { Activity, ArrowRight, CheckCircle2, Clock3, FileUp, GraduationCap, Plus, RefreshCw, Search, ShieldCheck, UploadCloud, Workflow, X } from "lucide-react";
 
@@ -20,7 +20,7 @@ const statusStyles: Record<string,string> = {
 };
 type RequestItem = {id:number;title:string;status:string;priority:string;department:string;requested_by:string;requester_name?:string;created_at:string;updated_at:string;description?:string;objectives?:string;target_audience?:string;material_notes?:string;material_name?:string;department_review_note?:string;deployment_review_note?:string;history?:{action:string;note:string;actor:string;created_at:string}[]};
 type Department = {id:number;department_name:string};
-type User = {id:number;name:string;email:string;role:string};
+type Agent = {id:number;name:string;email:string;created_at?:string};
 type AssistantUpload = {id:number;filename:string;visibility:"company"|"department";status:string;size_mb:number;created_at:string|null;department:string|null;uploaded_by:string};
 
 export default function LearningDeliveryPage() {
@@ -29,7 +29,10 @@ export default function LearningDeliveryPage() {
   const [requests,setRequests] = useState<RequestItem[]>([]);
   const [pendingUploads,setPendingUploads] = useState<AssistantUpload[]>([]);
   const [departments,setDepartments] = useState<Department[]>([]);
-  const [users,setUsers] = useState<User[]>([]);
+  const [agent,setAgent] = useState<Agent|null>(null);
+  const [agentName,setAgentName] = useState("");
+  const [agentEmail,setAgentEmail] = useState("");
+  const [agentPassword,setAgentPassword] = useState("");
   const [selected,setSelected] = useState<RequestItem|null>(null);
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
@@ -45,7 +48,6 @@ export default function LearningDeliveryPage() {
   const [departmentId,setDepartmentId] = useState("");
   const [materialNotes,setMaterialNotes] = useState("");
   const [uploadFile,setUploadFile] = useState<File|null>(null);
-  const [headUserId,setHeadUserId] = useState("");
 
   const token = () => typeof window !== "undefined" ? localStorage.getItem("token") || "" : "";
   const headers = () => ({Authorization:`Bearer ${token()}`,"Content-Type":"application/json"});
@@ -68,9 +70,14 @@ export default function LearningDeliveryPage() {
       if(!approvalsRes.ok) throw new Error(approvalsData?.detail || "Unable to load AI knowledge approvals.");
       setPendingUploads(Array.isArray(approvalsData)?approvalsData:[]);
       if(role==="company_admin") {
-        const [deptData,userData] = await Promise.all([getDepartments(current.companyId),getUsers()]);
+        const [deptData,agentRes] = await Promise.all([
+          getDepartments(current.companyId),
+          fetch(API+"/api/learning-delivery/agent",{headers:headers()})
+        ]);
+        const agentData = await agentRes.json();
+        if(!agentRes.ok) throw new Error(agentData?.detail || "Unable to load the Learning & Delivery Agent account.");
         setDepartments(Array.isArray(deptData)?deptData:[]);
-        setUsers(Array.isArray(userData)?userData.filter((u:User)=>u.role==="employee" || u.role==="learning_delivery_head"):[]);
+        setAgent(agentData || null);
       }
       if(role==="department_head") {
         const deptData = await getDepartments(current.companyId);
@@ -121,10 +128,17 @@ export default function LearningDeliveryPage() {
     try{const res=await fetch(API+`/api/learning-delivery/requests/${selected.id}/decision`,{method:"POST",headers:headers(),body:JSON.stringify({decision,note:stageNote})});const data=await res.json();if(!res.ok)throw new Error(data?.detail||"Approval action failed.");setSuccess("Workflow updated successfully.");await load();await openDetail(selected.id);}
     catch(e:any){setError(e.message);}finally{setSaving(false);}
   };
-  const assignHead = async () => {
-    if(!headUserId)return;setSaving(true);setError("");
-    try{const res=await fetch(API+`/api/learning-delivery/users/${headUserId}/assign-head`,{method:"POST",headers:headers()});const data=await res.json();if(!res.ok)throw new Error(data?.detail||"Could not assign Learning & Delivery Head.");setSuccess("Learning & Delivery Head assigned for this company.");await load();}
-    catch(e:any){setError(e.message);}finally{setSaving(false);}
+  const createAgent = async () => {
+    setSaving(true);setError("");setSuccess("");
+    try {
+      const res=await fetch(API+"/api/learning-delivery/agent",{method:"POST",headers:headers(),body:JSON.stringify({name:agentName,email:agentEmail,password:agentPassword})});
+      const data=await res.json();
+      if(!res.ok) throw new Error(data?.detail||"Could not create the Learning & Delivery Agent account.");
+      setAgent({id:data.user_id,name:data.name,email:data.email});
+      setAgentName("");setAgentEmail("");setAgentPassword("");
+      setSuccess("Learning & Delivery Agent account created. Share the login credentials securely with the agent.");
+    } catch(e:any) { setError(e.message); }
+    finally { setSaving(false); }
   };
   const downloadEmployeeMaterial = async (id:number, filename:string) => {
     const res=await fetch(API+`/api/learning-delivery/my-trainings/${id}/material`,{headers:{Authorization:`Bearer ${token()}`}});
@@ -159,7 +173,25 @@ export default function LearningDeliveryPage() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[["All requirements",requests.length,Activity],["In preparation", (counts.submitted||0)+(counts.material_in_preparation||0)+(counts.material_revision_requested||0),Clock3],["Awaiting approvals",(counts.material_ready_for_review||0)+(counts.material_uploaded||0)+(counts.department_deployment_approved||0),ShieldCheck],["Published",counts.published||0,CheckCircle2]].map(([label,value,Icon]:any)=><div key={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm font-medium text-slate-500">{label}</span><span className="rounded-xl bg-indigo-50 p-2 text-indigo-600"><Icon size={18}/></span></div><div className="mt-3 text-3xl font-bold text-slate-900">{value}</div></div>)}
       </div>
-      {role==="company_admin"&&<section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-start gap-3"><div className="rounded-xl bg-violet-50 p-2.5 text-violet-700"><ShieldCheck size={20}/></div><div className="min-w-0 flex-1"><h2 className="font-semibold text-slate-900">Company Learning &amp; Delivery Head</h2><p className="mt-1 text-sm text-slate-500">Assign one existing company employee to coordinate learning delivery across every department.</p><div className="mt-4 flex flex-col gap-2 sm:flex-row"><select value={headUserId} onChange={e=>setHeadUserId(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="">Select an employee</option>{users.map(u=><option key={u.id} value={u.id}>{u.name} · {u.email}{u.role==="learning_delivery_head"?" (Current Head)":""}</option>)}</select><button disabled={!headUserId||saving} onClick={()=>void assignHead()} className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">Assign role</button></div></div></div></section>}
+      {role==="company_admin"&&<section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex items-start gap-3">
+          <div className="rounded-xl bg-violet-50 p-2.5 text-violet-700"><ShieldCheck size={20}/></div>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-semibold text-slate-900">Learning &amp; Delivery Agent Account</h2>
+            <p className="mt-1 text-sm text-slate-500">Create a separate account for the person responsible for preparing learning material and approving deployments. This does not change any employee account.</p>
+            {agent ? <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
+              <p className="text-sm font-semibold text-emerald-800">Agent account is active</p>
+              <p className="mt-1 text-sm text-slate-700">{agent.name} · {agent.email}</p>
+              <p className="mt-1 text-xs text-slate-500">This company already has a Learning &amp; Delivery Agent account.</p>
+            </div> : <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="text-sm font-medium text-slate-700">Agent name<input value={agentName} onChange={e=>setAgentName(e.target.value)} placeholder="Full name" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"/></label>
+              <label className="text-sm font-medium text-slate-700">Login email<input type="email" value={agentEmail} onChange={e=>setAgentEmail(e.target.value)} placeholder="agent@company.com" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"/></label>
+              <label className="text-sm font-medium text-slate-700 sm:col-span-2">Temporary password<input type="password" value={agentPassword} onChange={e=>setAgentPassword(e.target.value)} minLength={8} placeholder="At least 8 characters" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"/></label>
+              <div className="sm:col-span-2"><button disabled={saving||agentName.trim().length<2||!agentEmail.includes("@")||agentPassword.length<8} onClick={()=>void createAgent()} className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{saving?"Creating account...":"Create Learning & Delivery Agent"}</button></div>
+            </div>}
+          </div>
+        </div>
+      </section>}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-semibold text-slate-900">{role==="employee"?"Available training":"Training requirements"}</h2><p className="mt-1 text-sm text-slate-500">{role==="employee"?"Only training approved for deployment is available to you. Select an item to access the material.":"Track each request through review and deployment approval."}</p></div><div className="relative w-full sm:max-w-xs"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search requirements..." className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-indigo-400"/></div></div>
         {loading?<div className="space-y-3 p-6">{[1,2,3].map(i=><div key={i} className="h-16 animate-pulse rounded-xl bg-slate-100"/>)}</div>:filtered.length===0?<div className="px-6 py-16 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"><GraduationCap/></div><h3 className="mt-4 font-semibold text-slate-900">No training requirements yet</h3><p className="mt-1 text-sm text-slate-500">{canCreate?"Submit a department training need to start the workflow.":"New requirements will appear here when submitted."}</p></div>:<div className="divide-y divide-slate-100">{filtered.map(r=><button key={r.id} onClick={()=>role==="employee"?void downloadEmployeeMaterial(r.id,r.material_name||"training-material"):void openDetail(r.id)} className="flex w-full flex-col gap-3 px-5 py-4 text-left transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="font-semibold text-slate-900">{r.title}</span><span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusStyles[r.status]||"bg-slate-100 text-slate-600"}`}>{statusLabels[r.status]||r.status}</span></div><p className="mt-1 text-sm text-slate-500">{r.department} · Requested by {r.requested_by}</p></div><div className="flex items-center gap-3"><span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium capitalize text-slate-600">{role==="employee"?"Open material":r.priority+" priority"}</span>{role==="employee"?<FileUp size={17} className="text-indigo-600"/>:<ArrowRight size={17} className="text-slate-400"/>}</div></button>)}</div>}
