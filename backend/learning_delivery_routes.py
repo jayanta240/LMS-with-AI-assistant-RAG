@@ -13,7 +13,7 @@ from services.user_db import create_user
 
 router = APIRouter(prefix="/api/learning-delivery", tags=["Learning & Delivery"])
 UPLOAD_ROOT = Path(os.getenv("LEARNING_DELIVERY_UPLOAD_DIR", "uploads/learning_delivery")).resolve()
-ALLOWED_ROLES = {"company_admin", "department_head", "learning_delivery_head", "employee"}
+ALLOWED_ROLES = {"company_admin", "department_head", "learning_delivery_head", "learning_delivery_agent", "employee"}
 
 
 def _company(user):
@@ -122,7 +122,7 @@ def _history(cur, request_id, company_id, actor_id, action, note=""):
 
 @router.get("/overview")
 def overview(user=Depends(get_current_user)):
-    if user.get("role") not in {"company_admin","department_head","learning_delivery_head"}:
+    if user.get("role") not in {"company_admin","department_head","learning_delivery_head","learning_delivery_agent"}:
         raise HTTPException(status_code=403, detail="This view is not available for this role.")
     company_id = _company(user)
     role = user.get("role")
@@ -238,7 +238,7 @@ def create_requirement(payload: RequirementCreate, user=Depends(get_current_user
             cur.execute("SELECT id FROM departments WHERE id=%s AND company_id=%s", (payload.department_id, company_id))
             if not cur.fetchone() or int(user.get("department_id") or 0) != payload.department_id:
                 raise HTTPException(status_code=403, detail="You can submit requirements only for your own department.")
-            cur.execute("SELECT id FROM users WHERE company_id=%s AND role='learning_delivery_head' LIMIT 1", (company_id,))
+            cur.execute("SELECT id FROM users WHERE company_id=%s AND role IN ('learning_delivery_agent','learning_delivery_head') ORDER BY CASE WHEN role='learning_delivery_agent' THEN 0 ELSE 1 END, id DESC LIMIT 1", (company_id,))
             ld = cur.fetchone()
             cur.execute("""
                 INSERT INTO learning_delivery_requests
@@ -253,7 +253,7 @@ def create_requirement(payload: RequirementCreate, user=Depends(get_current_user
 @router.post("/requests/{request_id}/material-notes")
 def save_material_notes(request_id: int, payload: MaterialNotes, user=Depends(get_current_user)):
     company_id = _company(user)
-    if user.get("role") != "learning_delivery_head":
+    if user.get("role") not in {"learning_delivery_head", "learning_delivery_agent"}:
         raise HTTPException(status_code=403, detail="Only the Learning & Delivery Head can prepare training material.")
     with get_db_connection() as conn:
         with conn.cursor() as cur:
@@ -336,7 +336,7 @@ def decision(request_id: int, payload: ReviewDecision, user=Depends(get_current_
                     cur.execute("UPDATE learning_delivery_requests SET deployment_review_by=%s,deployment_review_note=%s,department_deployment_approved_at=NOW() WHERE id=%s",(actor,payload.note,request_id))
                 else:
                     raise HTTPException(status_code=409,detail="No Department Head approval is pending.")
-            elif role == "learning_delivery_head":
+            elif role in {"learning_delivery_head", "learning_delivery_agent"}:
                 if status != "department_deployment_approved":
                     raise HTTPException(status_code=409,detail="Department Head must approve deployment first.")
                 if payload.decision != "approve":
@@ -360,7 +360,7 @@ def get_learning_delivery_agent(user=Depends(get_current_user)):
             cur.execute("""
                 SELECT id, name, email, created_at
                 FROM users
-                WHERE company_id=%s AND role='learning_delivery_head'
+                WHERE company_id=%s AND role='learning_delivery_agent'
                 ORDER BY id DESC
                 LIMIT 1
             """, (company_id,))
@@ -398,7 +398,7 @@ def create_learning_delivery_agent(payload: LearningDeliveryAgentCreate, user=De
         name=name,
         email=email,
         password_hash=hash_password(password),
-        role="learning_delivery_head",
+        role="learning_delivery_agent",
         company_id=company_id,
         department_id=None,
     )
@@ -409,4 +409,4 @@ def create_learning_delivery_agent(payload: LearningDeliveryAgentCreate, user=De
                 SET assigned_ld_head=%s
                 WHERE company_id=%s AND status NOT IN ('published')
             """, (user_id, company_id))
-    return {"success": True, "user_id": user_id, "name": name, "email": email, "role": "learning_delivery_head"}
+    return {"success": True, "user_id": user_id, "name": name, "email": email, "role": "learning_delivery_agent"}
