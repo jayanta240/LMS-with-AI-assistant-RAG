@@ -217,6 +217,7 @@ export default function Sidebar({
   const pathname = usePathname();
 
   const { branding } = useBranding();
+  const { t } = useLanguage();
 
   const [menu, setMenu] =
     useState<MenuItem[]>([]);
@@ -269,22 +270,22 @@ export default function Sidebar({
   const getRoleLabel = () => {
     switch (role) {
       case "super_admin":
-        return "Super Admin";
+        return t("Super Admin");
 
       case "company_admin":
-        return "Company Admin";
+        return t("Company Admin");
 
       case "department_head":
-        return "Department Head";
+        return t("Department Head");
 
       case "learning_delivery_head":
-        return "Learning & Delivery Head";
+        return t("Learning & Delivery Agent");
 
       case "learning_delivery_agent":
         return "Learning & Delivery Agent";
 
       case "employee":
-        return "Employee";
+        return t("Employee");
 
       default:
         return "User";
@@ -451,7 +452,7 @@ export default function Sidebar({
 
             return (
               <Link
-                key={item.name}
+                key={t(item.name)}
                 href={item.href}
                 onClick={onClose}
                 style={
