@@ -24,6 +24,7 @@ import {
 import {
   useBranding,
 } from "@/components/providers/BrandThemeProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 
 type MenuItem = {
