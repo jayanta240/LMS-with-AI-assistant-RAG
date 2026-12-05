@@ -12,6 +12,7 @@ from bookmark_routes import router as bookmark_router, init_bookmark_db
 from learner_notes_routes import router as learner_notes_router, init_learner_notes_db
 from learning_delivery_routes import router as learning_delivery_router, init_learning_delivery_db
 from assistant_upload_approval_routes import router as assistant_upload_approval_router, init_assistant_upload_approval_db, stage_assistant_upload
+from user_preferences_routes import router as user_preferences_router, init_user_preferences_db
 from config import settings
 from services.certificate_expiry_reminder_service import process_due_certificate_expiry_reminders
 import asyncio
@@ -192,6 +193,7 @@ app.include_router(bookmark_router)
 app.include_router(learner_notes_router)
 app.include_router(learning_delivery_router)
 app.include_router(assistant_upload_approval_router)
+app.include_router(user_preferences_router)
 
 # Lightweight diagnostics: log only slow API requests. Never log query
 # strings, request bodies, authorization headers, or personal data.
@@ -300,6 +302,7 @@ def startup():
     init_learner_notes_db()
     init_learning_delivery_db()
     init_assistant_upload_approval_db()
+    init_user_preferences_db()
     init_password_reset_db()
     print("🚀 Initializing Qdrant...")
     init_qdrant()
