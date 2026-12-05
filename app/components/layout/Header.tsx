@@ -12,6 +12,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useBranding } from "@/components/providers/BrandThemeProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import LanguageSwitcher from "./LanguageSwitcher";
 import {
   getNotifications,
   markNotificationRead,
@@ -24,6 +26,7 @@ export default function Header({
   onMenuClick?: () => void;
 }) {
   const { branding } = useBranding();
+  const { t } = useLanguage();
   const router = useRouter();
 
   const [notifications, setNotifications] =
@@ -258,7 +261,8 @@ export default function Header({
           RIGHT
          ===================================================== */}
 
-      <div className="ml-2 flex shrink-0 items-center gap-1 sm:gap-4">
+      <div className="ml-2 flex min-w-0 shrink-0 items-center gap-1 sm:gap-4">
+        <LanguageSwitcher />
 
         {/* Calendar */}
 
@@ -273,7 +277,7 @@ export default function Header({
             hover:bg-slate-50
             hover:text-slate-900
           "
-          title="Calendar"
+          title={t("Calendar")}
         >
           <CalendarDays size={20} />
         </button>
@@ -298,7 +302,7 @@ export default function Header({
               hover:bg-slate-50
               hover:text-slate-900
             "
-            title="Notifications"
+            title={t("Notifications")}
             aria-expanded={notificationsOpen}
           >
             <Bell size={21} />
@@ -553,7 +557,7 @@ export default function Header({
           <button
             type="button"
             className="ml-1 hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-slate-700 sm:block"
-            title="Account menu"
+            title={t("Account menu")}
           >
             <span className="text-xs">
               ⌄
