@@ -13,7 +13,6 @@ import { useRouter } from "next/navigation";
 
 import { useBranding } from "@/components/providers/BrandThemeProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import LanguageSwitcher from "./LanguageSwitcher";
 import {
   getNotifications,
   markNotificationRead,
@@ -262,7 +261,6 @@ export default function Header({
          ===================================================== */}
 
       <div className="ml-2 flex min-w-0 shrink-0 items-center gap-1 sm:gap-4">
-        <LanguageSwitcher />
 
         {/* Calendar */}
 
