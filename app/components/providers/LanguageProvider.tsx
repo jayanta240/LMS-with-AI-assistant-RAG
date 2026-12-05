@@ -109,10 +109,40 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const userId = localStorage.getItem("user_id") || "guest";
     const saved = localStorage.getItem(`lms_language_${userId}`) as LanguageCode | null;
-    if (saved && SUPPORTED_LANGUAGES.some((item) => item.code === saved)) setLanguageState(saved);
-    setReady(true);
+    if (saved && SUPPORTED_LANGUAGES.some((item) => item.code === saved)) {
+      setLanguageState(saved);
+      document.documentElement.lang = saved;
+    }
+
+    const token = localStorage.getItem("token");
+    if (token) {
+      fetch("/api/user-preferences/language", {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      })
+        .then(async (response) => {
+          if (!response.ok) return null;
+          return response.json();
+        })
+        .then((data) => {
+          if (!active || !data?.language) return;
+          const serverLanguage = data.language as LanguageCode;
+          if (SUPPORTED_LANGUAGES.some((item) => item.code === serverLanguage)) {
+            setLanguageState(serverLanguage);
+            localStorage.setItem(`lms_language_${userId}`, serverLanguage);
+            document.documentElement.lang = serverLanguage;
+          }
+        })
+        .catch((error) => console.error("Could not load saved language preference:", error))
+        .finally(() => { if (active) setReady(true); });
+    } else {
+      setReady(true);
+    }
+
+    return () => { active = false; };
   }, []);
 
   const setLanguage = useCallback((next: LanguageCode) => {
@@ -120,6 +150,20 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const userId = localStorage.getItem("user_id") || "guest";
     localStorage.setItem(`lms_language_${userId}`, next);
     document.documentElement.lang = next;
+
+    const token = localStorage.getItem("token");
+    if (token) {
+      fetch("/api/user-preferences/language", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ language: next }),
+      }).then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      }).catch((error) => console.error("Could not save language preference:", error));
+    }
   }, []);
 
   useEffect(() => {
