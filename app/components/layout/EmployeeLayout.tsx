@@ -22,6 +22,7 @@ import {
 import {
   useBranding,
 } from "@/components/providers/BrandThemeProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export default function EmployeeLayout({
   children,
