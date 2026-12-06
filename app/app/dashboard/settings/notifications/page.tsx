@@ -1,10 +1,7 @@
 "use client";
 
-import {
+import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-  useEffect,
-  useState,
-} from "react";
 
 import type {
   ReactNode,
