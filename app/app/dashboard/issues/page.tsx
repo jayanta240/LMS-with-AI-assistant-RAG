@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export default function IssuesPage() {
+  const { t } = useLanguage();
+
 
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState("");
@@ -44,7 +47,7 @@ export default function IssuesPage() {
     <div className="p-8">
 
       <h1 className="text-3xl font-bold mb-6">
-        Issue Knowledge Base
+        {t("Issue Knowledge Base")}
       </h1>
 
       <div className="space-y-4 max-w-xl">
@@ -62,7 +65,7 @@ export default function IssuesPage() {
           onChange={(e) =>
             setProblem(e.target.value)
           }
-          placeholder="Problem Name"
+          placeholder={t("Problem Name")}
           className="w-full p-3 rounded bg-gray-800"
         />
 
@@ -71,7 +74,7 @@ export default function IssuesPage() {
           onChange={(e) =>
             setSolution(e.target.value)
           }
-          placeholder="Solution"
+          placeholder={t("Solution")}
           className="w-full p-3 rounded bg-gray-800 h-40"
         />
 
@@ -79,7 +82,7 @@ export default function IssuesPage() {
           onClick={handleSubmit}
           className="bg-green-600 px-5 py-3 rounded"
         >
-          Save Issue
+          {t("Save Issue")}
         </button>
 
       </div>
