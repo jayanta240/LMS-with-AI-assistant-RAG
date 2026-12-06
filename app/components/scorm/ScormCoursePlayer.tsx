@@ -187,9 +187,9 @@ export default function ScormCoursePlayer({ courseId }: { courseId: number }) {
     >
       <div className="flex items-center gap-2">
         <BookOpen size={20} className="text-amber-600" />
-        <h2 className="text-lg font-bold text-slate-900">{t(t("Interactive SCORM activities"))}</h2>
+        <h2 className="text-lg font-bold text-slate-900">{t("Interactive SCORM activities")}</h2>
       </div>
-      <p className="mt-1 text-sm text-slate-500">{t(t("Launch interactive training and save your progress to the LMS."))}</p>
+      <p className="mt-1 text-sm text-slate-500">{t("Launch interactive training and save your progress to the LMS.")}</p>
 
       {error && <p role="alert" className="mt-4 flex items-center gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-800"><AlertCircle size={17} />{error}</p>}
       {message && <p role="status" className="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 size={17} />{message}</p>}
