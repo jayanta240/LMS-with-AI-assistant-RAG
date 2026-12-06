@@ -289,12 +289,6 @@ export default function DashboardPage() {
     <DashboardLayout>
 
       <div className="space-y-6">
-
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-orange-200 bg-white px-4 py-3 shadow-sm">
-          <div>
-            <p className="text-sm font-semibold text-slate-900">Choose display language</p>
-            <p className="text-xs text-slate-500">This changes the language preference for your account</p>
-          </div>
           <LanguageSwitcher />
         </div>
 
