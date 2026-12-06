@@ -1,7 +1,6 @@
 "use client";
 
-import {
-  useEffect,
+import { useEffect,
   useState,
 } from "react";
 
@@ -9,6 +8,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import ScormPackageManager from "@/components/scorm/ScormPackageManager";
 
 import {
@@ -61,6 +61,8 @@ type Course = {
 
 
 export default function CourseDetails() {
+  const { t } = useLanguage();
+
 
   const params = useParams();
 
@@ -387,11 +389,11 @@ export default function CourseDetails() {
             />
 
             <h2 className="mt-4 text-xl font-bold text-slate-900">
-              Course not found
+              {t("Course not found")}
             </h2>
 
             <p className="mt-2 text-sm text-slate-500">
-              The requested course could not be loaded.
+              {t("The requested course could not be loaded.")}
             </p>
 
             <Link
@@ -414,7 +416,7 @@ export default function CourseDetails() {
 
               <ArrowLeft size={16} />
 
-              Back to Courses
+              {t("Back to Courses")}
 
             </Link>
 
@@ -456,7 +458,7 @@ export default function CourseDetails() {
 
           <ArrowLeft size={16} />
 
-          Back to Course Library
+          {t("Back to Course Library")}
 
         </Link>
 
@@ -506,7 +508,7 @@ export default function CourseDetails() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      Published
+                      {t("Published")}
                     </span>
                   </div>
 
@@ -532,7 +534,7 @@ export default function CourseDetails() {
                   <div>
 
                     <p className="text-xs text-slate-400">
-                      Lessons
+                      {t("Lessons")}
                     </p>
 
                     <p className="text-sm font-bold text-slate-900">
@@ -551,7 +553,7 @@ export default function CourseDetails() {
                 <div className="rounded-xl border border-slate-100 p-4">
 
                   <p className="text-xs text-slate-400">
-                    Created
+                    {t("Created")}
                   </p>
 
                   <p className="mt-1 text-sm font-semibold text-slate-800">
@@ -570,7 +572,7 @@ export default function CourseDetails() {
                 <div className="rounded-xl border border-slate-100 p-4">
 
                   <p className="text-xs text-slate-400">
-                    Content
+                    {t("Content")}
                   </p>
 
                   <p className="mt-1 text-sm font-semibold text-slate-800">
@@ -601,15 +603,15 @@ export default function CourseDetails() {
           <div>
 
             <p className="text-sm font-semibold text-amber-600">
-              Course Content
+              {t("Course Content")}
             </p>
 
             <h2 className="mt-1 text-2xl font-bold text-slate-900">
-              Lessons
+              {t("Lessons")}
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Organize the learning material for this course.
+              {t("Organize the learning material for this course.")}
             </p>
 
           </div>
@@ -643,7 +645,7 @@ export default function CourseDetails() {
   
               <Plus size={18} />
   
-              Add Lesson
+              {t("Add Lesson")}
   
             </button>
           )}
@@ -664,11 +666,11 @@ export default function CourseDetails() {
               <div>
 
                 <h3 className="text-base font-semibold text-slate-900">
-                  Add Lesson
+                  {t("Add Lesson")}
                 </h3>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  Select existing uploaded content and add it to this course.
+                  {t("Select existing uploaded content and add it to this course.")}
                 </p>
 
               </div>
@@ -701,7 +703,7 @@ export default function CourseDetails() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    Lesson Title
+                    {t("Lesson Title")}
                   </label>
 
                   <div className="relative">
@@ -718,7 +720,7 @@ export default function CourseDetails() {
                           e.target.value
                         )
                       }
-                      placeholder="e.g. Introduction to Workplace Safety"
+                      placeholder={t("e.g. Introduction to Workplace Safety")}
                       className="
                         h-11
                         w-full
@@ -747,7 +749,7 @@ export default function CourseDetails() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    Content Type
+                    {t("Content Type")}
                   </label>
 
                   <select
@@ -775,19 +777,19 @@ export default function CourseDetails() {
                   >
 
                     <option value="video">
-                      Video
+                      {t("Video")}
                     </option>
 
                     <option value="pdf">
-                      PDF
+                      {t("PDF")}
                     </option>
 
                     <option value="document">
-                      Document
+                      {t("Document")}
                     </option>
 
                     <option value="text">
-                      Text
+                      {t("Text")}
                     </option>
 
                   </select>
@@ -800,7 +802,7 @@ export default function CourseDetails() {
                 <div className="md:col-span-2">
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    Uploaded File
+                    {t("Uploaded File")}
                   </label>
 
                   <select
@@ -829,7 +831,7 @@ export default function CourseDetails() {
                   >
 
                     <option value="">
-                      Select uploaded file
+                      {t("Select uploaded file")}
                     </option>
 
                     {
@@ -891,7 +893,7 @@ export default function CourseDetails() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    Lesson Order
+                    {t("Lesson Order")}
                   </label>
 
                   <div className="relative">
@@ -950,7 +952,7 @@ export default function CourseDetails() {
                   <div className="ml-3">
 
                     <p className="text-xs text-slate-400">
-                      Uploaded Files
+                      {t("Uploaded Files")}
                     </p>
 
                     <p className="text-sm font-semibold text-slate-800">
@@ -975,7 +977,7 @@ export default function CourseDetails() {
                   }
                   className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
 
 
@@ -1028,7 +1030,7 @@ export default function CourseDetails() {
             <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-amber-500" />
 
             <p className="mt-4 text-sm text-slate-500">
-              Loading lessons...
+              {t("Loading lessons...")}
             </p>
 
           </div>
@@ -1043,11 +1045,11 @@ export default function CourseDetails() {
             />
 
             <h3 className="mt-4 text-base font-semibold text-slate-800">
-              No lessons yet
+              {t("No lessons yet")}
             </h3>
 
             <p className="mt-1 text-sm text-slate-500">
-              Add the first lesson to start building this course.
+              {t("Add the first lesson to start building this course.")}
             </p>
 
             <button
@@ -1075,7 +1077,7 @@ export default function CourseDetails() {
 
               <Plus size={16} />
 
-              Add First Lesson
+              {t("Add First Lesson")}
 
             </button>
 
@@ -1159,7 +1161,7 @@ export default function CourseDetails() {
                               )
                             }
                             className="inline-flex max-w-[320px] cursor-pointer items-center gap-1.5 truncate rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-amber-300 hover:bg-white hover:text-slate-900"
-                            title="View lesson content"
+                            title={t("View lesson content")}
                           >
                             <LinkIcon
                               size={12}
@@ -1195,7 +1197,7 @@ export default function CourseDetails() {
                           size={13}
                         />
 
-                        Ready
+                        {t("Ready")}
 
                       </span>
 
@@ -1242,7 +1244,7 @@ export default function CourseDetails() {
                   setPreviewLesson(null)
                 }
                 className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                aria-label="Close preview"
+                aria-label={t("Close preview")}
               >
                 <X size={19} />
               </button>
@@ -1275,11 +1277,11 @@ export default function CourseDetails() {
                     />
 
                     <h3 className="mt-4 text-lg font-semibold text-slate-900">
-                      Document resource
+                      {t("Document resource")}
                     </h3>
 
                     <p className="mt-2 text-sm text-slate-500">
-                      This document cannot be previewed directly in the browser.
+                      {t("This document cannot be previewed directly in the browser.")}
                     </p>
 
                     <a
@@ -1288,13 +1290,13 @@ export default function CourseDetails() {
                       rel="noreferrer"
                       className="mt-5 inline-flex cursor-pointer items-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
                     >
-                      Open Document
+                      {t("Open Document")}
                     </a>
                   </div>
                 </div>
               ) : (
                 <div className="flex h-full items-center justify-center p-6 text-center text-sm text-slate-500">
-                  No preview is available for this lesson type.
+                  {t("No preview is available for this lesson type.")}
                 </div>
               )}
             </div>

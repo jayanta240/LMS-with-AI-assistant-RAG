@@ -1,6 +1,7 @@
 "use client";
 
 import ReactMarkdown from "react-markdown";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import remarkGfm from "remark-gfm";
 import { useRouter  } from "next/navigation";
 import {
@@ -61,6 +62,8 @@ type Message = {
 
 
 export default function Home() {
+  const { t } = useLanguage();
+
   const router = useRouter();
 
   const [authChecking, setAuthChecking] = useState(true);
@@ -996,7 +999,7 @@ ${diagnosis.solution}
             <div className="flex items-center gap-2">
 
               <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                AI Assistant
+                {t("AI Assistant")}
               </h1>
 
               <Sparkles
@@ -1010,7 +1013,7 @@ ${diagnosis.solution}
             </div>
 
             <p className="mt-1 text-sm text-slate-500">
-              Ask anything about your organization&apos;s knowledge base.
+              {t("Ask anything about your organization&apos;s knowledge base.")}
             </p>
 
             <button
@@ -1024,7 +1027,7 @@ ${diagnosis.solution}
               className="mt-3 inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               <Sparkles size={14} style={{ color: "var(--brand-accent)" }} />
-              Rewrite technical content
+              {t("Rewrite technical content")}
             </button>
 
           </div>
@@ -1057,7 +1060,7 @@ ${diagnosis.solution}
                   <div className="mb-2 flex items-center justify-between">
 
                     <span className="text-xs font-semibold text-slate-700">
-                      Uploading knowledge
+                      {t("Uploading knowledge")}
                     </span>
 
                     <Loader2
@@ -1137,7 +1140,7 @@ ${diagnosis.solution}
                 size={17}
               />
 
-              New Chat
+              {t("New Chat")}
             </button>
 
 
@@ -1204,11 +1207,11 @@ ${diagnosis.solution}
               <div>
 
                 <h3 className="text-sm font-semibold text-slate-900">
-                  Upload Files
+                  {t("Upload Files")}
                 </h3>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  Choose who should be able to access this content.
+                  {t("Choose who should be able to access this content.")}
                 </p>
 
               </div>
@@ -1271,11 +1274,11 @@ ${diagnosis.solution}
                   <div>
   
                     <div className="text-sm font-semibold text-slate-800">
-                      Entire Company
+                      {t("Entire Company")}
                     </div>
   
                     <div className="mt-0.5 text-xs text-slate-500">
-                      Everyone in your company can access this content.
+                      {t("Everyone in your company can access this content.")}
                     </div>
   
                   </div>
@@ -1318,11 +1321,11 @@ ${diagnosis.solution}
                   <div>
 
                     <div className="text-sm font-semibold text-slate-800">
-                      Department
+                      {t("Department")}
                     </div>
 
                     <div className="mt-0.5 text-xs text-slate-500">
-                      Only employees in the selected department can access it.
+                      {t("Only employees in the selected department can access it.")}
                     </div>
 
                   </div>
@@ -1426,11 +1429,11 @@ ${diagnosis.solution}
                     <div>
   
                       <div className="text-sm font-semibold text-slate-800">
-                        Course Enrollees
+                        {t("Course Enrollees")}
                       </div>
   
                       <div className="mt-0.5 text-xs text-slate-500">
-                        Only employees enrolled in the selected course can access it.
+                        {t("Only employees enrolled in the selected course can access it.")}
                       </div>
   
                     </div>
@@ -1444,7 +1447,7 @@ ${diagnosis.solution}
                     <div className="mt-4">
   
                       <label className="mb-1.5 block text-xs font-semibold text-slate-600">
-                        Select Course
+                        {t("Select Course")}
                       </label>
   
                       <select
@@ -1520,7 +1523,7 @@ ${diagnosis.solution}
                 }
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
 
@@ -1538,7 +1541,7 @@ ${diagnosis.solution}
                   size={16}
                 />
 
-                Select Files
+                {t("Select Files")}
 
 
                 <input
@@ -1643,12 +1646,12 @@ ${diagnosis.solution}
 
 
                 <h2 className="mt-5 text-3xl font-bold text-slate-900">
-                  Hello, Admin
+                  {t("Hello, Admin")}
                 </h2>
 
 
                 <p className="mt-2 text-base text-slate-500">
-                  How can I help you today?
+                  {t("How can I help you today?")}
                 </p>
 
 
@@ -2068,7 +2071,7 @@ ${diagnosis.solution}
 
                             <button
                               type="button"
-                              title="Copy"
+                              title={t("Copy")}
                               onClick={() =>
                                 navigator.clipboard?.writeText(
                                   m.content
@@ -2084,7 +2087,7 @@ ${diagnosis.solution}
 
                             <button
                               type="button"
-                              title="Helpful"
+                              title={t("Helpful")}
                               className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-50 hover:text-slate-700"
                             >
                               <ThumbsUp
@@ -2095,7 +2098,7 @@ ${diagnosis.solution}
 
                             <button
                               type="button"
-                              title="Not helpful"
+                              title={t("Not helpful")}
                               className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-50 hover:text-slate-700"
                             >
                               <ThumbsDown
@@ -2106,7 +2109,7 @@ ${diagnosis.solution}
 
                             <button
                               type="button"
-                              title="Rewrite at a different difficulty"
+                              title={t("Rewrite at a different difficulty")}
                               onClick={() => {
                                 setRewriteText(m.content);
                                 setRewriteTarget(index);
@@ -2115,7 +2118,7 @@ ${diagnosis.solution}
                               }}
                               className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
                             >
-                              Rewrite
+                              {t("Rewrite")}
                             </button>
 
 
@@ -2202,7 +2205,7 @@ ${diagnosis.solution}
                       <span className="h-2 w-2 animate-bounce rounded-full bg-slate-400" />
 
                       <span className="ml-2 text-xs text-slate-400">
-                        Thinking...
+                        {t("Thinking...")}
                       </span>
 
                     </div>
@@ -2288,7 +2291,7 @@ ${diagnosis.solution}
                   {rewriteTarget !== null ? "Rewrite assistant response" : "Rewrite technical content"}
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Choose a learner level. Meaning and important technical details are preserved.
+                  {t("Choose a learner level. Meaning and important technical details are preserved.")}
                 </p>
               </div>
               <button
@@ -2299,28 +2302,28 @@ ${diagnosis.solution}
                   setRewriteError("");
                 }}
                 className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
-                aria-label="Close rewrite tool"
+                aria-label={t("Close rewrite tool")}
               >
                 <X size={17} />
               </button>
             </div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Difficulty level</label>
+            <label className="mb-1 block text-xs font-medium text-slate-600">{t("Difficulty level")}</label>
             <select
               value={rewriteDifficulty}
               onChange={(event) => setRewriteDifficulty(event.target.value as typeof rewriteDifficulty)}
               className="mb-3 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-slate-400"
             >
-              <option value="beginner">Beginner — simple language and examples</option>
-              <option value="intermediate">Intermediate — clear technical explanations</option>
-              <option value="advanced">Advanced — detailed technical explanation</option>
-              <option value="expert">Expert — in-depth professional language</option>
+              <option value="beginner">{t("Beginner — simple language and examples")}</option>
+              <option value="intermediate">{t("Intermediate — clear technical explanations")}</option>
+              <option value="advanced">{t("Advanced — detailed technical explanation")}</option>
+              <option value="expert">{t("Expert — in-depth professional language")}</option>
             </select>
             <textarea
               value={rewriteText}
               onChange={(event) => setRewriteText(event.target.value)}
               rows={6}
               maxLength={12000}
-              placeholder="Paste technical content here..."
+              placeholder={t("Paste technical content here...")}
               className="w-full resize-y rounded-lg border border-slate-200 px-3 py-3 text-sm text-slate-800 outline-none focus:border-slate-400"
             />
             <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -2356,7 +2359,7 @@ ${diagnosis.solution}
 
             <label
               className="cursor-pointer rounded-xl p-2.5 text-slate-400 transition hover:bg-slate-50 hover:text-slate-700"
-              title="Attach image"
+              title={t("Attach image")}
             >
 
               <Paperclip
@@ -2397,7 +2400,7 @@ ${diagnosis.solution}
               onKeyDown={
                 handleKeyDown
               }
-              placeholder="Ask anything..."
+              placeholder={t("Ask anything...")}
               disabled={loading}
               className="flex-1 bg-transparent px-1 text-sm text-slate-800 outline-none placeholder:text-slate-400 disabled:opacity-60"
             />
@@ -2422,7 +2425,7 @@ ${diagnosis.solution}
                 color:
                   "var(--brand-primary-text)",
               }}
-              title="Send"
+              title={t("Send")}
             >
 
               {loading ? (
@@ -2495,7 +2498,7 @@ ${diagnosis.solution}
                   setSelectedSource(null)
                 }
                 className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                aria-label="Close source preview"
+                aria-label={t("Close source preview")}
               >
                 <X size={19} />
               </button>
@@ -2529,7 +2532,7 @@ ${diagnosis.solution}
                 />
               ) : selectedSource?.source_url ? (
                 <iframe
-                  title="Source preview"
+                  title={t("Source preview")}
                   src={
                     selectedSource.page
                       ? `${selectedSource.source_url}#page=${selectedSource.page}`
@@ -2539,7 +2542,7 @@ ${diagnosis.solution}
                 />
               ) : (
                 <div className="flex h-full items-center justify-center px-6 text-center text-sm text-slate-500">
-                  This source does not have a preview URL available.
+                  {t("This source does not have a preview URL available.")}
                 </div>
               )}
             </div>

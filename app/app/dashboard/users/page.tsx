@@ -81,7 +81,7 @@ export default function UsersPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <PageHeader title="Assign Courses" description="Select a course and employees. Each department's Department Head must approve before employees are enrolled." />
+        <PageHeader title={t("Assign Courses")} description="Select a course and employees. Each department's Department Head must approve before employees are enrolled." />
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
             <label className="block text-sm font-medium text-slate-700">{t("Course to assign")}<select value={courseId} onChange={(e) => setCourseId(e.target.value)} className="mt-2 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm">
@@ -98,7 +98,7 @@ export default function UsersPage() {
           <p className="text-xs text-slate-500">{t("Employees are grouped automatically by department. Each group is sent only to its assigned Department Head.")}</p>
         </div>
 
-        {loading ? <PageLoadingSkeleton title="Loading employees" variant="table" rows={6} /> : users.length === 0 ? (
+        {loading ? <PageLoadingSkeleton title={t("Loading employees")} variant="table" rows={6} /> : users.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">{t("No employees found.")}</div>
         ) : (
           <div className="space-y-4">
@@ -128,7 +128,7 @@ export default function UsersPage() {
                         <span className="block text-sm font-medium text-slate-800">{user.name}</span>
                         <span className="block text-xs text-slate-500">{user.email}</span>
                       </span>
-                      <span className="text-xs text-slate-400">Employee</span>
+                      <span className="text-xs text-slate-400">{t("Employee")}</span>
                     </label>
                   ))}
                 </div>

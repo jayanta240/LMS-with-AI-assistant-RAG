@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 
 import {
@@ -59,6 +60,8 @@ type Certificate = {
 // ============================================================
 
 export default function LearningDashboardPage() {
+  const { t } = useLanguage();
+
   const [courses, setCourses] = useState<any[]>([]);
   const [userName, setUserName] = useState("Learner");
 
@@ -348,7 +351,7 @@ export default function LearningDashboardPage() {
                     className="text-yellow-600"
                   />
 
-                  Learner Dashboard
+                  {t("Learner Dashboard")}
 
                 </div>
 
@@ -364,7 +367,7 @@ export default function LearningDashboardPage() {
                 href="/learning"
                 className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
-                View My Courses
+                {t("View My Courses")}
                 <ArrowRight size={17} />
               </Link>
 
@@ -388,7 +391,7 @@ export default function LearningDashboardPage() {
               <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-yellow-500" />
 
               <p className="mt-4 text-sm text-slate-500">
-                Loading your dashboard...
+                {t("Loading your dashboard...")}
               </p>
 
             </div>
@@ -412,14 +415,14 @@ export default function LearningDashboardPage() {
                     </div>
 
                     <span className="text-xs font-medium text-slate-400">
-                      Assigned
+                      {t("Assigned")}
                     </span>
 
                   </div>
 
 
                   <p className="mt-5 text-sm text-slate-500">
-                    Total Courses
+                    {t("Total Courses")}
                   </p>
 
 
@@ -439,14 +442,14 @@ export default function LearningDashboardPage() {
                     </div>
 
                     <span className="text-xs font-medium text-slate-400">
-                      Active
+                      {t("Active")}
                     </span>
 
                   </div>
 
 
                   <p className="mt-5 text-sm text-slate-500">
-                    In Progress
+                    {t("In Progress")}
                   </p>
 
 
@@ -466,14 +469,14 @@ export default function LearningDashboardPage() {
                     </div>
 
                     <span className="text-xs font-medium text-slate-400">
-                      Completed
+                      {t("Completed")}
                     </span>
 
                   </div>
 
 
                   <p className="mt-5 text-sm text-slate-500">
-                    Completed Courses
+                    {t("Completed Courses")}
                   </p>
 
 
@@ -493,14 +496,14 @@ export default function LearningDashboardPage() {
                     </div>
 
                     <span className="text-xs font-medium text-slate-400">
-                      Overall
+                      {t("Overall")}
                     </span>
 
                   </div>
 
 
                   <p className="mt-5 text-sm text-slate-500">
-                    Learning Progress
+                    {t("Learning Progress")}
                   </p>
 
 
@@ -524,11 +527,11 @@ export default function LearningDashboardPage() {
                   <div>
 
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-yellow-600">
-                      Your Progress
+                      {t("Your Progress")}
                     </p>
 
                     <h2 className="mt-1 text-2xl font-bold text-slate-950">
-                      Overall Learning Progress
+                      {t("Overall Learning Progress")}
                     </h2>
 
                   </div>
@@ -572,11 +575,11 @@ export default function LearningDashboardPage() {
                   <div>
 
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-yellow-600">
-                      Continue Learning
+                      {t("Continue Learning")}
                     </p>
 
                     <h2 className="mt-1 text-2xl font-bold text-slate-950">
-                      Active Courses
+                      {t("Active Courses")}
                     </h2>
 
                   </div>
@@ -586,7 +589,7 @@ export default function LearningDashboardPage() {
                     href="/learning"
                     className="text-sm font-semibold text-slate-600 hover:text-slate-950"
                   >
-                    View all
+                    {t("View all")}
                   </Link>
 
                 </div>
@@ -603,7 +606,7 @@ export default function LearningDashboardPage() {
 
 
                     <p className="mt-3 font-semibold text-slate-700">
-                      No courses are currently in progress.
+                      {t("No courses are currently in progress.")}
                     </p>
 
 
@@ -611,7 +614,7 @@ export default function LearningDashboardPage() {
                       href="/learning"
                       className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white"
                     >
-                      Browse My Courses
+                      {t("Browse My Courses")}
                       <ArrowRight size={16} />
                     </Link>
 
@@ -708,7 +711,7 @@ export default function LearningDashboardPage() {
                 <div className="mb-5">
 
                   <p className="text-xs font-bold uppercase tracking-[0.14em] text-yellow-600">
-                    Achievements
+                    {t("Achievements")}
                   </p>
 
 
@@ -717,7 +720,7 @@ export default function LearningDashboardPage() {
                     <div>
 
                       <h2 className="text-2xl font-bold text-slate-950">
-                        Certificates
+                        {t("Certificates")}
                       </h2>
 
 
@@ -755,7 +758,7 @@ export default function LearningDashboardPage() {
                       <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-yellow-500" />
 
                       <p className="text-sm text-slate-500">
-                        Loading certificates...
+                        {t("Loading certificates...")}
                       </p>
 
                     </div>
@@ -780,12 +783,12 @@ export default function LearningDashboardPage() {
 
 
                       <h3 className="mt-4 text-lg font-bold text-slate-900">
-                        No certificates yet
+                        {t("No certificates yet")}
                       </h3>
 
 
                       <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
-                        Complete a learning program to unlock your certificate.
+                        {t("Complete a learning program to unlock your certificate.")}
                       </p>
 
                     </div>
@@ -864,13 +867,13 @@ export default function LearningDashboardPage() {
                                 {hasCertificate ? (
 
                                   <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
-                                    Certificate Issued
+                                    {t("Certificate Issued")}
                                   </span>
 
                                 ) : (
 
                                   <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-                                    Processing
+                                    {t("Processing")}
                                   </span>
 
                                 )}
@@ -888,7 +891,7 @@ export default function LearningDashboardPage() {
 
 
                               <p className="mt-2 text-sm text-slate-500">
-                                Learning program successfully completed.
+                                {t("Learning program successfully completed.")}
                               </p>
 
 
@@ -907,7 +910,7 @@ export default function LearningDashboardPage() {
                                       <div>
 
                                         <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                                          Certificate ID
+                                          {t("Certificate ID")}
                                         </p>
 
 
@@ -923,7 +926,7 @@ export default function LearningDashboardPage() {
                                       <div>
 
                                         <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                                          Issued
+                                          {t("Issued")}
                                         </p>
 
 
@@ -953,7 +956,7 @@ export default function LearningDashboardPage() {
                                     <div className="mt-4 rounded-xl border border-slate-100 bg-white/80 px-3 py-2.5">
                                       <div className="flex items-center justify-between gap-3">
                                         <div>
-                                          <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Valid Until</p>
+                                          <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{t("Valid Until")}</p>
                                           <p className="mt-1 text-xs font-semibold text-slate-800">
                                             {certificate.expires_at ? new Date(certificate.expires_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "No expiry configured"}
                                           </p>
@@ -998,7 +1001,7 @@ export default function LearningDashboardPage() {
                                             size={14}
                                           />
 
-                                          View Certificate
+                                          {t("View Certificate")}
 
                                         </a>
 
@@ -1026,7 +1029,7 @@ export default function LearningDashboardPage() {
                                             size={14}
                                           />
 
-                                          Download PDF
+                                          {t("Download PDF")}
 
                                         </a>
 
@@ -1037,7 +1040,7 @@ export default function LearningDashboardPage() {
                                       <div className="mt-4 rounded-xl bg-white/70 px-3 py-2.5">
 
                                         <p className="text-xs font-medium text-amber-700">
-                                          Certificate is being generated.
+                                          {t("Certificate is being generated.")}
                                         </p>
 
                                       </div>
@@ -1051,7 +1054,7 @@ export default function LearningDashboardPage() {
                                   <div className="rounded-xl bg-white/70 px-3 py-3">
 
                                     <p className="text-xs font-medium text-amber-700">
-                                      Course completed. Your certificate is being prepared.
+                                      {t("Course completed. Your certificate is being prepared.")}
                                     </p>
 
                                   </div>
@@ -1088,13 +1091,13 @@ export default function LearningDashboardPage() {
 
                       <Sparkles size={14} />
 
-                      DADB AI Assistant
+                      {t("DADB AI Assistant")}
 
                     </div>
 
 
                     <h2 className="mt-4 text-2xl font-bold text-white">
-                      Need help with your learning?
+                      {t("Need help with your learning?")}
                     </h2>
 
 
@@ -1110,7 +1113,7 @@ export default function LearningDashboardPage() {
                     href="/assistant"
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-500 px-6 py-3.5 font-bold text-slate-950 transition hover:bg-yellow-400"
                   >
-                    Open AI Assistant
+                    {t("Open AI Assistant")}
                     <ArrowRight size={18} />
                   </Link>
 

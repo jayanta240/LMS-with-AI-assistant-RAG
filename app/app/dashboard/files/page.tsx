@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import {
   FileText,
@@ -27,6 +28,8 @@ type FileItem = {
 };
 
 export default function FilesPage() {
+  const { t } = useLanguage();
+
 
   const [files, setFiles] = useState<FileItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -116,15 +119,15 @@ This removes the file record from the database and its associated stored knowled
         <div>
 
           <p className="text-sm font-semibold text-amber-600">
-            Knowledge Management
+            {t("Knowledge Management")}
           </p>
 
           <h1 className="mt-1 text-3xl font-bold text-slate-900">
-            Files & Documents
+            {t("Files & Documents")}
           </h1>
 
           <p className="mt-1 text-sm text-slate-500">
-            View the knowledge files available to your organization.
+            {t("View the knowledge files available to your organization.")}
           </p>
 
         </div>
@@ -147,7 +150,7 @@ This removes the file record from the database and its associated stored knowled
               className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
             >
               <RefreshCw size={15} />
-              Refresh
+              {t("Refresh")}
             </button>
 
           </div>
@@ -156,7 +159,7 @@ This removes the file record from the database and its associated stored knowled
 
         {loading ? (
 
-<PageLoadingSkeleton title="Loading knowledge files" variant="cards" rows={6} />
+<PageLoadingSkeleton title={t("Loading knowledge files")} variant="cards" rows={6} />
 
         ) : files.length === 0 ? (
 
@@ -167,11 +170,11 @@ This removes the file record from the database and its associated stored knowled
             />
 
             <h2 className="mt-4 text-base font-semibold text-slate-800">
-              No uploaded files found
+              {t("No uploaded files found")}
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Upload a PDF, DOCX, or supported video from AI Assistant.
+              {t("Upload a PDF, DOCX, or supported video from AI Assistant.")}
             </p>
           </div>
 
@@ -229,7 +232,7 @@ This removes the file record from the database and its associated stored knowled
                         disabled={deletingId === file.id}
                         onClick={() => handleDelete(file)}
                         className="rounded-lg p-2 text-red-500 hover:bg-red-50 disabled:opacity-50"
-                        title="Delete file"
+                        title={t("Delete file")}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -253,7 +256,7 @@ This removes the file record from the database and its associated stored knowled
                       className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700"
                     >
                       <ExternalLink size={16} />
-                      Open PDF
+                      {t("Open PDF")}
                     </a>
 
                   ) : null}

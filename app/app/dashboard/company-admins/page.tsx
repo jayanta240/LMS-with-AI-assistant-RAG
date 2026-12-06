@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, ReactNode, useEffect, useMemo, useState } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import {
   getCompanies,
@@ -83,6 +84,8 @@ function generatePassword() {
 }
 
 export default function CompanyAdminsPage() {
+  const { t } = useLanguage();
+
   const [companies, setCompanies] = useState<Company[]>([]);
   const [currentRole, setCurrentRole] = useState("");
   const [currentCompanyName, setCurrentCompanyName] = useState("Your company");
@@ -489,12 +492,12 @@ export default function CompanyAdminsPage() {
                 className="text-slate-500"
               />
               <span className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-400">
-                Administration
+                {t("Administration")}
               </span>
             </div>
 
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-              Company Admins
+              {t("Company Admins")}
             </h1>
 
             <p className="mt-1 max-w-2xl text-sm text-slate-500">
@@ -515,10 +518,10 @@ export default function CompanyAdminsPage() {
               <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">
-                    Register Company Admin
+                    {t("Register Company Admin")}
                   </h2>
                   <p className="mt-1 text-xs text-slate-500">
-                    Complete all mandatory fields before creating the account.
+                    {t("Complete all mandatory fields before creating the account.")}
                   </p>
                 </div>
 
@@ -543,7 +546,7 @@ export default function CompanyAdminsPage() {
                               : "bg-slate-100 text-slate-400")
                         }
                       >
-                        {step > item.number ? (
+                        {step > {t("item.number ? (")}
                           <Check size={14} />
                         ) : (
                           item.number
@@ -569,10 +572,10 @@ export default function CompanyAdminsPage() {
                 <div className="space-y-6">
                   <div>
                     <h3 className="text-base font-semibold text-slate-900">
-                      Basic Information
+                      {t("Basic Information")}
                     </h3>
                     <p className="mt-1 text-xs text-slate-500">
-                      Identity details and profile photo.
+                      {t("Identity details and profile photo.")}
                     </p>
                   </div>
 
@@ -586,7 +589,7 @@ export default function CompanyAdminsPage() {
                           }
                           className={inputClass}
                         >
-                          <option value="">Select Company</option>
+                          <option value="">{t("Select Company")}</option>
                           {companies.map((company) => (
                             <option key={company.id} value={company.id}>
                               {company.company_name}
@@ -613,7 +616,7 @@ export default function CompanyAdminsPage() {
                         <input
                           value={employeeId}
                           readOnly
-                          placeholder="Select company to generate"
+                          placeholder={t("Select company to generate")}
                           className={inputClass + " flex-1 bg-slate-50"}
                         />
                         <button
@@ -621,7 +624,7 @@ export default function CompanyAdminsPage() {
                           onClick={refreshEmployeeId}
                           disabled={!companyId}
                           className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                          title="Generate another Employee ID"
+                          title={t("Generate another Employee ID")}
                         >
                           <RefreshCw size={17} />
                         </button>
@@ -636,7 +639,7 @@ export default function CompanyAdminsPage() {
                       <input
                         value={employeeName}
                         readOnly
-                        placeholder="Enter first and last name"
+                        placeholder={t("Enter first and last name")}
                         className={inputClass + " bg-slate-50"}
                       />
                     </Field>
@@ -647,7 +650,7 @@ export default function CompanyAdminsPage() {
                         onChange={(event) => setGender(event.target.value)}
                         className={inputClass}
                       >
-                        <option value="">Select Gender</option>
+                        <option value="">{t("Select Gender")}</option>
                         {GENDERS.map((value) => (
                           <option key={value} value={value}>
                             {value}
@@ -660,7 +663,7 @@ export default function CompanyAdminsPage() {
                       <input
                         value={firstName}
                         onChange={(event) => setFirstName(event.target.value)}
-                        placeholder="First name"
+                        placeholder={t("First name")}
                         className={inputClass}
                       />
                     </Field>
@@ -669,7 +672,7 @@ export default function CompanyAdminsPage() {
                       <input
                         value={middleName}
                         onChange={(event) => setMiddleName(event.target.value)}
-                        placeholder="Middle name (optional)"
+                        placeholder={t("Middle name (optional)")}
                         className={inputClass}
                       />
                     </Field>
@@ -678,7 +681,7 @@ export default function CompanyAdminsPage() {
                       <input
                         value={lastName}
                         onChange={(event) => setLastName(event.target.value)}
-                        placeholder="Last name"
+                        placeholder={t("Last name")}
                         className={inputClass}
                       />
                     </Field>
@@ -710,7 +713,7 @@ export default function CompanyAdminsPage() {
 
                       <div className="flex-1">
                         <p className="text-sm font-semibold text-slate-800">
-                          Profile Photo
+                          {t("Profile Photo")}
                           <span className="ml-1 text-[11px] font-normal text-slate-400">
                             (Optional)
                           </span>
@@ -741,10 +744,10 @@ export default function CompanyAdminsPage() {
                 <div className="space-y-6">
                   <div>
                     <h3 className="text-base font-semibold text-slate-900">
-                      Login Information
+                      {t("Login Information")}
                     </h3>
                     <p className="mt-1 text-xs text-slate-500">
-                      The email is used for the existing platform login system.
+                      {t("The email is used for the existing platform login system.")}
                     </p>
                   </div>
 
@@ -758,7 +761,7 @@ export default function CompanyAdminsPage() {
                         type="email"
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
-                        placeholder="admin@example.com"
+                        placeholder={t("admin@example.com")}
                         className={inputClass}
                       />
                     </Field>
@@ -782,7 +785,7 @@ export default function CompanyAdminsPage() {
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                           <p className="text-sm font-semibold text-slate-800">
-                            Password
+                            {t("Password")}
                             <span className="ml-1 text-red-500">*</span>
                           </p>
                           <p className="mt-1 text-xs text-slate-500">
@@ -800,7 +803,7 @@ export default function CompanyAdminsPage() {
                               setAutoGeneratePassword(event.target.checked)
                             }
                           />
-                          Auto-generate password
+                          {t("Auto-generate password")}
                         </label>
                       </div>
 
@@ -837,12 +840,12 @@ export default function CompanyAdminsPage() {
                           className="mt-3 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-white"
                         >
                           <RefreshCw size={13} />
-                          Generate another password
+                          {t("Generate another password")}
                         </button>
                       )}
 
                       <p className="mt-3 text-[11px] text-slate-400">
-                        Password must contain at least 8 characters.
+                        {t("Password must contain at least 8 characters.")}
                       </p>
                     </div>
                   </div>
@@ -853,10 +856,10 @@ export default function CompanyAdminsPage() {
                 <div className="space-y-6">
                   <div>
                     <h3 className="text-base font-semibold text-slate-900">
-                      Employment Details
+                      {t("Employment Details")}
                     </h3>
                     <p className="mt-1 text-xs text-slate-500">
-                      Work information for the Company Admin profile.
+                      {t("Work information for the Company Admin profile.")}
                     </p>
                   </div>
 
@@ -869,7 +872,7 @@ export default function CompanyAdminsPage() {
                         }
                         className={inputClass}
                       >
-                        <option value="">Select Employment Type</option>
+                        <option value="">{t("Select Employment Type")}</option>
                         {EMPLOYMENT_TYPES.map((value) => (
                           <option key={value} value={value}>
                             {value}
@@ -886,7 +889,7 @@ export default function CompanyAdminsPage() {
                         }
                         className={inputClass}
                       >
-                        <option value="">Select Employment Status</option>
+                        <option value="">{t("Select Employment Status")}</option>
                         {EMPLOYMENT_STATUSES.map((value) => (
                           <option key={value} value={value}>
                             {value}
@@ -922,7 +925,7 @@ export default function CompanyAdminsPage() {
                         onChange={(event) =>
                           setDesignation(event.target.value)
                         }
-                        placeholder="e.g. Company Administrator"
+                        placeholder={t("e.g. Company Administrator")}
                         className={inputClass}
                       />
                     </Field>
@@ -930,7 +933,7 @@ export default function CompanyAdminsPage() {
 
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
-                      Registration Summary
+                      {t("Registration Summary")}
                     </p>
 
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -968,7 +971,7 @@ export default function CompanyAdminsPage() {
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ArrowLeft size={16} />
-                  Back
+                  {t("Back")}
                 </button>
 
                 {step < 3 ? (
@@ -977,7 +980,7 @@ export default function CompanyAdminsPage() {
                     onClick={nextStep}
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
                   >
-                    Continue
+                    {t("Continue")}
                     <ArrowRight size={16} />
                   </button>
                 ) : (
@@ -990,12 +993,12 @@ export default function CompanyAdminsPage() {
                     {saving ? (
                       <>
                         <Loader2 size={16} className="animate-spin" />
-                        Creating...
+                        {t("Creating...")}
                       </>
                     ) : (
                       <>
                         <UserPlus size={16} />
-                        Create Company Admin
+                        {t("Create Company Admin")}
                       </>
                     )}
                   </button>
@@ -1007,17 +1010,17 @@ export default function CompanyAdminsPage() {
           <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-100 px-5 py-4">
               <h2 className="text-base font-bold text-slate-900">
-                Existing Company Admins
+                {t("Existing Company Admins")}
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Accounts already registered on the platform.
+                {t("Accounts already registered on the platform.")}
               </p>
             </div>
 
             <div className="p-4">
               {loadingAdmins ? (
                 <div className="py-10 text-center text-sm text-slate-500">
-                  Loading Company Admins...
+                  {t("Loading Company Admins...")}
                 </div>
               ) : admins.length === 0 ? (
                 <div className="py-10 text-center">
@@ -1026,7 +1029,7 @@ export default function CompanyAdminsPage() {
                     className="mx-auto text-slate-300"
                   />
                   <p className="mt-3 font-semibold text-slate-700">
-                    No Company Admins
+                    {t("No Company Admins")}
                   </p>
                 </div>
               ) : (
@@ -1075,7 +1078,7 @@ export default function CompanyAdminsPage() {
                           onClick={() => handleDelete(admin)}
                           className="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
                         >
-                          Delete
+                          {t("Delete")}
                         </button>
                       </div>
                     </div>
@@ -1183,7 +1186,7 @@ function PasswordInput({
             " pl-10 pr-11 " +
             (readOnly ? "bg-white" : "")
           }
-          placeholder="Enter password"
+          placeholder={t("Enter password")}
         />
 
         <button

@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Camera, UserRound, Loader2, CheckCircle2 } from "lucide-react";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || (typeof window !== "undefined" ? window.location.origin : "http://localhost:8000");
 
 export default function ProfilePage() {
+  const { t } = useLanguage();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("");
@@ -82,8 +85,8 @@ export default function ProfilePage() {
     <DashboardLayout>
       <div className="mx-auto max-w-3xl space-y-6">
         <div>
-          <p className="text-sm font-semibold text-amber-600">Account Settings</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">My Profile</h1>
+          <p className="text-sm font-semibold text-amber-600">{t("Account Settings")}</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{t("My Profile")}</h1>
           <p className="mt-2 text-sm text-slate-500">Manage your profile picture. Your updated photo will appear throughout the LMS wherever your account is shown.</p>
         </div>
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -95,7 +98,7 @@ export default function ProfilePage() {
               <h2 className="text-xl font-semibold text-slate-900">{name}</h2>
               <p className="mt-1 text-sm text-slate-500">{email}</p>
               <p className="mt-1 text-sm capitalize text-slate-500">{role}</p>
-              <p className="mt-4 text-xs text-slate-500">JPG or PNG · Maximum 5 MB</p>
+              <p className="mt-4 text-xs text-slate-500">{t("JPG or PNG · Maximum 5 MB")}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-3 sm:justify-start">
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                   <Camera size={17} /> {photoUrl ? "Change photo" : "Upload photo"}
