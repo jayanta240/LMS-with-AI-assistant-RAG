@@ -1,6 +1,7 @@
 "use client";
 
 import {
+import { useLanguage } from "@/components/providers/LanguageProvider";
   useEffect,
   useState,
 } from "react";
@@ -25,6 +26,8 @@ import {
 } from "@/lib/notification-api";
 
 export default function NotificationSettingsPage() {
+  const { t } = useLanguage();
+
 
   const [settings, setSettings] =
     useState<NotificationSettings>({
@@ -135,15 +138,15 @@ export default function NotificationSettingsPage() {
                 "var(--brand-accent)",
             }}
           >
-            Configuration
+            {t("Configuration")}
           </p>
 
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-            Email Notifications
+            {t("Email Notifications")}
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-slate-500">
-            Choose which automatic LMS emails your employees receive.
+            {t("Choose which automatic LMS emails your employees receive.")}
           </p>
 
         </div>
@@ -152,7 +155,7 @@ export default function NotificationSettingsPage() {
 
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
             <p className="text-sm text-slate-500">
-              Loading notification settings...
+              {t("Loading notification settings...")}
             </p>
           </div>
 
@@ -165,7 +168,7 @@ export default function NotificationSettingsPage() {
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
 
                 <p className="text-sm font-semibold text-amber-900">
-                  Email delivery is not configured yet.
+                  {t("Email delivery is not configured yet.")}
                 </p>
 
                 <p className="mt-1 text-sm leading-6 text-amber-800">
@@ -199,11 +202,11 @@ export default function NotificationSettingsPage() {
                   <div>
 
                     <h2 className="text-lg font-semibold text-slate-900">
-                      Automatic Email Notifications
+                      {t("Automatic Email Notifications")}
                     </h2>
 
                     <p className="mt-1 text-sm text-slate-500">
-                      These settings apply to employees in your company.
+                      {t("These settings apply to employees in your company.")}
                     </p>
 
                   </div>
@@ -218,7 +221,7 @@ export default function NotificationSettingsPage() {
                   icon={
                     <Mail size={20} />
                   }
-                  title="Course assignment emails"
+                  title={t("Course assignment emails")}
                   description="Email an employee when a Company Admin or Department Head assigns a course to them."
                   enabled={
                     settings.course_assignment_email
@@ -238,7 +241,7 @@ export default function NotificationSettingsPage() {
                   icon={
                     <Award size={20} />
                   }
-                  title="Certificate emails"
+                  title={t("Certificate emails")}
                   description="Email the employee their certificate automatically after they complete a course."
                   enabled={
                     settings.certificate_email
