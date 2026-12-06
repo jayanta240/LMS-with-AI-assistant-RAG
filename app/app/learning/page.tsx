@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -22,6 +23,8 @@ import {
 } from "@/lib/course-api";
 
 export default function LearningPage() {
+  const { t } = useLanguage();
+
   const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [userName, setUserName] = useState("Learner");
@@ -127,7 +130,7 @@ export default function LearningPage() {
                       color: "var(--brand-accent)",
                     }}
                   />
-                  Future-ready learning
+                  {t("Future-ready learning")}
                 </div>
 
                 <h1 className="text-4xl font-bold tracking-tight text-slate-950 lg:text-5xl">
@@ -138,11 +141,11 @@ export default function LearningPage() {
 
               <div className="hidden rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 lg:block">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Your Learning
+                  {t("Your Learning")}
                 </p>
 
                 <p className="mt-1 text-sm font-medium text-slate-700">
-                  Learn • Apply • Progress
+                  {t("Learn • Apply • Progress")}
                 </p>
               </div>
 
@@ -165,12 +168,12 @@ export default function LearningPage() {
                 </div>
 
                 <span className="text-xs font-medium text-slate-400">
-                  Assigned
+                  {t("Assigned")}
                 </span>
               </div>
 
               <p className="mt-5 text-sm text-slate-500">
-                Total Courses
+                {t("Total Courses")}
               </p>
 
               <p className="mt-1 text-3xl font-bold text-slate-950">
@@ -185,12 +188,12 @@ export default function LearningPage() {
                 </div>
 
                 <span className="text-xs font-medium text-slate-400">
-                  Active
+                  {t("Active")}
                 </span>
               </div>
 
               <p className="mt-5 text-sm text-slate-500">
-                In Progress
+                {t("In Progress")}
               </p>
 
               <p className="mt-1 text-3xl font-bold text-slate-950">
@@ -205,12 +208,12 @@ export default function LearningPage() {
                 </div>
 
                 <span className="text-xs font-medium text-slate-400">
-                  Completed
+                  {t("Completed")}
                 </span>
               </div>
 
               <p className="mt-5 text-sm text-slate-500">
-                Completed Courses
+                {t("Completed Courses")}
               </p>
 
               <p className="mt-1 text-3xl font-bold text-slate-950">
@@ -225,12 +228,12 @@ export default function LearningPage() {
                 </div>
 
                 <span className="text-xs font-medium text-slate-400">
-                  Not Started
+                  {t("Not Started")}
                 </span>
               </div>
 
               <p className="mt-5 text-sm text-slate-500">
-                Awaiting Start
+                {t("Awaiting Start")}
               </p>
 
               <p className="mt-1 text-3xl font-bold text-slate-950">
@@ -250,15 +253,15 @@ export default function LearningPage() {
 
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-yellow-600">
-                  Learning Programs
+                  {t("Learning Programs")}
                 </p>
 
                 <h2 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">
-                  My Courses
+                  {t("My Courses")}
                 </h2>
 
                 <p className="mt-1 text-slate-500">
-                  Continue where you left off or start your next program.
+                  {t("Continue where you left off or start your next program.")}
                 </p>
                 <button
                   type="button"
@@ -289,7 +292,7 @@ export default function LearningPage() {
               <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
                 <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-yellow-500" />
                 <p className="mt-4 text-sm text-slate-500">
-                  Loading your courses...
+                  {t("Loading your courses...")}
                 </p>
               </div>
 
@@ -301,7 +304,7 @@ export default function LearningPage() {
                 </div>
 
                 <h2 className="mt-5 text-xl font-bold text-slate-800">
-                  No Assigned Courses
+                  {t("No Assigned Courses")}
                 </h2>
 
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
@@ -311,11 +314,11 @@ export default function LearningPage() {
               </div>
 
             ) : showBookmarksOnly &&
-              courses.filter((course) => bookmarkedIds.includes(Number(course.id))).length === 0 ? (
+              courses.filter((course) => {t("bookmarkedIds.includes(Number(course.id))).length === 0 ? (")}
                 <div className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
                   <Bookmark size={26} className="mx-auto text-slate-400" />
-                  <h3 className="mt-3 text-lg font-bold text-slate-800">No Bookmarked Courses</h3>
-                  <p className="mt-1 text-sm text-slate-500">Bookmark a course to find it here quickly.</p>
+                  <h3 className="mt-3 text-lg font-bold text-slate-800">{t("No Bookmarked Courses")}</h3>
+                  <p className="mt-1 text-sm text-slate-500">{t("Bookmark a course to find it here quickly.")}</p>
                 </div>
               ) : (
               <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -385,7 +388,7 @@ export default function LearningPage() {
 
                           <div className="flex items-center justify-between text-sm">
                             <span className="font-medium text-slate-500">
-                              Progress
+                              {t("Progress")}
                             </span>
 
                             <span className="font-bold text-slate-900">
@@ -459,7 +462,7 @@ export default function LearningPage() {
               <div>
 
                 <h2 className="mt-4 text-3xl font-bold tracking-tight text-white">
-                  Learn beyond the lesson.
+                  {t("Learn beyond the lesson.")}
                 </h2>
 
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
@@ -477,7 +480,7 @@ export default function LearningPage() {
                   color: "var(--brand-primary-text)",
                 }}
               >
-                Open AI Assistant
+                {t("Open AI Assistant")}
                 <ArrowRight size={18} />
               </Link>
 
