@@ -366,6 +366,8 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Add Department Head": "বিভাগীয় প্রধান যোগ করুন",
     "No Department Heads found": "কোনো বিভাগীয় প্রধান পাওয়া যায়নি",
     "Display language": "প্রদর্শনের ভাষা",
+    "Courses": "কোর্সসমূহ",
+    "Learning Operations": "শিক্ষা কার্যক্রম",
   },
   hi: {
     "Company Admin Dashboard": "कंपनी एडमिन डैशबोर्ड",
@@ -719,6 +721,8 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Add Department Head": "विभाग प्रमुख जोड़ें",
     "No Department Heads found": "कोई विभाग प्रमुख नहीं मिला",
     "Display language": "प्रदर्शन भाषा",
+    "Courses": "पाठ्यक्रम",
+    "Learning Operations": "लर्निंग संचालन",
   },
   mr: {
     "Company Admin Dashboard": "कंपनी प्रशासक डॅशबोर्ड",
@@ -1072,6 +1076,8 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Add Department Head": "विभाग प्रमुख जोडा",
     "No Department Heads found": "विभाग प्रमुख आढळले नाहीत",
     "Display language": "प्रदर्शन भाषा",
+    "Courses": "अभ्यासक्रम",
+    "Learning Operations": "शिक्षण कार्यप्रणाली",
   },
   ta: {
     "Company Admin Dashboard": "நிறுவன நிர்வாகி டாஷ்போர்டு",
@@ -1411,6 +1417,20 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Add Department Head": "துறைத் தலைவரைச் சேர்க்கவும்",
     "No Department Heads found": "துறைத் தலைவர்கள் இல்லை",
     "Display language": "காட்சி மொழி",
+    "Dashboard": "டாஷ்போர்டு",
+    "Certificate Approvals": "சான்றிதழ் ஒப்புதல்கள்",
+    "Audit Logs": "தணிக்கை பதிவுகள்",
+    "Company Admins": "நிறுவன நிர்வாகிகள்",
+    "Assign Courses": "பாடநெறிகளை ஒதுக்கவும்",
+    "Learning & Delivery": "கற்றல் மற்றும் வழங்கல்",
+    "Courses": "பாடநெறிகள்",
+    "Files & Documents": "கோப்புகள் மற்றும் ஆவணங்கள்",
+    "AI Assistant": "AI உதவியாளர்",
+    "Settings": "அமைப்புகள்",
+    "Super Administrator": "சூப்பர் நிர்வாகி",
+    "Learning & Delivery Agent": "கற்றல் மற்றும் வழங்கல் முகவர்",
+    "Logout": "வெளியேறு",
+    "User": "பயனர்",
   },
 };
 
