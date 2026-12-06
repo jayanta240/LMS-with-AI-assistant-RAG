@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useEffect, useState } from "react";
 
 import {
@@ -17,6 +18,8 @@ import {
 import DashboardLayout from "@/components/layout/DashboardLayout";
 
 export default function SettingsPage() {
+  const { t } = useLanguage();
+
   const [role, setRole] = useState("");
 
   useEffect(() => {
@@ -52,11 +55,11 @@ export default function SettingsPage() {
                 "var(--brand-accent)",
             }}
           >
-            Configuration
+            {t("Configuration")}
           </p>
 
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-            Settings
+            {t("Settings")}
           </h1>
 
         </div>
@@ -99,7 +102,7 @@ export default function SettingsPage() {
               </div>
 
               <h2 className="mt-5 text-lg font-semibold text-slate-900">
-                Company Branding
+                {t("Company Branding")}
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
@@ -114,7 +117,7 @@ export default function SettingsPage() {
                       "var(--brand-primary)",
                   }}
                 >
-                  Manage Branding →
+                  {t("Manage Branding →")}
                 </span>
               </div>
 
@@ -150,11 +153,11 @@ export default function SettingsPage() {
               </div>
 
               <h2 className="mt-5 text-lg font-semibold text-slate-900">
-                Email Notifications
+                {t("Email Notifications")}
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Control course assignment and certificate emails sent to employees.
+                {t("Control course assignment and certificate emails sent to employees.")}
               </p>
 
               <div className="mt-5 text-sm font-semibold">
@@ -164,7 +167,7 @@ export default function SettingsPage() {
                       "var(--brand-primary)",
                   }}
                 >
-                  Manage Notifications →
+                  {t("Manage Notifications →")}
                 </span>
               </div>
 
@@ -182,9 +185,9 @@ export default function SettingsPage() {
                 </div>
                 <ChevronRight size={19} className="text-slate-300 transition group-hover:text-slate-500" />
               </div>
-              <h2 className="mt-5 text-lg font-semibold text-slate-900">Certificate Expiry</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-500">Set the default validity period for certificates issued by your company.</p>
-              <div className="mt-5 text-sm font-semibold" style={{ color: "var(--brand-primary)" }}>Manage Validity →</div>
+              <h2 className="mt-5 text-lg font-semibold text-slate-900">{t("Certificate Expiry")}</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-500">{t("Set the default validity period for certificates issued by your company.")}</p>
+              <div className="mt-5 text-sm font-semibold" style={{ color: "var(--brand-primary)" }}>{t("Manage Validity →")}</div>
             </Link>
 
             {/* Security */}
@@ -204,15 +207,15 @@ export default function SettingsPage() {
               </div>
 
               <h2 className="mt-5 text-lg font-semibold text-slate-900">
-                Security
+                {t("Security")}
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Manage authentication and organization security preferences.
+                {t("Manage authentication and organization security preferences.")}
               </p>
 
               <p className="mt-5 text-xs font-medium text-slate-400">
-                Coming soon
+                {t("Coming soon")}
               </p>
 
             </div>
@@ -235,7 +238,7 @@ export default function SettingsPage() {
               </div>
 
               <h2 className="mt-5 text-lg font-semibold text-slate-900">
-                AI Assistant
+                {t("AI Assistant")}
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
@@ -244,7 +247,7 @@ export default function SettingsPage() {
               </p>
 
               <p className="mt-5 text-xs font-medium text-slate-400">
-                Coming soon
+                {t("Coming soon")}
               </p>
 
             </div>
@@ -279,15 +282,15 @@ export default function SettingsPage() {
               </div>
 
               <h2 className="mt-5 text-lg font-semibold text-slate-900">
-                Platform Settings
+                {t("Platform Settings")}
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Configure global LMS behavior and platform preferences.
+                {t("Configure global LMS behavior and platform preferences.")}
               </p>
 
               <p className="mt-5 text-xs font-medium text-slate-400">
-                Coming soon
+                {t("Coming soon")}
               </p>
 
             </div>
@@ -322,11 +325,11 @@ export default function SettingsPage() {
               </div>
 
               <h2 className="mt-5 text-lg font-semibold text-slate-900">
-                Manage Companies
+                {t("Manage Companies")}
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Create, manage, and administer organizations using the platform.
+                {t("Create, manage, and administer organizations using the platform.")}
               </p>
 
               <div className="mt-5 text-sm font-semibold">
@@ -336,7 +339,7 @@ export default function SettingsPage() {
                       "var(--brand-primary)",
                   }}
                 >
-                  Open Companies →
+                  {t("Open Companies →")}
                 </span>
               </div>
 
@@ -360,15 +363,15 @@ export default function SettingsPage() {
               </div>
 
               <h2 className="mt-5 text-lg font-semibold text-slate-900">
-                AI Platform
+                {t("AI Platform")}
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Manage platform-level AI configuration and service settings.
+                {t("Manage platform-level AI configuration and service settings.")}
               </p>
 
               <p className="mt-5 text-xs font-medium text-slate-400">
-                Coming soon
+                {t("Coming soon")}
               </p>
 
             </div>
@@ -403,15 +406,15 @@ export default function SettingsPage() {
               </div>
 
               <h2 className="mt-5 text-lg font-semibold text-slate-900">
-                Team Settings
+                {t("Team Settings")}
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Manage settings related to your department and team.
+                {t("Manage settings related to your department and team.")}
               </p>
 
               <p className="mt-5 text-xs font-medium text-slate-400">
-                Coming soon
+                {t("Coming soon")}
               </p>
 
             </div>
@@ -434,15 +437,15 @@ export default function SettingsPage() {
               </div>
 
               <h2 className="mt-5 text-lg font-semibold text-slate-900">
-                AI Assistant
+                {t("AI Assistant")}
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Access AI assistant preferences available to your department.
+                {t("Access AI assistant preferences available to your department.")}
               </p>
 
               <p className="mt-5 text-xs font-medium text-slate-400">
-                Coming soon
+                {t("Coming soon")}
               </p>
 
             </div>
@@ -463,11 +466,11 @@ export default function SettingsPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
 
             <h2 className="text-lg font-semibold text-slate-900">
-              Settings unavailable
+              {t("Settings unavailable")}
             </h2>
 
             <p className="mt-2 text-sm text-slate-500">
-              Your account does not have access to organization settings.
+              {t("Your account does not have access to organization settings.")}
             </p>
 
           </div>
