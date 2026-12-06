@@ -119,9 +119,9 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
         <div>
           <div className="flex items-center gap-2 text-slate-900">
             <FileArchive size={20} className="text-amber-600" />
-            <h2 className="text-lg font-bold">{t(t("SCORM learning packages"))}</h2>
+            <h2 className="text-lg font-bold">{t("SCORM learning packages")}</h2>
           </div>
-          <p className="mt-1 text-sm text-slate-500">{t(t("Upload and manage standards-based interactive learning content."))}</p>
+          <p className="mt-1 text-sm text-slate-500">{t("Upload and manage standards-based interactive learning content.")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => void loadPackages()} disabled={loading || uploading}
@@ -141,11 +141,11 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
       {error && <p role="alert" className="mt-4 flex items-center gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-800"><AlertCircle size={17} />{error}</p>}
 
       {loading ? (
-        <p className="mt-5 text-sm text-slate-500">{t(t("Loading SCORM packages…"))}</p>
+        <p className="mt-5 text-sm text-slate-500">{t("Loading SCORM packages…")}</p>
       ) : packages.length === 0 ? (
         <div className="mt-5 rounded-xl border border-dashed border-slate-300 p-6 text-center">
           <FileArchive size={28} className="mx-auto text-slate-400" />
-          <p className="mt-2 text-sm font-semibold text-slate-700">{t(t("No SCORM packages added"))}</p>
+          <p className="mt-2 text-sm font-semibold text-slate-700">{t("No SCORM packages added")}</p>
           <p className="mt-1 text-xs text-slate-500">{canManage ? t("Upload a valid SCORM 1.2 ZIP to add interactive learning content to this course.") : t("Your administrator has not added a SCORM activity to this course yet.")}</p>
         </div>
       ) : (
@@ -160,7 +160,7 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">{t(t("Ready for learners"))}</span>
+                <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">{t("Ready for learners")}</span>
                 {canManage && (
                   <button type="button" onClick={() => void deletePackage(item)} aria-label={`Delete ${item.title}`}
                     className="rounded-lg border border-rose-100 p-2 text-rose-600 hover:bg-rose-50" title={t("Delete package and attempts")}>
