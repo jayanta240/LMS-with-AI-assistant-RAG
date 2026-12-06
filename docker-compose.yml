@@ -5,6 +5,10 @@ services:
       context: ./backend
     container_name: lms-backend
     restart: unless-stopped
+    volumes:
+      - scorm_storage:/app/scorm_storage
+      - learning_delivery_storage:/app/uploads/learning_delivery
+      - assistant_pending_storage:/app/uploads/assistant_pending
 
     environment:
       DATABASE_URL: ${DATABASE_URL}
@@ -22,6 +26,8 @@ services:
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
 
       FRONTEND_URL: ${FRONTEND_URL}
+      SCORM_CONTENT_ORIGIN: ${SCORM_CONTENT_ORIGIN:-}
+      SCORM_COOKIE_SECURE: ${SCORM_COOKIE_SECURE:-false}
       SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USERNAME: ${SMTP_USERNAME}
@@ -58,11 +64,21 @@ services:
     restart: unless-stopped
 
     ports:
-      - "80:80"
+     - "80:80"
+     - "443:443"
 
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
     depends_on:
       - frontend
       - backend
+
+volumes:
+  scorm_storage:
+    name: lms_scorm_storage
+  learning_delivery_storage:
+    name: lms_learning_delivery_storage
+  assistant_pending_storage:
+    name: lms_assistant_pending_storage

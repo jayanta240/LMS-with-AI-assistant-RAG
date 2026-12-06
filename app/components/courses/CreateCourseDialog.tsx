@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Plus, X, Image as ImageIcon } from "lucide-react";
-import { createCourse } from "@/lib/course-api";
+import { createCourse, getCourses } from "@/lib/course-api";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type Props = {
   onCreated: () => void;
@@ -16,6 +17,7 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 }
 
 export default function CreateCourseDialog({ onCreated }: Props) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -36,6 +38,29 @@ export default function CreateCourseDialog({ onCreated }: Props) {
   const [status, setStatus] = useState("draft");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
+  const [availableCourses, setAvailableCourses] = useState<{ id: number; title: string }[]>([]);
+  const [prerequisiteCourseIds, setPrerequisiteCourseIds] = useState<number[]>([]);
+  const [role, setRole] = useState("");
+
+  useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    const currentRole = localStorage.getItem("role") || "";
+    setRole(currentRole);
+
+    getCourses()
+      .then((items) => setAvailableCourses(
+        Array.isArray(items)
+          ? items
+              .filter((item: any) => (item.status || "published") === "published")
+              .map((item: any) => ({ id: Number(item.id), title: String(item.title || "Untitled course") }))
+          : []
+      ))
+      .catch((err) => {
+        console.error("Failed to load courses for prerequisite selection:", err);
+        setError(t("Could not load existing courses. Please close and reopen the course form."));
+      });
+
+  }, [open]);
 
   function resetForm() {
     setTitle("");
@@ -49,6 +74,7 @@ export default function CreateCourseDialog({ onCreated }: Props) {
     setDuration("");
     setCourseType("online");
     setVisibility("private");
+    setPrerequisiteCourseIds([]);
     setTags("");
     setOutcomes("");
     setReleaseDate(new Date().toISOString().slice(0, 10));
@@ -61,7 +87,7 @@ export default function CreateCourseDialog({ onCreated }: Props) {
   async function handleCreate() {
     if (creating || !title.trim() || !description.trim()) return;
     if (expiryEnabled && expiryDate && releaseDate && expiryDate < releaseDate) {
-      setError("Expiry date must be on or after the release date.");
+      setError(t("Expiry date must be on or after the release date."));
       return;
     }
 
@@ -82,6 +108,7 @@ export default function CreateCourseDialog({ onCreated }: Props) {
         release_date: releaseDate || null,
         expiry_date: expiryEnabled ? expiryDate || null : null,
         status,
+        prerequisite_course_ids: prerequisiteCourseIds,
       });
       resetForm();
       setOpen(false);
@@ -102,26 +129,24 @@ export default function CreateCourseDialog({ onCreated }: Props) {
         className="inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold shadow-sm transition hover:opacity-90"
         style={{ backgroundColor: "var(--brand-primary)", color: "var(--brand-primary-text)" }}
       >
-        <Plus size={17} />
-        Add New Course
-      </button>
+        <Plus size={17} />{t("Add New Course")}</button>
 
       {open && (
         <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-950/40 p-3 backdrop-blur-sm sm:p-6">
           <div className="my-3 w-full max-w-6xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:my-6">
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-amber-50 via-white to-white px-5 py-5 sm:px-8">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">Course builder</p>
-                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">Add New Course</h2>
-                <p className="mt-1 text-sm text-slate-500">Add course details and publishing settings. Lessons can be added after creation.</p>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">{t("Course builder")}</p>
+                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">{t("Add New Course")}</h2>
+                <p className="mt-1 text-sm text-slate-500">{t("Add course details and publishing settings. Lessons can be added after creation.")}</p>
               </div>
-              <button type="button" aria-label="Close course builder" disabled={creating} onClick={() => setOpen(false)} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50">
+              <button type="button" aria-label={t("Close course builder")} disabled={creating} onClick={() => setOpen(false)} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50">
                 <X size={19} />
               </button>
             </div>
 
             <div className="border-b border-slate-100 px-5 py-4 sm:px-8">
-              <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Course creation sections">
+              <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label={t("Course creation sections")}>
                 {([
                   ["1", "Basic Information", "course-basic"],
                   ["2", "Content Structure", "course-content"],
@@ -143,47 +168,47 @@ export default function CreateCourseDialog({ onCreated }: Props) {
                 <section id="course-basic" className="scroll-mt-6 rounded-2xl border border-slate-200 p-4 sm:p-5">
                   <div className="mb-5">
                     <h3 className="font-semibold text-slate-900">1. Basic Information</h3>
-                    <p className="mt-1 text-xs text-slate-500">The essentials learners will see in the course library.</p>
+                    <p className="mt-1 text-xs text-slate-500">{t("The essentials learners will see in the course library.")}</p>
                   </div>
                   <div className="space-y-4">
                     <div>
-                      <FieldLabel>Course Title *</FieldLabel>
-                      <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder="Enter course title" disabled={creating} className={fieldClass} required />
+                      <FieldLabel>{t("Course Title *")}</FieldLabel>
+                      <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder={t("Enter course title")} disabled={creating} className={fieldClass} required />
                       <p className="mt-1 text-right text-xs text-slate-400">{title.length}/150</p>
                     </div>
                     <div>
-                      <FieldLabel>Course Description *</FieldLabel>
-                      <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} rows={4} placeholder="What will learners learn in this course?" disabled={creating} className={fieldClass} required />
+                      <FieldLabel>{t("Course Description *")}</FieldLabel>
+                      <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} rows={4} placeholder={t("What will learners learn in this course?")} disabled={creating} className={fieldClass} required />
                       <p className="mt-1 text-right text-xs text-slate-400">{description.length}/2000</p>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <div><FieldLabel>Category</FieldLabel><input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Health & Safety" disabled={creating} className={fieldClass} /></div>
-                      <div><FieldLabel>Sub Category</FieldLabel><input value={subCategory} onChange={(e) => setSubCategory(e.target.value)} placeholder="e.g. Workplace Safety" disabled={creating} className={fieldClass} /></div>
-                      <div><FieldLabel>Level</FieldLabel><select value={level} onChange={(e) => setLevel(e.target.value)} disabled={creating} className={fieldClass}><option value="">Select level</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div>
-                      <div><FieldLabel>Course Code <span className="font-normal text-slate-400">(optional)</span></FieldLabel><input value={courseCode} onChange={(e) => setCourseCode(e.target.value)} placeholder="e.g. SAFE-101" disabled={creating} className={fieldClass} /></div>
-                      <div><FieldLabel>Language</FieldLabel><select value={language} onChange={(e) => setLanguage(e.target.value)} disabled={creating} className={fieldClass}><option>English</option><option>Hindi</option><option>Bengali</option><option>Other</option></select></div>
-                      <div><FieldLabel>Duration</FieldLabel><input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g. 2h 30m" disabled={creating} className={fieldClass} /></div>
+                      <div><FieldLabel>{t("Category")}</FieldLabel><input value={category} onChange={(e) => setCategory(e.target.value)} placeholder={t("e.g. Health & Safety")} disabled={creating} className={fieldClass} /></div>
+                      <div><FieldLabel>{t("Sub Category")}</FieldLabel><input value={subCategory} onChange={(e) => setSubCategory(e.target.value)} placeholder={t("e.g. Workplace Safety")} disabled={creating} className={fieldClass} /></div>
+                      <div><FieldLabel>{t("Level")}</FieldLabel><select value={level} onChange={(e) => setLevel(e.target.value)} disabled={creating} className={fieldClass}><option value="">{t("Select level")}</option><option value="beginner">{t("Beginner")}</option><option value="intermediate">{t("Intermediate")}</option><option value="advanced">{t("Advanced")}</option></select></div>
+                      <div><FieldLabel>{t("Course Code")}<span className="font-normal text-slate-400">{t("(optional)")}</span></FieldLabel><input value={courseCode} onChange={(e) => setCourseCode(e.target.value)} placeholder="e.g. SAFE-101" disabled={creating} className={fieldClass} /></div>
+                      <div><FieldLabel>{t("Language")}</FieldLabel><select value={language} onChange={(e) => setLanguage(e.target.value)} disabled={creating} className={fieldClass}><option>English</option><option>Hindi</option><option>Bengali</option><option>Other</option></select></div>
+                      <div><FieldLabel>{t("Duration")}</FieldLabel><input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g. 2h 30m" disabled={creating} className={fieldClass} /></div>
                     </div>
                   </div>
                 </section>
 
                 <section id="course-content" className="scroll-mt-6 rounded-2xl border border-slate-200 p-4 sm:p-5">
-                  <h3 className="font-semibold text-slate-900">2. Content Structure · Learning Outcomes & Tags</h3>
-                  <p className="mt-1 text-xs text-slate-500">Add clear outcomes, one per line, and searchable tags separated by commas.</p>
+                  <h3 className="font-semibold text-slate-900">{t("2. Content Structure · Learning Outcomes & Tags")}</h3>
+                  <p className="mt-1 text-xs text-slate-500">{t("Add clear outcomes, one per line, and searchable tags separated by commas.")}</p>
                   <div className="mt-4">
-                    <FieldLabel>What will learners learn?</FieldLabel>
+                    <FieldLabel>{t("What will learners learn?")}</FieldLabel>
                     <textarea value={outcomes} onChange={(e) => setOutcomes(e.target.value)} rows={3} placeholder={"Understand key concepts\nApply the process in practice\nEvaluate real-world scenarios"} disabled={creating} className={fieldClass} />
                   </div>
-                  <div className="mt-4"><FieldLabel>Tags</FieldLabel><input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Workplace Safety, Compliance, Training" disabled={creating} className={fieldClass} /></div>
+                  <div className="mt-4"><FieldLabel>{t("Tags")}</FieldLabel><input value={tags} onChange={(e) => setTags(e.target.value)} placeholder={t("Workplace Safety, Compliance, Training")} disabled={creating} className={fieldClass} /></div>
                 </section>
 
                 <section id="course-settings" className="scroll-mt-6 rounded-2xl border border-slate-200 p-4 sm:p-5">
-                  <h3 className="font-semibold text-slate-900">3. Additional Settings · Thumbnail & Preview</h3>
-                  <p className="mt-1 text-xs text-slate-500">Paste a publicly accessible image URL for the course card.</p>
+                  <h3 className="font-semibold text-slate-900">{t("3. Additional Settings · Thumbnail & Preview")}</h3>
+                  <p className="mt-1 text-xs text-slate-500">{t("Paste a publicly accessible image URL for the course card.")}</p>
                   <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_180px]">
-                    <div><FieldLabel>Thumbnail URL</FieldLabel><input value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} placeholder="https://example.com/course.jpg" disabled={creating} className={fieldClass} /><p className="mt-2 text-xs text-slate-400">Image uploads can be added in a later iteration.</p></div>
+                    <div><FieldLabel>{t("Thumbnail URL")}</FieldLabel><input value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} placeholder="https://example.com/course.jpg" disabled={creating} className={fieldClass} /><p className="mt-2 text-xs text-slate-400">{t("Image uploads can be added in a later iteration.")}</p></div>
                     <div className="flex min-h-28 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
-                      {thumbnailUrl.trim() ? <img src={thumbnailUrl} alt="Course thumbnail preview" className="h-full min-h-28 w-full object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="text-center text-slate-400"><ImageIcon size={25} className="mx-auto" /><span className="mt-2 block text-xs">Preview</span></div>}
+                      {thumbnailUrl.trim() ? <img src={thumbnailUrl} alt={t("Course thumbnail preview")} className="h-full min-h-28 w-full object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="text-center text-slate-400"><ImageIcon size={25} className="mx-auto" /><span className="mt-2 block text-xs">{t("Preview")}</span></div>}
                     </div>
                   </div>
                 </section>
@@ -191,7 +216,7 @@ export default function CreateCourseDialog({ onCreated }: Props) {
 
               <aside className="space-y-4">
                 <section className="rounded-2xl border border-slate-200 p-4">
-                  <h3 className="font-semibold text-slate-900">Course Type</h3>
+                  <h3 className="font-semibold text-slate-900">{t("Course Type")}</h3>
                   <div className="mt-3 space-y-2">
                     {([["online", "Online Course", "Self-paced learning content"], ["instructor_led", "Instructor Led", "Live sessions with an instructor"], ["blended", "Blended Course", "Online and live sessions"]] as const).map(([value, label, help]) => (
                       <label key={value} className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition ${courseType === value ? "border-amber-300 bg-amber-50/70" : "border-slate-200 hover:border-slate-300"}`}>
@@ -203,7 +228,37 @@ export default function CreateCourseDialog({ onCreated }: Props) {
                 </section>
 
                 <section className="rounded-2xl border border-slate-200 p-4">
-                  <h3 className="font-semibold text-slate-900">Course Visibility</h3>
+                  <h3 className="font-semibold text-slate-900">{t("Course Prerequisites")}</h3>
+                  <p className="mt-1 text-xs text-slate-500">{t("Learners must complete the selected courses before they can open this course. Leave empty if no prerequisite is needed.")}</p>
+                  <div className="mt-3 max-h-52 space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-3">
+                    {availableCourses.length === 0 ? (
+                      <p className="text-xs text-slate-400">{t("No existing courses available.")}</p>
+                    ) : availableCourses.map((item) => (
+                      <label key={item.id} className="flex cursor-pointer items-start gap-2 text-sm text-slate-600">
+                        <input
+                          type="checkbox"
+                          checked={prerequisiteCourseIds.includes(item.id)}
+                          onChange={(event) => setPrerequisiteCourseIds((current) =>
+                            event.target.checked
+                              ? [...current, item.id]
+                              : current.filter((id) => id !== item.id)
+                          )}
+                          disabled={creating}
+                          className="mt-0.5 accent-amber-500"
+                        />
+                        <span>{item.title}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {prerequisiteCourseIds.length > 0 && (
+                    <p className="mt-2 text-xs font-medium text-amber-700">
+                      {prerequisiteCourseIds.length} prerequisite course(s) selected
+                    </p>
+                  )}
+                </section>
+
+                <section className="rounded-2xl border border-slate-200 p-4">
+                  <h3 className="font-semibold text-slate-900">{t("Course Visibility")}</h3>
                   <div className="mt-3 space-y-2">
                     {([["private", "Private", "Only assigned learners can access"], ["organization", "Organization", "People in your organization"], ["public", "Public Catalog", "Visible in the public catalog"]] as const).map(([value, label, help]) => (
                       <label key={value} className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition ${visibility === value ? "border-amber-300 bg-amber-50/70" : "border-slate-200 hover:border-slate-300"}`}>
@@ -215,11 +270,11 @@ export default function CreateCourseDialog({ onCreated }: Props) {
                 </section>
 
                 <section id="course-publish" className="scroll-mt-6 rounded-2xl border border-slate-200 p-4">
-                  <h3 className="font-semibold text-slate-900">4. Review & Publish · Publish Settings</h3>
-                  <div className="mt-4"><FieldLabel>Initial Status</FieldLabel><select value={status} onChange={(e) => setStatus(e.target.value)} disabled={creating} className={fieldClass}><option value="draft">Save as Draft</option><option value="published">Publish Course</option></select></div>
-                  <div className="mt-4"><FieldLabel>Release Date</FieldLabel><input type="date" value={releaseDate} onChange={(e) => setReleaseDate(e.target.value)} disabled={creating} className={fieldClass} /></div>
-                  <label className="mt-4 flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" checked={expiryEnabled} onChange={(e) => setExpiryEnabled(e.target.checked)} disabled={creating} className="accent-amber-500" />Set expiry date</label>
-                  {expiryEnabled && <div className="mt-3"><FieldLabel>Expiry Date</FieldLabel><input type="date" min={releaseDate || undefined} value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} disabled={creating} className={fieldClass} /></div>}
+                  <h3 className="font-semibold text-slate-900">{t("4. Review & Publish · Publish Settings")}</h3>
+                  <div className="mt-4"><FieldLabel>{t("Initial Status")}</FieldLabel><select value={status} onChange={(e) => setStatus(e.target.value)} disabled={creating} className={fieldClass}><option value="draft">{t("Save as Draft")}</option><option value="published">{t("Publish Course")}</option></select></div>
+                  <div className="mt-4"><FieldLabel>{t("Release Date")}</FieldLabel><input type="date" value={releaseDate} onChange={(e) => setReleaseDate(e.target.value)} disabled={creating} className={fieldClass} /></div>
+                  <label className="mt-4 flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" checked={expiryEnabled} onChange={(e) => setExpiryEnabled(e.target.checked)} disabled={creating} className="accent-amber-500" />{t("Set expiry date")}</label>
+                  {expiryEnabled && <div className="mt-3"><FieldLabel>{t("Expiry Date")}</FieldLabel><input type="date" min={releaseDate || undefined} value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} disabled={creating} className={fieldClass} /></div>}
                 </section>
               </aside>
             </div>
@@ -227,9 +282,9 @@ export default function CreateCourseDialog({ onCreated }: Props) {
             {error && <div role="alert" className="mx-5 mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-8">{error}</div>}
 
             <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-              <p className="text-xs text-slate-500">You can manage lessons and course content after creation.</p>
+              <p className="text-xs text-slate-500">{t("You can manage lessons and course content after creation.")}</p>
               <div className="flex justify-end gap-3">
-                <button type="button" onClick={() => { if (!creating) { setOpen(false); setError(""); } }} disabled={creating} className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60">Cancel</button>
+                <button type="button" onClick={() => { if (!creating) { setOpen(false); setError(""); } }} disabled={creating} className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60">{t("Cancel")}</button>
                 <button type="button" onClick={handleCreate} disabled={creating || !title.trim() || !description.trim()} className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60" style={{ backgroundColor: "var(--brand-primary)", color: "var(--brand-primary-text)" }}>
                   {creating && <Loader2 size={16} className="animate-spin" />}
                   {creating ? "Saving Course..." : status === "published" ? "Publish Course" : "Save as Draft"}

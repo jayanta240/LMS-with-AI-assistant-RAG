@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import ScormPackageManager from "@/components/scorm/ScormPackageManager";
 
 import {
   getCourse,
@@ -124,6 +125,8 @@ export default function CourseDetails() {
   const [previewLesson, setPreviewLesson] =
     useState<Lesson | null>(null);
 
+  const [role, setRole] = useState("");
+
 
   // ==========================================================
   // LOAD DATA
@@ -131,6 +134,7 @@ export default function CourseDetails() {
 
   useEffect(() => {
 
+    setRole(localStorage.getItem("role") || "");
     if (!courseId) {
       return;
     }
@@ -461,14 +465,14 @@ export default function CourseDetails() {
             COURSE HEADER
            ================================================== */}
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
 
           <div className="grid lg:grid-cols-[260px_1fr]">
 
 
             {/* Thumbnail */}
 
-            <div className="relative h-52 overflow-hidden bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900 lg:h-full">
+            <div className="relative h-52 overflow-hidden rounded-t-2xl bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900 lg:h-full lg:rounded-l-2xl lg:rounded-tr-none">
 
               {course?.thumbnail_url ? (
 
@@ -499,13 +503,12 @@ export default function CourseDetails() {
 
                 <div>
 
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">
-
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-
-                    Published
-
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      Published
+                    </span>
+                  </div>
 
                   <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
                     {course?.title}
@@ -587,6 +590,7 @@ export default function CourseDetails() {
 
         </div>
 
+        {role === "company_admin" && <ScormPackageManager courseId={courseId} />}
 
         {/* ==================================================
             LESSONS HEADER
@@ -611,36 +615,38 @@ export default function CourseDetails() {
           </div>
 
 
-          <button
-            type="button"
-            onClick={() =>
-              setShowCreateForm(
-                true
-              )
-            }
-            className="
-              inline-flex
-              items-center
-              justify-center
-              gap-2
-              rounded-xl
-              bg-slate-900
-              px-5
-              py-3
-              text-sm
-              font-semibold
-              text-white
-              shadow-sm
-              transition
-              hover:bg-slate-800
-            "
-          >
-
-            <Plus size={18} />
-
-            Add Lesson
-
-          </button>
+          {role === "company_admin" && (
+            <button
+              type="button"
+              onClick={() =>
+                setShowCreateForm(
+                  true
+                )
+              }
+              className="
+                inline-flex
+                items-center
+                justify-center
+                gap-2
+                rounded-xl
+                bg-slate-900
+                px-5
+                py-3
+                text-sm
+                font-semibold
+                text-white
+                shadow-sm
+                transition
+                hover:bg-slate-800
+              "
+            >
+  
+              <Plus size={18} />
+  
+              Add Lesson
+  
+            </button>
+          )}
 
         </div>
 
@@ -1322,3 +1328,4 @@ function GraduationCapPlaceholder() {
   );
 
 }
+

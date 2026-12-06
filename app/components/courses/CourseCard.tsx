@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
   BookOpen,
   Calendar,
@@ -24,6 +25,7 @@ export default function CourseCard({
   created_at,
   onDelete,
 }: Props) {
+  const { t } = useLanguage();
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
 
@@ -47,7 +49,7 @@ export default function CourseCard({
           <button
                  onClick={() => {
 
-                 if (confirm("Delete this course?")) {
+                 if (confirm(t("Delete this course?"))) {
 
                      onDelete(id);
 
@@ -83,7 +85,7 @@ export default function CourseCard({
         href={`/dashboard/courses/${id}`}
         className="mt-6 flex items-center gap-2 text-blue-600 font-medium hover:gap-3 transition-all"
       >
-        Manage Lessons
+        {t("Manage Lessons")}
 
         <ArrowRight size={18}/>
       </Link>

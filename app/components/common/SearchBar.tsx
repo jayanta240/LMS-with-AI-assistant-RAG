@@ -1,6 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type Props = {
   placeholder?: string;
@@ -9,6 +10,7 @@ type Props = {
 export default function SearchBar({
   placeholder = "Search...",
 }: Props) {
+  const { t } = useLanguage();
   return (
     <div className="relative w-full max-w-md">
 
@@ -18,7 +20,7 @@ export default function SearchBar({
       />
 
       <input
-        placeholder={placeholder}
+        placeholder={t(placeholder)}
         className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-11 pr-4 shadow-sm outline-none focus:border-blue-500"
       />
 

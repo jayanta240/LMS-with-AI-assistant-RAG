@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Optional, Literal
 
 
 # -----------------------------
@@ -9,6 +9,11 @@ class ChatRequest(BaseModel):
     message: str
     session_id: str
     mode: Optional[str] = "normal"
+
+
+class RewriteRequest(BaseModel):
+    content: str = Field(..., min_length=1, max_length=12000)
+    difficulty: Literal["beginner", "intermediate", "advanced", "expert"] = "intermediate"
 
 
 # -----------------------------
@@ -57,6 +62,7 @@ class CourseCreate(BaseModel):
     release_date: Optional[str] = None
     expiry_date: Optional[str] = None
     status: str = "draft"
+    prerequisite_course_ids: List[int] = Field(default_factory=list)
 
 
 class CourseResponse(BaseModel):
@@ -112,6 +118,7 @@ class UserRegister(BaseModel):
 class UserLogin(BaseModel):
     email: str
     password: str
+    remember_me: bool = False
 
 
 class UserResponse(BaseModel):

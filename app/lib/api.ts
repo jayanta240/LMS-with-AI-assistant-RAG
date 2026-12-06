@@ -87,6 +87,35 @@ export async function sendMessage(
 }
 
 
+
+
+// ============================================================
+// REWRITE TECHNICAL CONTENT
+// ============================================================
+
+export async function rewriteContent(
+  content: string,
+  difficulty: "beginner" | "intermediate" | "advanced" | "expert"
+) {
+  const res = await fetch(`${BASE}/api/assistant/rewrite`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ content, difficulty }),
+  });
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(
+      data?.detail || data?.message || "Content rewriting failed"
+    );
+  }
+  return data;
+}
+
+
 // ============================================================
 // UPLOAD ASSISTANT CONTENT
 // ============================================================
@@ -104,6 +133,7 @@ export async function uploadVideos(
   const fileArray = Array.from(files);
 
   const uploaded: string[] = [];
+  const pending: string[] = [];
   const failed: {
     file: string;
     error: string;
@@ -288,6 +318,13 @@ export async function uploadVideos(
                */
 
               if (
+                Array.isArray(data?.pending) &&
+                data.pending.some((item: any) => item?.filename === file.name)
+              ) {
+
+                pending.push(file.name);
+
+              } else if (
                 Array.isArray(
                   data?.uploaded
                 ) &&
@@ -464,6 +501,8 @@ export async function uploadVideos(
       failed.length === 0,
 
     uploaded,
+
+    pending,
 
     failed,
   };
