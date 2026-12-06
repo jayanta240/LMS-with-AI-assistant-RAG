@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
   ClipboardList,
   Search,
@@ -63,6 +64,8 @@ function formatDate(value: string) {
 
 
 export default function AuditLogsPage() {
+  const { t } = useLanguage();
+
   const [items, setItems] = useState<AuditEvent[]>([]);
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
@@ -139,20 +142,20 @@ export default function AuditLogsPage() {
           <div>
             <div className="flex items-center gap-2 text-sm font-semibold text-amber-600">
               <ShieldCheck size={17} />
-              Account activity
+              {t("Account activity")}
             </div>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">
-              Audit Logs
+              {t("Audit Logs")}
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              See who used the LMS, what they did, and when it happened.
+              {t("See who used the LMS, what they did, and when it happened.")}
             </p>
           </div>
 
           <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
             <ClipboardList size={18} className="text-slate-500" />
             <div>
-              <p className="text-xs text-slate-500">Recorded activities</p>
+              <p className="text-xs text-slate-500">{t("Recorded activities")}</p>
               <p className="text-lg font-semibold text-slate-900">
                 {total.toLocaleString()}
               </p>
@@ -163,9 +166,9 @@ export default function AuditLogsPage() {
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-semibold text-slate-900">Activity history</h2>
+              <h2 className="font-semibold text-slate-900">{t("Activity history")}</h2>
               <p className="mt-1 text-xs text-slate-500">
-                Login history and important actions performed in the LMS.
+                {t("Login history and important actions performed in the LMS.")}
               </p>
             </div>
 
@@ -180,7 +183,7 @@ export default function AuditLogsPage() {
                   setSearch(event.target.value);
                   setOffset(0);
                 }}
-                placeholder="Search by name, email, activity or company..."
+                placeholder={t("Search by name, email, activity or company...")}
                 className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
               />
             </div>
@@ -196,19 +199,19 @@ export default function AuditLogsPage() {
             <table className="min-w-[1050px] w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">Activity</th>
-                  <th className="px-5 py-3 font-semibold">User</th>
-                  <th className="px-5 py-3 font-semibold">Role</th>
-                  <th className="px-5 py-3 font-semibold">Company</th>
-                  <th className="px-5 py-3 font-semibold">Department</th>
-                  <th className="px-5 py-3 font-semibold">Date &amp; Time</th>
+                  <th className="px-5 py-3 font-semibold">{t("Activity")}</th>
+                  <th className="px-5 py-3 font-semibold">{t("User")}</th>
+                  <th className="px-5 py-3 font-semibold">{t("Role")}</th>
+                  <th className="px-5 py-3 font-semibold">{t("Company")}</th>
+                  <th className="px-5 py-3 font-semibold">{t("Department")}</th>
+                  <th className="px-5 py-3 font-semibold">{t("Date &amp; Time")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
                     <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
-                      Loading activity history...
+                      {t("Loading activity history...")}
                     </td>
                   </tr>
                 ) : items.length === 0 ? (
@@ -276,7 +279,7 @@ export default function AuditLogsPage() {
                 className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft size={15} />
-                Previous
+                {t("Previous")}
               </button>
               <span className="px-2 text-xs text-slate-500">
                 Page {pageNumber} of {totalPages}
@@ -287,7 +290,7 @@ export default function AuditLogsPage() {
                 disabled={offset + PAGE_SIZE >= total || loading}
                 className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Next
+                {t("Next")}
                 <ChevronRight size={15} />
               </button>
               <button
@@ -297,7 +300,7 @@ export default function AuditLogsPage() {
                   setRefreshKey((value) => value + 1);
                 }}
                 disabled={loading}
-                aria-label="Refresh activity history"
+                aria-label={t("Refresh activity history")}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
               >
                 <RefreshCw size={15} />
