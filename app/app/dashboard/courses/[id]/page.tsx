@@ -1,8 +1,6 @@
 "use client";
 
-import {
-import { useLanguage } from "@/components/providers/LanguageProvider";
-  useEffect,
+import { useEffect,
   useState,
 } from "react";
 
@@ -10,6 +8,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import ScormPackageManager from "@/components/scorm/ScormPackageManager";
 
 import {
