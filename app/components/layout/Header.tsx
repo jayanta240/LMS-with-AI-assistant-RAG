@@ -355,7 +355,7 @@ export default function Header({
               <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                 <div>
                   <p className="text-sm font-semibold text-slate-900">
-                    Notifications
+                    {t("Notifications")}
                   </p>
 
                   <p className="mt-0.5 text-xs text-slate-500">
@@ -483,7 +483,7 @@ export default function Header({
 
           <SlidersHorizontal size={16} />
 
-          Filters
+          {t("Filters")}
 
         </button>
 
