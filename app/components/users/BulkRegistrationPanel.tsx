@@ -100,9 +100,9 @@ export default function BulkRegistrationPanel({ kind }: { kind: "employee" | "de
             <FileSpreadsheet size={22} />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Bulk Upload {label}</h2>
+            <h2 className="text-base font-semibold text-slate-900">{t("Bulk Upload")} {label}</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Register multiple {kind === "employee" ? "employees" : "department heads"} from one Excel spreadsheet instead of filling each form individually.
+              {t("Register multiple people from one Excel spreadsheet instead of filling each form individually.")}
             </p>
           </div>
         </div>
@@ -115,20 +115,20 @@ export default function BulkRegistrationPanel({ kind }: { kind: "employee" | "de
       {open && (
         <div className="mt-5 border-t border-slate-100 pt-5">
           <div className="rounded-xl bg-slate-50 p-4">
-            <p className="text-sm font-semibold text-slate-800">{t(t("1. Download the Excel template"))}</p>
-            <p className="mt-1 text-sm text-slate-500">{t(t("Keep the column headings unchanged and fill one person per row. Passwords must be at least 8 characters."))}</p>
+            <p className="text-sm font-semibold text-slate-800">{t("1. Download the Excel template")}</p>
+            <p className="mt-1 text-sm text-slate-500">{t("Keep the column headings unchanged and fill one person per row. Passwords must be at least 8 characters.")}</p>
             <button type="button" onClick={downloadTemplate} disabled={templateBusy} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60">
               {templateBusy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-              Download .xlsx template
+              {t("Download .xlsx template")}
             </button>
           </div>
 
           <div className="mt-4">
-            <p className="text-sm font-semibold text-slate-800">{t(t("2. Upload completed spreadsheet"))}</p>
+            <p className="text-sm font-semibold text-slate-800">{t("2. Upload completed spreadsheet")}</p>
             <label htmlFor={`bulk-${kind}-file`} className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-7 text-center transition hover:border-emerald-400 hover:bg-emerald-50/30">
               <FileSpreadsheet size={28} className="text-emerald-700" />
               <span className="mt-2 text-sm font-semibold text-slate-800">{file?.name || t("Choose an Excel .xlsx file")}</span>
-              <span className="mt-1 text-xs text-slate-500">{t(t("Maximum 500 records per upload"))}</span>
+              <span className="mt-1 text-xs text-slate-500">{t("Maximum 500 records per upload")}</span>
               <input id={`bulk-${kind}-file`} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={(event) => { setFile(event.target.files?.[0] || null); setResult(null); setError(""); }} />
             </label>
             <button type="button" onClick={uploadFile} disabled={busy || !file} className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
@@ -142,18 +142,18 @@ export default function BulkRegistrationPanel({ kind }: { kind: "employee" | "de
           {result && (
             <div className="mt-5 rounded-xl border border-slate-200 p-4">
               <div className="flex flex-wrap items-center gap-4">
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700"><CheckCircle2 size={17} /> Created: {result.created_count}</span>
+                <span className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700"><CheckCircle2 size={17} /> {t("Created")}: {result.created_count}</span>
                 <span className={`inline-flex items-center gap-2 text-sm font-semibold ${result.failed_count ? "text-red-700" : "text-slate-500"}`}>
-                  {result.failed_count ? <AlertCircle size={17} /> : <CheckCircle2 size={17} />} Failed: {result.failed_count}
+                  {result.failed_count ? <AlertCircle size={17} /> : <CheckCircle2 size={17} />} {t("Failed")}: {result.failed_count}
                 </span>
               </div>
               {result.failed.length > 0 && (
                 <div className="mt-4">
-                  <p className="text-sm font-semibold text-slate-800">{t(t("Rows that need correction"))}</p>
+                  <p className="text-sm font-semibold text-slate-800">{t("Rows that need correction")}</p>
                   <div className="mt-2 max-h-64 space-y-2 overflow-auto">
                     {result.failed.map((item, index) => (
                       <div key={`${item.row}-${index}`} className="rounded-lg bg-red-50 px-3 py-2 text-sm">
-                        <p className="font-semibold text-red-800">Excel row {item.row}{item.email ? ` · ${item.email}` : ""}</p>
+                        <p className="font-semibold text-red-800">{t("Excel row")} {item.row}{item.email ? ` · ${item.email}` : ""}</p>
                         <p className="mt-0.5 text-red-700">{item.reason}</p>
                       </div>
                     ))}
@@ -162,13 +162,13 @@ export default function BulkRegistrationPanel({ kind }: { kind: "employee" | "de
               )}
               {result.created.length > 0 && (
                 <details className="mt-4">
-                  <summary className="cursor-pointer text-sm font-semibold text-slate-700">View created records ({result.created.length})</summary>
+                  <summary className="cursor-pointer text-sm font-semibold text-slate-700">{t("View created records")} ({result.created.length})</summary>
                   <div className="mt-2 max-h-48 overflow-auto text-sm text-slate-600">
-                    {result.created.map((item, index) => <p key={`${item.row}-${index}`} className="border-b border-slate-100 py-1.5">Row {item.row}: {item.name} · {item.email}{item.employee_id ? ` · ID: ${item.employee_id}` : ""}</p>)}
+                    {result.created.map((item, index) => <p key={`${item.row}-${index}`} className="border-b border-slate-100 py-1.5">{t("Row")} {item.row}: {item.name} · {item.email}{item.employee_id ? ` · ID: ${item.employee_id}` : ""}</p>)}
                   </div>
                 </details>
               )}
-              <p className="mt-3 text-xs text-slate-500">{t(t("Successful rows are saved even if another row fails. Correct failed rows in Excel and upload them again."))}</p>
+              <p className="mt-3 text-xs text-slate-500">{t("Successful rows are saved even if another row fails. Correct failed rows in Excel and upload them again.")}</p>
             </div>
           )}
         </div>
