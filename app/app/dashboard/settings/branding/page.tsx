@@ -1,6 +1,7 @@
 "use client";
 
 import {
+import { useLanguage } from "@/components/providers/LanguageProvider";
   useEffect,
   useState,
 } from "react";
@@ -37,6 +38,8 @@ type Branding = {
 
 
 export default function BrandingPage() {
+  const { t } = useLanguage();
+
 
   const {
     refreshBranding,
@@ -414,7 +417,7 @@ export default function BrandingPage() {
             />
 
             <p className="mt-4 text-sm text-slate-500">
-              Loading branding...
+              {t("Loading branding...")}
             </p>
 
           </div>
@@ -448,12 +451,12 @@ export default function BrandingPage() {
                 "var(--brand-accent)",
             }}
           >
-            Company Settings
+            {t("Company Settings")}
           </p>
 
 
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-            Branding
+            {t("Branding")}
           </h1>
 
 
@@ -511,11 +514,11 @@ export default function BrandingPage() {
               <div>
 
                 <h2 className="font-semibold text-slate-900">
-                  Company Logo
+                  {t("Company Logo")}
                 </h2>
 
                 <p className="text-sm text-slate-500">
-                  Upload the logo that should appear throughout your LMS.
+                  {t("Upload the logo that should appear throughout your LMS.")}
                 </p>
 
               </div>
@@ -532,7 +535,7 @@ export default function BrandingPage() {
             <div>
 
               <p className="mb-3 text-sm font-semibold text-slate-700">
-                Current Logo
+                {t("Current Logo")}
               </p>
 
 
@@ -556,7 +559,7 @@ export default function BrandingPage() {
                     />
 
                     <p className="mt-2 text-sm text-slate-400">
-                      No company logo uploaded
+                      {t("No company logo uploaded")}
                     </p>
 
                   </div>
@@ -573,7 +576,7 @@ export default function BrandingPage() {
             <div className="flex flex-col justify-center">
 
               <p className="text-sm font-semibold text-slate-700">
-                Upload New Logo
+                {t("Upload New Logo")}
               </p>
 
 
@@ -589,7 +592,7 @@ export default function BrandingPage() {
 
                 <Upload size={17} />
 
-                Choose Logo
+                {t("Choose Logo")}
 
                 <input
                   type="file"
@@ -615,7 +618,7 @@ export default function BrandingPage() {
                 >
 
                   <p className="font-semibold">
-                    Selected file
+                    {t("Selected file")}
                   </p>
 
                   <p className="mt-1 truncate">
@@ -702,11 +705,11 @@ export default function BrandingPage() {
               <div>
 
                 <h2 className="font-semibold text-slate-900">
-                  Brand Colors
+                  {t("Brand Colors")}
                 </h2>
 
                 <p className="text-sm text-slate-500">
-                  These colors will be used across your company's interface.
+                  {t("These colors will be used across your company's interface.")}
                 </p>
 
               </div>
@@ -727,7 +730,7 @@ export default function BrandingPage() {
               <div>
 
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Primary Color
+                  {t("Primary Color")}
                 </label>
 
 
@@ -771,7 +774,7 @@ export default function BrandingPage() {
               <div>
 
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Secondary Color
+                  {t("Secondary Color")}
                 </label>
 
 
@@ -811,7 +814,7 @@ export default function BrandingPage() {
               <div>
 
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Accent Color
+                  {t("Accent Color")}
                 </label>
 
 
@@ -853,7 +856,7 @@ export default function BrandingPage() {
             <div className="mt-8 rounded-2xl border border-slate-200 p-5">
 
               <p className="mb-4 text-sm font-semibold text-slate-700">
-                Theme Preview
+                {t("Theme Preview")}
               </p>
 
 
@@ -868,7 +871,7 @@ export default function BrandingPage() {
                   }}
                   className="rounded-xl px-5 py-3 text-sm font-semibold shadow-sm"
                 >
-                  Primary Button
+                  {t("Primary Button")}
                 </button>
 
 
@@ -881,7 +884,7 @@ export default function BrandingPage() {
                   }}
                   className="rounded-xl px-5 py-3 text-sm font-semibold shadow-sm"
                 >
-                  Secondary Button
+                  {t("Secondary Button")}
                 </button>
 
 
@@ -892,7 +895,7 @@ export default function BrandingPage() {
                   }}
                   className="rounded-full px-4 py-2 text-xs font-bold text-slate-900"
                 >
-                  Accent
+                  {t("Accent")}
                 </span>
 
               </div>
