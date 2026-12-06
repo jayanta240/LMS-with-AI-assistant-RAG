@@ -365,6 +365,7 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "No employees found": "কোনো কর্মচারী পাওয়া যায়নি",
     "Add Department Head": "বিভাগীয় প্রধান যোগ করুন",
     "No Department Heads found": "কোনো বিভাগীয় প্রধান পাওয়া যায়নি",
+    "Display language": "প্রদর্শনের ভাষা",
   },
   hi: {
     "Company Admin Dashboard": "कंपनी एडमिन डैशबोर्ड",
@@ -717,6 +718,7 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "No employees found": "कोई कर्मचारी नहीं मिला",
     "Add Department Head": "विभाग प्रमुख जोड़ें",
     "No Department Heads found": "कोई विभाग प्रमुख नहीं मिला",
+    "Display language": "प्रदर्शन भाषा",
   },
   mr: {
     "Company Admin Dashboard": "कंपनी प्रशासक डॅशबोर्ड",
@@ -1069,6 +1071,7 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "No employees found": "कर्मचारी आढळले नाहीत",
     "Add Department Head": "विभाग प्रमुख जोडा",
     "No Department Heads found": "विभाग प्रमुख आढळले नाहीत",
+    "Display language": "प्रदर्शन भाषा",
   },
   ta: {
     "Company Admin Dashboard": "நிறுவன நிர்வாகி டாஷ்போர்டு",
@@ -1407,6 +1410,7 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "No employees found": "பணியாளர்கள் எவரும் இல்லை",
     "Add Department Head": "துறைத் தலைவரைச் சேர்க்கவும்",
     "No Department Heads found": "துறைத் தலைவர்கள் இல்லை",
+    "Display language": "காட்சி மொழி",
   },
 };
 
