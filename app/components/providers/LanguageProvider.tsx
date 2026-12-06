@@ -68,6 +68,8 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Unable to load your note.": "আপনার নোট লোড করা যায়নি।",
     "Unable to save your note.": "আপনার নোট সংরক্ষণ করা যায়নি।",
     "Unable to delete your note.": "আপনার নোট মুছে ফেলা যায়নি।",
+    "Notifications": "বিজ্ঞপ্তি",
+    "Filters": "ফিল্টার",
   },
   hi: {
     "Company Admin Dashboard": "कंपनी एडमिन डैशबोर्ड",
@@ -123,6 +125,8 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Unable to load your note.": "आपका नोट लोड नहीं हो सका।",
     "Unable to save your note.": "आपका नोट सहेजा नहीं जा सका।",
     "Unable to delete your note.": "आपका नोट हटाया नहीं जा सका।",
+    "Notifications": "सूचनाएँ",
+    "Filters": "फ़िल्टर",
   },
   mr: {
     "Company Admin Dashboard": "कंपनी प्रशासक डॅशबोर्ड",
@@ -178,6 +182,8 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Unable to load your note.": "तुमची नोंद लोड करता आली नाही.",
     "Unable to save your note.": "तुमची नोंद जतन करता आली नाही.",
     "Unable to delete your note.": "तुमची नोंद हटवता आली नाही.",
+    "Notifications": "सूचना",
+    "Filters": "फिल्टर",
   },
   ta: {
     "Company Admin Dashboard": "நிறுவன நிர்வாகி டாஷ்போர்டு",
@@ -233,6 +239,8 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Unable to load your note.": "உங்கள் குறிப்பை ஏற்ற முடியவில்லை.",
     "Unable to save your note.": "உங்கள் குறிப்பைச் சேமிக்க முடியவில்லை.",
     "Unable to delete your note.": "உங்கள் குறிப்பை நீக்க முடியவில்லை.",
+    "Notifications": "அறிவிப்புகள்",
+    "Filters": "வடிகட்டிகள்",
   },
 };
 
