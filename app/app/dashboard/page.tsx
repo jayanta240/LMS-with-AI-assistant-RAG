@@ -28,6 +28,7 @@ import {
 import { getDashboardStats } from "@/lib/course-api";
 import PageLoadingSkeleton from "@/components/common/PageLoadingSkeleton";
 import ReportSettings from "@/components/reports/ReportSettings";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 
 type DashboardStats = {
@@ -149,6 +150,7 @@ function SectionCard({
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   /* ==========================================================
      ROLE
@@ -165,14 +167,15 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
 
-  const dashboardTitle =
+  const dashboardTitle = t(
     role === "company_admin"
       ? "Company Admin Dashboard"
       : role === "department_head"
         ? "Department Head Dashboard"
         : role === "employee"
           ? "Learning Dashboard"
-          : "Super Admin Dashboard";
+          : "Super Admin Dashboard"
+  );
 
 
   /* ==========================================================
@@ -273,8 +276,8 @@ export default function DashboardPage() {
     return (
       <DashboardLayout>
         <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <h1 className="text-2xl font-bold text-slate-900">Learning &amp; Delivery Workspace</h1>
-          <p className="mt-2 text-sm text-slate-500">Opening your company’s Learning &amp; Delivery approvals.</p>
+          <h1 className="text-2xl font-bold text-slate-900">{t("Learning & Delivery Workspace")}</h1>
+          <p className="mt-2 text-sm text-slate-500">{t("Opening your company’s Learning & Delivery approvals.")}</p>
         </div>
       </DashboardLayout>
     );
@@ -283,7 +286,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <DashboardLayout>
-        <PageLoadingSkeleton title="Loading dashboard metrics" variant="dashboard" />
+        <PageLoadingSkeleton title={t("Loading dashboard metrics")} variant="dashboard" />
       </DashboardLayout>
     );
   }
@@ -296,8 +299,8 @@ export default function DashboardPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-orange-200 bg-white px-4 py-3 shadow-sm">
           <div>
-            <p className="text-sm font-semibold text-slate-900">Choose display language</p>
-            <p className="text-xs text-slate-500">This changes the language preference for your account</p>
+            <p className="text-sm font-semibold text-slate-900">{t("Choose display language")}</p>
+            <p className="text-xs text-slate-500">{t("This changes the language preference for your account")}</p>
           </div>
           <LanguageSwitcher />
         </div>
@@ -311,25 +314,25 @@ export default function DashboardPage() {
 
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-orange-600">
-              CPUTEK LMS · Overview
+              {t("CPUTEK LMS · Overview")}
             </p>
             <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-slate-950 sm:text-[32px]">
               {dashboardTitle}
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-slate-500">
               {role === "super_admin"
-                ? "Monitor platform activity, companies, and learning performance across your organization."
+                ? "{t("Monitor platform activity, companies, and learning performance across your organization.")}"
                 : role === "company_admin"
-                  ? "Track your company’s learning activity, courses, and team progress."
+                  ? "{t("Track your company’s learning activity, courses, and team progress.")}"
                   : role === "department_head"
-                    ? "Review your department’s learning activity and course progress."
-                    : "Pick up where you left off and keep your learning progress moving."}
+                    ? "{t("Review your department’s learning activity and course progress.")}"
+                    : "{t("Pick up where you left off and keep your learning progress moving.")}"}
             </p>
           </div>
 
           <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-amber-100 bg-white/90 px-3 py-2 text-xs font-medium text-slate-600 shadow-sm xl:self-center">
             <Activity size={15} className="text-amber-500" />
-            <span>Live platform metrics</span>
+            <span>{t("Live platform metrics")}</span>
           </div>
         </div>
 
@@ -343,8 +346,8 @@ export default function DashboardPage() {
           <MetricCard
             title={
               role === "super_admin"
-                ? "Total Companies"
-                : "Users"
+                ? t("Total Companies")
+                : t("Users")
             }
             value={
               role === "super_admin"
@@ -357,8 +360,8 @@ export default function DashboardPage() {
             }
             subtitle={
               role === "super_admin"
-                ? "Registered companies"
-                : "Current users"
+                ? t("Registered companies")
+                : t("Current users")
             }
             icon={
               role === "super_admin"
@@ -370,52 +373,52 @@ export default function DashboardPage() {
 
 
           <MetricCard
-            title="Total Users"
+            title={t("Total Users")}
             value={
               loading
                 ? "..."
                 : users.toLocaleString()
             }
-            subtitle="Current platform users"
+            subtitle={t("Current platform users")}
             icon={<Users size={22} />}
             iconClassName="bg-blue-50 text-blue-500"
           />
 
 
           <MetricCard
-            title="Active Users"
+            title={t("Active Users")}
             value={
               loading
                 ? "..."
                 : activeUsers.toLocaleString()
             }
-            subtitle="Active in the last 30 days"
+            subtitle={t("Active in the last 30 days")}
             icon={<UserCheck size={22} />}
             iconClassName="bg-emerald-50 text-emerald-500"
           />
 
 
           <MetricCard
-            title="Total Courses"
+            title={t("Total Courses")}
             value={
               loading
                 ? "..."
                 : courses.toLocaleString()
             }
-            subtitle="Available courses"
+            subtitle={t("Available courses")}
             icon={<GraduationCap size={22} />}
             iconClassName="bg-violet-50 text-violet-500"
           />
 
 
           <MetricCard
-            title="Knowledge Files"
+            title={t("Knowledge Files")}
             value={
               loading
                 ? "..."
                 : files.toLocaleString()
             }
-            subtitle="Uploaded files"
+            subtitle={t("Uploaded files")}
             icon={<FileText size={22} />}
             iconClassName="bg-amber-50 text-amber-500"
           />
@@ -430,7 +433,7 @@ export default function DashboardPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
           <MetricCard
-            title="Total Learning Hours"
+            title={t("Total Learning Hours")}
             value={
               loading
                 ? "..."
@@ -439,13 +442,13 @@ export default function DashboardPage() {
                     maximumFractionDigits: 1,
                   })} h`
             }
-            subtitle="Tracked active learning time"
+            subtitle={t("Tracked active learning time")}
             icon={<Clock3 size={22} />}
           />
 
 
           <MetricCard
-            title="Course Completion Rate"
+            title={t("Course Completion Rate")}
             value={
               loading
                 ? "..."
@@ -453,33 +456,33 @@ export default function DashboardPage() {
                     maximumFractionDigits: 1,
                   })}%`
             }
-            subtitle="Fully completed enrollments"
+            subtitle={t("Fully completed enrollments")}
             icon={<TrendingUp size={22} />}
             iconClassName="bg-emerald-50 text-emerald-500"
           />
 
 
           <MetricCard
-            title="Certificates Issued"
+            title={t("Certificates Issued")}
             value={
               loading
                 ? "..."
                 : certificatesIssued.toLocaleString()
             }
-            subtitle="Issued certificates"
+            subtitle={t("Issued certificates")}
             icon={<Award size={22} />}
             iconClassName="bg-orange-50 text-orange-500"
           />
 
 
           <MetricCard
-            title="AI Conversations"
+            title={t("AI Conversations")}
             value={
               loading
                 ? "..."
                 : aiConversations.toLocaleString()
             }
-            subtitle="Recorded AI chat sessions"
+            subtitle={t("Recorded AI chat sessions")}
             icon={<Bot size={22} />}
             iconClassName="bg-indigo-50 text-indigo-500"
           />
