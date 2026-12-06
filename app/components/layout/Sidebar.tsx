@@ -504,7 +504,7 @@ export default function Sidebar({
 
 
                 <span>
-                  {item.name}
+                  {t(item.name)}
                 </span>
 
               </Link>
