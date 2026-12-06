@@ -283,13 +283,13 @@ export default function Sidebar({
         return t("Learning & Delivery Agent");
 
       case "learning_delivery_agent":
-        return "Learning & Delivery Agent";
+        return t("Learning & Delivery Agent");
 
       case "employee":
         return t("Employee");
 
       default:
-        return "User";
+        return t("User");
     }
   };
 
@@ -552,7 +552,7 @@ export default function Sidebar({
             <p className="truncate text-[11px] text-slate-500">
 
               {role === "super_admin"
-                ? "Super Administrator"
+                ? t("Super Administrator")
                 : `${getRoleLabel()}${
                     companyName
                       ? ` • ${companyName}`
@@ -572,7 +572,7 @@ export default function Sidebar({
               onClose?.();
               handleLogout();
             }}
-            title="Logout"
+            title={t("Logout")}
             className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
           >
             <LogOut size={17} />
