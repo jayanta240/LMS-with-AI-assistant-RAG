@@ -16,9 +16,12 @@ import {
 } from "lucide-react";
 
 import { login } from "@/lib/auth-api";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,7 +40,7 @@ export default function LoginPage() {
       );
 
       if (!data.success) {
-        alert(data.message);
+        alert(t(data.message));
         return;
       }
 
@@ -130,12 +133,12 @@ export default function LoginPage() {
           break;
 
         default:
-          alert("Invalid user role");
+          alert(t("Invalid user role"));
           break;
       }
     } catch (err) {
       console.error(err);
-      alert("Login failed");
+      alert(t("Login failed"));
     } finally {
       setLoading(false);
     }
@@ -217,13 +220,9 @@ export default function LoginPage() {
 
                 <div>
 
-                  <p className="text-xl font-extrabold tracking-tight text-white">
-                    Learning Portal
-                  </p>
+                  <p className="text-xl font-extrabold tracking-tight text-white">{t("Learning Portal")}</p>
 
-                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                    Secure Digital Learning Platform
-                  </p>
+                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">{t("Secure Digital Learning Platform")}</p>
 
                 </div>
 
@@ -235,21 +234,10 @@ export default function LoginPage() {
 
                 <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300">
 
-                  <ShieldCheck size={14} />
+                  <ShieldCheck size={14} />{t("Secure Workspace")}</div>
 
-                  Secure Workspace
-
-                </div>
-
-                <h1 className="mt-6 text-4xl font-bold leading-tight text-white">
-
-                  Learn.
-                  <span className="block text-slate-300">
-                    Develop.
-                  </span>
-                  <span className="block text-white">
-                    Grow.
-                  </span>
+                <h1 className="mt-6 text-4xl font-bold leading-tight text-white">{t("Learn.")}<span className="block text-slate-300">{t("Develop.")}</span>
+                  <span className="block text-white">{t("Grow.")}</span>
 
                 </h1>
 
@@ -274,13 +262,9 @@ export default function LoginPage() {
                   className="text-slate-200"
                 />
 
-                <p className="mt-3 text-sm font-semibold text-white">
-                  Learning
-                </p>
+                <p className="mt-3 text-sm font-semibold text-white">{t("Learning")}</p>
 
-                <p className="mt-1 text-xs leading-5 text-slate-400">
-                  Access your assigned courses and training.
-                </p>
+                <p className="mt-1 text-xs leading-5 text-slate-400">{t("Access your assigned courses and training.")}</p>
 
               </div>
 
@@ -291,13 +275,9 @@ export default function LoginPage() {
                   className="text-slate-200"
                 />
 
-                <p className="mt-3 text-sm font-semibold text-white">
-                  Secure Access
-                </p>
+                <p className="mt-3 text-sm font-semibold text-white">{t("Secure Access")}</p>
 
-                <p className="mt-1 text-xs leading-5 text-slate-400">
-                  Your account and organization remain protected.
-                </p>
+                <p className="mt-1 text-xs leading-5 text-slate-400">{t("Your account and organization remain protected.")}</p>
 
               </div>
 
@@ -312,6 +292,7 @@ export default function LoginPage() {
           <div className="flex min-h-[680px] items-center justify-center p-7 sm:p-10">
 
             <div className="w-full max-w-md">
+              <div className="mb-5 flex justify-end"><LanguageSwitcher /></div>
 
               {/* Neutral mobile branding */}
 
@@ -325,13 +306,9 @@ export default function LoginPage() {
 
                 <div>
 
-                  <p className="text-lg font-extrabold tracking-tight text-slate-950">
-                    Learning Portal
-                  </p>
+                  <p className="text-lg font-extrabold tracking-tight text-slate-950">{t("Learning Portal")}</p>
 
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-                    Secure Digital Learning Platform
-                  </p>
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-slate-500">{t("Secure Digital Learning Platform")}</p>
 
                 </div>
 
@@ -346,19 +323,11 @@ export default function LoginPage() {
                   <LockKeyhole
                     size={14}
                     className="text-slate-500"
-                  />
+                  />{t("Secure Sign In")}</div>
 
-                  Secure Sign In
+                <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-950">{t("Welcome back")}</h2>
 
-                </div>
-
-                <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-950">
-                  Welcome back
-                </h2>
-
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  Sign in to continue to your learning workspace.
-                </p>
+                <p className="mt-2 text-sm leading-6 text-slate-500">{t("Sign in to continue to your learning workspace.")}</p>
 
               </div>
 
@@ -370,9 +339,7 @@ export default function LoginPage() {
 
                 <div>
 
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    Email Address
-                  </label>
+                  <label className="mb-2 block text-sm font-semibold text-slate-700">{t("Email Address")}</label>
 
                   <div className="relative">
 
@@ -407,9 +374,7 @@ export default function LoginPage() {
 
                 <div>
 
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    Password
-                  </label>
+                  <label className="mb-2 block text-sm font-semibold text-slate-700">{t("Password")}</label>
 
                   <div className="relative">
 
@@ -435,7 +400,7 @@ export default function LoginPage() {
                           handleLogin();
                         }
                       }}
-                      placeholder="Enter your password"
+                      placeholder={t("Enter your password")}
                       autoComplete="current-password"
                       className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
                     />
@@ -473,15 +438,11 @@ export default function LoginPage() {
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
                       className="h-4 w-4 rounded border-slate-300 accent-slate-900"
-                    />
-                    Remember me
-                  </label>
+                    />{t("Remember me")}</label>
                   <Link
                     href="/forgot-password"
                     className="text-sm font-semibold text-slate-600 transition hover:text-slate-950 hover:underline"
-                  >
-                    Forgot password?
-                  </Link>
+                  >{t("Forgot password?")}</Link>
                 </div>
 
                 {/* Login button */}
@@ -521,13 +482,9 @@ export default function LoginPage() {
 
                   {loading ? (
                     <>
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-400 border-t-transparent" />
-                      Signing in...
-                    </>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-400 border-t-transparent" />{t("Signing in...")}</>
                   ) : (
-                    <>
-                      Sign In
-                      <ArrowRight size={18} />
+                    <>{t("Sign In")}<ArrowRight size={18} />
                     </>
                   )}
 
@@ -551,9 +508,7 @@ export default function LoginPage() {
 
               </div>
 
-              <p className="mt-8 text-center text-xs text-slate-400">
-                Secure Digital Learning Platform
-              </p>
+              <p className="mt-8 text-center text-xs text-slate-400">{t("Secure Digital Learning Platform")}</p>
 
             </div>
 
