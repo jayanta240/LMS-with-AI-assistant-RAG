@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -29,6 +30,8 @@ import {
 } from "@/lib/course-api";
 
 export default function CoursePage() {
+  const { t } = useLanguage();
+
 
   const params = useParams();
   const courseId = Number(params.id);
@@ -170,14 +173,14 @@ export default function CoursePage() {
               className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-slate-900"
             >
               <ArrowLeft size={16} />
-              Back to My Courses
+              {t("Back to My Courses")}
             </Link>
 
             <div className="mt-7">
 
               <div className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-yellow-600">
                 <BookOpen size={15} />
-                Learning Program
+                {t("Learning Program")}
               </div>
 
               <CourseHeader
@@ -221,11 +224,11 @@ export default function CoursePage() {
               </div>
 
               <h2 className="mt-5 text-xl font-bold text-slate-900">
-                Loading Course
+                {t("Loading Course")}
               </h2>
 
               <p className="mt-2 text-sm text-slate-500">
-                Preparing your learning workspace...
+                {t("Preparing your learning workspace...")}
               </p>
 
             </div>
@@ -237,10 +240,10 @@ export default function CoursePage() {
                 <BookOpen size={26} />
               </div>
               <h2 className="mt-5 text-center text-2xl font-bold text-slate-900">
-                Complete the required courses first
+                {t("Complete the required courses first")}
               </h2>
               <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-6 text-slate-500">
-                This course will become available after you complete the following prerequisite courses.
+                {t("This course will become available after you complete the following prerequisite courses.")}
               </p>
               <div className="mx-auto mt-6 max-w-xl space-y-3">
                 {missingPrerequisites.map((item) => (
@@ -253,14 +256,14 @@ export default function CoursePage() {
                       <BookOpen size={17} className="shrink-0 text-amber-600" />
                       <span className="text-sm font-semibold text-slate-800">{item.title}</span>
                     </span>
-                    <span className="text-xs font-semibold text-amber-700">Open course</span>
+                    <span className="text-xs font-semibold text-amber-700">{t("Open course")}</span>
                   </Link>
                 ))}
               </div>
               <div className="mt-7 text-center">
                 <Link href="/learning" className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
                   <ArrowLeft size={16} />
-                  Back to My Courses
+                  {t("Back to My Courses")}
                 </Link>
               </div>
             </div>
@@ -279,11 +282,11 @@ export default function CoursePage() {
               </div>
 
               <h2 className="mt-5 text-2xl font-bold text-slate-900">
-                No Lessons Available
+                {t("No Lessons Available")}
               </h2>
 
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-                Your administrator has not added lessons to this course yet.
+                {t("Your administrator has not added lessons to this course yet.")}
               </p>
 
               <Link
@@ -291,7 +294,7 @@ export default function CoursePage() {
                 className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
                 <ArrowLeft size={16} />
-                Back to Courses
+                {t("Back to Courses")}
               </Link>
 
             </div>
@@ -318,7 +321,7 @@ export default function CoursePage() {
 
                       <div>
                         <p className="text-sm font-bold text-slate-900">
-                          Course Lessons
+                          {t("Course Lessons")}
                         </p>
 
                         <p className="text-xs text-slate-400">
@@ -401,11 +404,11 @@ export default function CoursePage() {
                     <div>
 
                       <p className="text-sm font-bold text-green-900">
-                        Course completed
+                        {t("Course completed")}
                       </p>
 
                       <p className="mt-0.5 text-xs text-green-700">
-                        You have completed all lessons in this learning program.
+                        {t("You have completed all lessons in this learning program.")}
                       </p>
 
                     </div>
