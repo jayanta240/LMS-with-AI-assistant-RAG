@@ -289,10 +289,6 @@ export default function DashboardPage() {
     <DashboardLayout>
 
       <div className="space-y-6">
-          <LanguageSwitcher />
-        </div>
-
-
         {/* =====================================================
             PAGE HEADER
            ===================================================== */}
