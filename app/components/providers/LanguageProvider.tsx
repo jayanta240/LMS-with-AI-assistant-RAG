@@ -146,6 +146,7 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Choose an Excel .xlsx file first.": "প্রথমে একটি Excel .xlsx ফাইল নির্বাচন করুন。",
     "Please upload an Excel .xlsx file. Download the template if needed.": "একটি Excel .xlsx ফাইল আপলোড করুন। প্রয়োজনে টেমপ্লেট ডাউনলোড করুন。",
     "Bulk registration failed.": "বাল্ক নিবন্ধন ব্যর্থ হয়েছে。",
+    "Register": "নিবন্ধন করুন",
   },
   hi: {
     "Company Admin Dashboard": "कंपनी एडमिन डैशबोर्ड",
@@ -279,6 +280,7 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Choose an Excel .xlsx file first.": "पहले Excel .xlsx फ़ाइल चुनें।",
     "Please upload an Excel .xlsx file. Download the template if needed.": "कृपया Excel .xlsx फ़ाइल अपलोड करें। आवश्यकता हो तो टेम्पलेट डाउनलोड करें।",
     "Bulk registration failed.": "बल्क पंजीकरण विफल हुआ।",
+    "Register": "पंजीकरण करें",
   },
   mr: {
     "Company Admin Dashboard": "कंपनी प्रशासक डॅशबोर्ड",
@@ -412,6 +414,7 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Choose an Excel .xlsx file first.": "प्रथम Excel .xlsx फाइल निवडा.",
     "Please upload an Excel .xlsx file. Download the template if needed.": "कृपया Excel .xlsx फाइल अपलोड करा. आवश्यक असल्यास टेम्पलेट डाउनलोड करा.",
     "Bulk registration failed.": "बल्क नोंदणी अयशस्वी झाली.",
+    "Register": "नोंदणी करा",
   },
   ta: {
     "Company Admin Dashboard": "நிறுவன நிர்வாகி டாஷ்போர்டு",
@@ -545,6 +548,7 @@ const translations: Record<LanguageCode, Record<string, string>> = {
     "Choose an Excel .xlsx file first.": "முதலில் Excel .xlsx கோப்பைத் தேர்ந்தெடுக்கவும்.",
     "Please upload an Excel .xlsx file. Download the template if needed.": "Excel .xlsx கோப்பைப் பதிவேற்றவும். தேவைப்பட்டால் வார்ப்புருவைப் பதிவிறக்கவும்.",
     "Bulk registration failed.": "மொத்தப் பதிவு தோல்வியடைந்தது。",
+    "Register": "பதிவு செய்யவும்",
   },
 };
 
