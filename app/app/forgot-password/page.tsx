@@ -116,7 +116,7 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 disabled={otpSent || loading}
-                placeholder="you@example.com"
+                placeholder={t("you@example.com")}
                 className="h-12 w-full rounded-xl border border-slate-200 pl-10 pr-3 text-sm outline-none transition focus:border-slate-400 focus:ring-4 focus:ring-slate-100 disabled:bg-slate-50"
               />
             </div>
