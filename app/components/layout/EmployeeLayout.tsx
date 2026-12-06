@@ -507,8 +507,6 @@ export default function EmployeeLayout({
           {/* Header actions */}
 
           <div className="ml-2 flex min-w-0 shrink-0 items-center gap-1 sm:gap-4">
-            <LanguageSwitcher />
-
             <button
               type="button"
               className="hidden rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-50"

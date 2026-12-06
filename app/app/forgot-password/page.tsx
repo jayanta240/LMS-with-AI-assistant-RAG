@@ -87,7 +87,6 @@ export default function ForgotPasswordPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
       <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl sm:p-9">
-        <div className="mb-6 flex justify-end"><LanguageSwitcher /></div>
         <Link href="/login" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900">
           <ArrowLeft size={16} />Back to sign in</Link>
 

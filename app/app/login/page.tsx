@@ -287,8 +287,6 @@ export default function LoginPage() {
           <div className="flex min-h-[680px] items-center justify-center p-7 sm:p-10">
 
             <div className="w-full max-w-md">
-              <div className="mb-5 flex justify-end"><LanguageSwitcher /></div>
-
               {/* Neutral mobile branding */}
 
               <div className="mb-10 flex items-center gap-3 lg:hidden">
