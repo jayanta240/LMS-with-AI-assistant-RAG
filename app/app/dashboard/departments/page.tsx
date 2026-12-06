@@ -26,6 +26,7 @@ import {
 
 import { getCurrentUser } from "@/lib/current-user";
 import PageLoadingSkeleton from "@/components/common/PageLoadingSkeleton";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 
 type Department = {
@@ -57,6 +58,7 @@ type DepartmentCourse = {
 
 
 export default function DepartmentsPage() {
+  const { t } = useLanguage();
 
   const currentUser = getCurrentUser();
 
@@ -213,7 +215,7 @@ export default function DepartmentsPage() {
 
         alert(
           response?.message ||
-          "Unable to create department."
+          t("Unable to create department.")
         );
 
         return;
@@ -237,7 +239,7 @@ export default function DepartmentsPage() {
 
       alert(
         error?.message ||
-        "Failed to create department."
+        t("Failed to create department.")
       );
 
     } finally {
@@ -286,7 +288,7 @@ export default function DepartmentsPage() {
 
       alert(
         error?.message ||
-        "Failed to delete department."
+        t("Failed to delete department.")
       );
 
     }
@@ -335,13 +337,9 @@ export default function DepartmentsPage() {
 
           <div>
 
-            <p className="text-sm font-semibold text-amber-600">
-              Organization Management
-            </p>
+            <p className="text-sm font-semibold text-amber-600">{t("Organization Management")}</p>
 
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-              Departments
-            </h1>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{t("Departments")}</h1>
 
           </div>
 
@@ -369,11 +367,7 @@ export default function DepartmentsPage() {
             "
           >
 
-            <Plus size={18} />
-
-            Add Department
-
-          </button>
+            <Plus size={18} />{t("Add Department")}</button>
 
         </div>
 
@@ -391,9 +385,7 @@ export default function DepartmentsPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">
-                  Total Departments
-                </p>
+                <p className="text-sm text-slate-500">{t("Total Departments")}</p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   {departments.length}
@@ -421,13 +413,9 @@ export default function DepartmentsPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">
-                  Management Status
-                </p>
+                <p className="text-sm text-slate-500">{t("Management Status")}</p>
 
-                <p className="mt-2 text-lg font-bold text-emerald-600">
-                  Active
-                </p>
+                <p className="mt-2 text-lg font-bold text-emerald-600">{t("Active")}</p>
 
               </div>
 
@@ -458,13 +446,9 @@ export default function DepartmentsPage() {
 
               <div>
 
-                <h2 className="text-base font-semibold text-slate-900">
-                  Add New Department
-                </h2>
+                <h2 className="text-base font-semibold text-slate-900">{t("Add New Department")}</h2>
 
-                <p className="mt-1 text-xs text-slate-500">
-                  Create a department inside your organization.
-                </p>
+                <p className="mt-1 text-xs text-slate-500">{t("Create a department inside your organization.")}</p>
 
               </div>
 
@@ -486,9 +470,7 @@ export default function DepartmentsPage() {
 
             <div className="p-6">
 
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Department Name
-              </label>
+              <label className="mb-2 block text-sm font-medium text-slate-700">{t("Department Name")}</label>
 
               <div className="relative">
 
@@ -509,7 +491,7 @@ export default function DepartmentsPage() {
                       handleCreate();
                     }
                   }}
-                  placeholder="e.g. Human Resources"
+                  placeholder={t("e.g. Human Resources")}
                   className="
                     h-11
                     w-full
@@ -541,9 +523,7 @@ export default function DepartmentsPage() {
                     setDepartmentName("");
                   }}
                   className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
+                >{t("Cancel")}</button>
 
 
                 <button
@@ -603,7 +583,7 @@ export default function DepartmentsPage() {
               onChange={(e) =>
                 setSearch(e.target.value)
               }
-              placeholder="Search departments..."
+              placeholder={t("Search departments...")}
               className="
                 h-10
                 w-full
@@ -662,9 +642,7 @@ export default function DepartmentsPage() {
               className="mx-auto text-slate-300"
             />
 
-            <h3 className="mt-4 text-base font-semibold text-slate-800">
-              No departments found
-            </h3>
+            <h3 className="mt-4 text-base font-semibold text-slate-800">{t("No departments found")}</h3>
 
             <p className="mt-1 text-sm text-slate-500">
               {search
@@ -723,9 +701,7 @@ export default function DepartmentsPage() {
                     </div>
 
 
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-600">
-                      Active
-                    </span>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-600">{t("Active")}</span>
 
                   </div>
 
@@ -739,38 +715,34 @@ export default function DepartmentsPage() {
                       <Users
                         size={16}
                         className="text-slate-400"
-                      />
-
-                      Employees managed by this department
-
-                    </div>
+                      />{t("Employees managed by this department")}</div>
 
                   </div>
 
 
                   {/* Hover details for Company Admin */}
                   {currentUser.role === "company_admin" && activeDepartmentDetails === department.id && typeof document !== "undefined" && createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/30 p-4 backdrop-blur-[2px]" onClick={() => setActiveDepartmentDetails(null)}><div role="dialog" aria-modal="true" aria-label={`${department.department_name} details`} className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="mb-3 flex items-center justify-between gap-3"><p className="text-base font-semibold text-slate-900">{department.department_name} Details</p><button type="button" onClick={() => setActiveDepartmentDetails(null)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="Close details"><X size={18} /></button></div>
-                    <p className="mb-3 text-sm font-semibold text-slate-900">Department Details</p>
+                    <p className="mb-3 text-sm font-semibold text-slate-900">{t("Department Details")}</p>
                     {detailsLoading ? (
-                      <p className="text-xs text-slate-500">Loading department details...</p>
+                      <p className="text-xs text-slate-500">{t("Loading department details...")}</p>
                     ) : (
                       <div className="space-y-3 text-xs text-slate-600">
                         <div className="grid grid-cols-2 gap-2">
                           <div className="rounded-lg bg-slate-50 p-2">
-                            <p className="text-slate-400">Employees</p>
+                            <p className="text-slate-400">{t("Employees")}</p>
                             <p className="mt-1 text-base font-semibold text-slate-900">
                               {employees.filter((employee) => employee.department_id === department.id).length}
                             </p>
                           </div>
                           <div className="rounded-lg bg-slate-50 p-2">
-                            <p className="text-slate-400">Department Heads</p>
+                            <p className="text-slate-400">{t("Department Heads")}</p>
                             <p className="mt-1 text-base font-semibold text-slate-900">
                               {departmentHeads.filter((head) => head.department_id === department.id).length}
                             </p>
                           </div>
                         </div>
                         <div>
-                          <p className="mb-1 font-semibold text-slate-700">Assigned Department Head(s)</p>
+                          <p className="mb-1 font-semibold text-slate-700">{t("Assigned Department Head(s)")}</p>
                           {departmentHeads.filter((head) => head.department_id === department.id).length ? (
                             <ul className="space-y-1">
                               {departmentHeads.filter((head) => head.department_id === department.id).slice(0, 4).map((head) => (
