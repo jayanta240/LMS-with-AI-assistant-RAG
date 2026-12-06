@@ -22,8 +22,6 @@ import {
 import {
   useBranding,
 } from "@/components/providers/BrandThemeProvider";
-import { useLanguage } from "@/components/providers/LanguageProvider";
-import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function EmployeeLayout({
   children,
@@ -35,7 +33,6 @@ export default function EmployeeLayout({
 
   const { branding } =
     useBranding();
-  const { t } = useLanguage();
 
   const [userName, setUserName] =
     React.useState("Learner");
@@ -310,7 +307,7 @@ export default function EmployeeLayout({
             <GraduationCap size={14} />
 
             <span>
-              {t("Learner Portal")}
+              Learner Portal
             </span>
 
           </div>
@@ -339,7 +336,7 @@ export default function EmployeeLayout({
 
               return (
                 <Link
-                  key={t(item.name)}
+                  key={item.name}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
                   style={
@@ -469,7 +466,7 @@ export default function EmployeeLayout({
             <button
               type="button"
               onClick={logout}
-              title={t("Logout")}
+              title="Logout"
               className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
             >
               <LogOut size={17} />
@@ -511,8 +508,7 @@ export default function EmployeeLayout({
 
           {/* Header actions */}
 
-          <div className="ml-2 flex min-w-0 shrink-0 items-center gap-1 sm:gap-4">
-            <LanguageSwitcher />
+          <div className="ml-2 flex shrink-0 items-center gap-1 sm:gap-4">
 
             <button
               type="button"

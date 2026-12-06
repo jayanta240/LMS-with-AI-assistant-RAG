@@ -1,7 +1,6 @@
 "use client";
 
 import ReactMarkdown from "react-markdown";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 import remarkGfm from "remark-gfm";
 import { useRouter  } from "next/navigation";
 import {
@@ -20,7 +19,6 @@ import {
   getMessages,
   createSession,
   diagnoseImage,
-  rewriteContent,
 } from "../../lib/api";
 
 import {
@@ -62,8 +60,6 @@ type Message = {
 
 
 export default function Home() {
-  const { t } = useLanguage();
-
   const router = useRouter();
 
   const [authChecking, setAuthChecking] = useState(true);
@@ -88,15 +84,6 @@ export default function Home() {
 
   const [loading, setLoading] =
     useState(false);
-
-  const [rewriteOpen, setRewriteOpen] = useState(false);
-  const [rewriteText, setRewriteText] = useState("");
-  const [rewriteDifficulty, setRewriteDifficulty] = useState<
-    "beginner" | "intermediate" | "advanced" | "expert"
-  >("intermediate");
-  const [rewriteLoading, setRewriteLoading] = useState(false);
-  const [rewriteError, setRewriteError] = useState("");
-  const [rewriteTarget, setRewriteTarget] = useState<number | null>(null);
 
   const [videoLoading, setVideoLoading] =
     useState(false);
@@ -382,51 +369,6 @@ ${diagnosis.solution}
   }
 
 
-  async function handleRewrite() {
-    const content = rewriteText.trim();
-    if (!content) {
-      setRewriteError("Paste or select some technical content first.");
-      return;
-    }
-    if (content.length > 12000) {
-      setRewriteError("Content must be 12,000 characters or fewer.");
-      return;
-    }
-
-    setRewriteLoading(true);
-    setRewriteError("");
-    try {
-      const result = await rewriteContent(content, rewriteDifficulty);
-      const rewritten = result?.rewritten_content;
-      if (!rewritten) {
-        throw new Error("The rewriting service returned no content.");
-      }
-
-      if (rewriteTarget !== null) {
-        setMessages((previous) =>
-          previous.map((item, index) =>
-            index === rewriteTarget ? { ...item, content: rewritten } : item
-          )
-        );
-      } else {
-        setMessages((previous) => [
-          ...previous,
-          { role: "assistant", content: rewritten },
-        ]);
-      }
-      setRewriteOpen(false);
-      setRewriteText("");
-      setRewriteTarget(null);
-    } catch (error: any) {
-      setRewriteError(
-        error?.message || "Could not rewrite the content. Please try again."
-      );
-    } finally {
-      setRewriteLoading(false);
-    }
-  }
-
-
   // =========================================================
   // ENTER TO SEND
   // =========================================================
@@ -668,11 +610,6 @@ ${diagnosis.solution}
           : [];
 
 
-      const pending =
-        Array.isArray(response?.pending)
-          ? response.pending
-          : [];
-
       const failed =
         Array.isArray(
           response?.failed
@@ -715,22 +652,7 @@ ${diagnosis.solution}
       // SUCCESS MESSAGE
       // -----------------------------------------------------
 
-      if (pending.length > 0 && failed.length === 0) {
-
-        setUploadMessage(
-          `${pending.length} file${pending.length === 1 ? "" : "s"} submitted for approval. They will become available to the AI Assistant after approval.`
-        );
-
-      } else if (
-        pending.length > 0 &&
-        failed.length > 0
-      ) {
-
-        setUploadMessage(
-          `${pending.length} submitted for approval, ${failed.length} failed.`
-        );
-
-      } else if (
+      if (
         uploaded.length > 0 &&
         failed.length === 0
       ) {
@@ -999,7 +921,7 @@ ${diagnosis.solution}
             <div className="flex items-center gap-2">
 
               <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                {t("AI Assistant")}
+                AI Assistant
               </h1>
 
               <Sparkles
@@ -1013,22 +935,8 @@ ${diagnosis.solution}
             </div>
 
             <p className="mt-1 text-sm text-slate-500">
-              {t("Ask anything about your organization&apos;s knowledge base.")}
+              Ask anything about your organization&apos;s knowledge base.
             </p>
-
-            <button
-              type="button"
-              onClick={() => {
-                setRewriteTarget(null);
-                setRewriteText("");
-                setRewriteError("");
-                setRewriteOpen((open) => !open);
-              }}
-              className="mt-3 inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              <Sparkles size={14} style={{ color: "var(--brand-accent)" }} />
-              {t("Rewrite technical content")}
-            </button>
 
           </div>
 
@@ -1060,7 +968,7 @@ ${diagnosis.solution}
                   <div className="mb-2 flex items-center justify-between">
 
                     <span className="text-xs font-semibold text-slate-700">
-                      {t("Uploading knowledge")}
+                      Uploading knowledge
                     </span>
 
                     <Loader2
@@ -1140,7 +1048,7 @@ ${diagnosis.solution}
                 size={17}
               />
 
-              {t("New Chat")}
+              New Chat
             </button>
 
 
@@ -1207,11 +1115,11 @@ ${diagnosis.solution}
               <div>
 
                 <h3 className="text-sm font-semibold text-slate-900">
-                  {t("Upload Files")}
+                  Upload Files
                 </h3>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  {t("Choose who should be able to access this content.")}
+                  Choose who should be able to access this content.
                 </p>
 
               </div>
@@ -1274,11 +1182,11 @@ ${diagnosis.solution}
                   <div>
   
                     <div className="text-sm font-semibold text-slate-800">
-                      {t("Entire Company")}
+                      Entire Company
                     </div>
   
                     <div className="mt-0.5 text-xs text-slate-500">
-                      {t("Everyone in your company can access this content.")}
+                      Everyone in your company can access this content.
                     </div>
   
                   </div>
@@ -1321,11 +1229,11 @@ ${diagnosis.solution}
                   <div>
 
                     <div className="text-sm font-semibold text-slate-800">
-                      {t("Department")}
+                      Department
                     </div>
 
                     <div className="mt-0.5 text-xs text-slate-500">
-                      {t("Only employees in the selected department can access it.")}
+                      Only employees in the selected department can access it.
                     </div>
 
                   </div>
@@ -1429,11 +1337,11 @@ ${diagnosis.solution}
                     <div>
   
                       <div className="text-sm font-semibold text-slate-800">
-                        {t("Course Enrollees")}
+                        Course Enrollees
                       </div>
   
                       <div className="mt-0.5 text-xs text-slate-500">
-                        {t("Only employees enrolled in the selected course can access it.")}
+                        Only employees enrolled in the selected course can access it.
                       </div>
   
                     </div>
@@ -1447,7 +1355,7 @@ ${diagnosis.solution}
                     <div className="mt-4">
   
                       <label className="mb-1.5 block text-xs font-semibold text-slate-600">
-                        {t("Select Course")}
+                        Select Course
                       </label>
   
                       <select
@@ -1523,7 +1431,7 @@ ${diagnosis.solution}
                 }
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
               >
-                {t("Cancel")}
+                Cancel
               </button>
 
 
@@ -1541,7 +1449,7 @@ ${diagnosis.solution}
                   size={16}
                 />
 
-                {t("Select Files")}
+                Select Files
 
 
                 <input
@@ -1646,12 +1554,12 @@ ${diagnosis.solution}
 
 
                 <h2 className="mt-5 text-3xl font-bold text-slate-900">
-                  {t("Hello, Admin")}
+                  Hello, Admin
                 </h2>
 
 
                 <p className="mt-2 text-base text-slate-500">
-                  {t("How can I help you today?")}
+                  How can I help you today?
                 </p>
 
 
@@ -2071,7 +1979,7 @@ ${diagnosis.solution}
 
                             <button
                               type="button"
-                              title={t("Copy")}
+                              title="Copy"
                               onClick={() =>
                                 navigator.clipboard?.writeText(
                                   m.content
@@ -2087,7 +1995,7 @@ ${diagnosis.solution}
 
                             <button
                               type="button"
-                              title={t("Helpful")}
+                              title="Helpful"
                               className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-50 hover:text-slate-700"
                             >
                               <ThumbsUp
@@ -2098,27 +2006,12 @@ ${diagnosis.solution}
 
                             <button
                               type="button"
-                              title={t("Not helpful")}
+                              title="Not helpful"
                               className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-50 hover:text-slate-700"
                             >
                               <ThumbsDown
                                 size={15}
                               />
-                            </button>
-
-
-                            <button
-                              type="button"
-                              title={t("Rewrite at a different difficulty")}
-                              onClick={() => {
-                                setRewriteText(m.content);
-                                setRewriteTarget(index);
-                                setRewriteError("");
-                                setRewriteOpen(true);
-                              }}
-                              className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
-                            >
-                              {t("Rewrite")}
                             </button>
 
 
@@ -2205,7 +2098,7 @@ ${diagnosis.solution}
                       <span className="h-2 w-2 animate-bounce rounded-full bg-slate-400" />
 
                       <span className="ml-2 text-xs text-slate-400">
-                        {t("Thinking...")}
+                        Thinking...
                       </span>
 
                     </div>
@@ -2283,66 +2176,6 @@ ${diagnosis.solution}
         )}
 
 
-        {rewriteOpen && (
-          <div className="mx-auto mt-4 w-full max-w-4xl rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900">
-                  {rewriteTarget !== null ? "Rewrite assistant response" : "Rewrite technical content"}
-                </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  {t("Choose a learner level. Meaning and important technical details are preserved.")}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setRewriteOpen(false);
-                  setRewriteTarget(null);
-                  setRewriteError("");
-                }}
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
-                aria-label={t("Close rewrite tool")}
-              >
-                <X size={17} />
-              </button>
-            </div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">{t("Difficulty level")}</label>
-            <select
-              value={rewriteDifficulty}
-              onChange={(event) => setRewriteDifficulty(event.target.value as typeof rewriteDifficulty)}
-              className="mb-3 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-slate-400"
-            >
-              <option value="beginner">{t("Beginner — simple language and examples")}</option>
-              <option value="intermediate">{t("Intermediate — clear technical explanations")}</option>
-              <option value="advanced">{t("Advanced — detailed technical explanation")}</option>
-              <option value="expert">{t("Expert — in-depth professional language")}</option>
-            </select>
-            <textarea
-              value={rewriteText}
-              onChange={(event) => setRewriteText(event.target.value)}
-              rows={6}
-              maxLength={12000}
-              placeholder={t("Paste technical content here...")}
-              className="w-full resize-y rounded-lg border border-slate-200 px-3 py-3 text-sm text-slate-800 outline-none focus:border-slate-400"
-            />
-            <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-xs text-slate-400">{rewriteText.length.toLocaleString()} / 12,000 characters</span>
-              <button
-                type="button"
-                onClick={handleRewrite}
-                disabled={rewriteLoading || !rewriteText.trim()}
-                className="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50"
-                style={{ backgroundColor: "var(--brand-primary)" }}
-              >
-                {rewriteLoading ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                {rewriteLoading ? "Rewriting..." : "Rewrite content"}
-              </button>
-            </div>
-            {rewriteError && <p role="alert" className="mt-2 text-xs text-red-600">{rewriteError}</p>}
-          </div>
-        )}
-
         {/* =====================================================
             INPUT
            ===================================================== */}
@@ -2359,7 +2192,7 @@ ${diagnosis.solution}
 
             <label
               className="cursor-pointer rounded-xl p-2.5 text-slate-400 transition hover:bg-slate-50 hover:text-slate-700"
-              title={t("Attach image")}
+              title="Attach image"
             >
 
               <Paperclip
@@ -2400,7 +2233,7 @@ ${diagnosis.solution}
               onKeyDown={
                 handleKeyDown
               }
-              placeholder={t("Ask anything...")}
+              placeholder="Ask anything..."
               disabled={loading}
               className="flex-1 bg-transparent px-1 text-sm text-slate-800 outline-none placeholder:text-slate-400 disabled:opacity-60"
             />
@@ -2425,7 +2258,7 @@ ${diagnosis.solution}
                 color:
                   "var(--brand-primary-text)",
               }}
-              title={t("Send")}
+              title="Send"
             >
 
               {loading ? (
@@ -2498,7 +2331,7 @@ ${diagnosis.solution}
                   setSelectedSource(null)
                 }
                 className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                aria-label={t("Close source preview")}
+                aria-label="Close source preview"
               >
                 <X size={19} />
               </button>
@@ -2532,7 +2365,7 @@ ${diagnosis.solution}
                 />
               ) : selectedSource?.source_url ? (
                 <iframe
-                  title={t("Source preview")}
+                  title="Source preview"
                   src={
                     selectedSource.page
                       ? `${selectedSource.source_url}#page=${selectedSource.page}`
@@ -2542,7 +2375,7 @@ ${diagnosis.solution}
                 />
               ) : (
                 <div className="flex h-full items-center justify-center px-6 text-center text-sm text-slate-500">
-                  {t("This source does not have a preview URL available.")}
+                  This source does not have a preview URL available.
                 </div>
               )}
             </div>

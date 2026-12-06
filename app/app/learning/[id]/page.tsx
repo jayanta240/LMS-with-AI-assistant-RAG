@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -17,21 +16,16 @@ import CourseHeader from "@/components/learning/CourseHeader";
 import CourseProgress from "@/components/learning/CourseProgress";
 import LessonSidebar from "@/components/learning/LessonSidebar";
 import LessonViewer from "@/components/learning/LessonViewer";
-import LearnerNotes from "@/components/learning/LearnerNotes";
 import AIAssistantCard from "@/components/learning/AIAssistantCard";
-import ScormCoursePlayer from "@/components/scorm/ScormCoursePlayer";
 
 import {
   getCourse,
   getCourseLessons,
   getUserCourses,
   getCompletedLessons,
-  clearApiCache,
 } from "@/lib/course-api";
 
 export default function CoursePage() {
-  const { t } = useLanguage();
-
 
   const params = useParams();
   const courseId = Number(params.id);
@@ -42,14 +36,13 @@ export default function CoursePage() {
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [completedLessons, setCompletedLessons] = useState<number[]>([]);
-  const [locked, setLocked] = useState(false);
-  const [missingPrerequisites, setMissingPrerequisites] = useState<{ course_id: number; title: string }[]>([]);
 
   useEffect(() => {
 
     if (courseId) {
 
-      loadCourseAndLessons();
+      loadLessons();
+      loadCourse();
       loadProgress();
       loadCompletedLessons();
 
@@ -57,14 +50,22 @@ export default function CoursePage() {
 
   }, [courseId]);
 
-  useEffect(() => {
-    const refreshProgress = () => {
-      clearApiCache();
-      void loadProgress();
-    };
-    window.addEventListener("lms-scorm-progress-updated", refreshProgress);
-    return () => window.removeEventListener("lms-scorm-progress-updated", refreshProgress);
-  }, [courseId]);
+
+  async function loadCourse() {
+
+    try {
+
+      const data = await getCourse(courseId);
+
+      setCourse(data);
+
+    } catch (err) {
+
+      console.error(err);
+
+    }
+
+  }
 
 
   async function loadProgress() {
@@ -100,33 +101,40 @@ export default function CoursePage() {
   }
 
 
-  async function loadCourseAndLessons() {
-    setLoading(true);
+  async function loadLessons() {
+
     try {
-      const data = await getCourse(courseId);
-      setCourse(data);
 
-      const missing = Array.isArray(data?.missing_prerequisites)
-        ? data.missing_prerequisites
-        : [];
-      setMissingPrerequisites(missing);
-      setLocked(Boolean(data?.is_locked));
+      const data = await getCourseLessons(
+        courseId
+      );
 
-      if (data?.is_locked) {
+      if (Array.isArray(data)) {
+
+        setLessons(data);
+
+        if (data.length > 0) {
+
+          setSelectedLesson(data[0]);
+
+        }
+
+      } else {
+
         setLessons([]);
-        setSelectedLesson(null);
-        return;
+
       }
 
-      const lessonData = await getCourseLessons(courseId);
-      const safeLessons = Array.isArray(lessonData) ? lessonData : [];
-      setLessons(safeLessons);
-      setSelectedLesson(safeLessons.length > 0 ? safeLessons[0] : null);
     } catch (err) {
+
       console.error(err);
+
     } finally {
+
       setLoading(false);
+
     }
+
   }
 
 
@@ -173,14 +181,14 @@ export default function CoursePage() {
               className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-slate-900"
             >
               <ArrowLeft size={16} />
-              {t("Back to My Courses")}
+              Back to My Courses
             </Link>
 
             <div className="mt-7">
 
               <div className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-yellow-600">
                 <BookOpen size={15} />
-                {t("Learning Program")}
+                Learning Program
               </div>
 
               <CourseHeader
@@ -209,9 +217,7 @@ export default function CoursePage() {
             LEARNING WORKSPACE
            ===================================================== */}
 
-        <main className="mx-auto max-w-7xl space-y-7 px-6 py-8 lg:px-10">
-
-          {!loading && !locked && <ScormCoursePlayer courseId={courseId} />}
+        <main className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
 
           {loading ? (
 
@@ -224,48 +230,13 @@ export default function CoursePage() {
               </div>
 
               <h2 className="mt-5 text-xl font-bold text-slate-900">
-                {t("Loading Course")}
+                Loading Course
               </h2>
 
               <p className="mt-2 text-sm text-slate-500">
-                {t("Preparing your learning workspace...")}
+                Preparing your learning workspace...
               </p>
 
-            </div>
-
-          ) : locked ? (
-
-            <div className="rounded-2xl border border-amber-200 bg-white p-8 shadow-sm sm:p-10">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
-                <BookOpen size={26} />
-              </div>
-              <h2 className="mt-5 text-center text-2xl font-bold text-slate-900">
-                {t("Complete the required courses first")}
-              </h2>
-              <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-6 text-slate-500">
-                {t("This course will become available after you complete the following prerequisite courses.")}
-              </p>
-              <div className="mx-auto mt-6 max-w-xl space-y-3">
-                {missingPrerequisites.map((item) => (
-                  <Link
-                    key={item.course_id}
-                    href={`/learning/${item.course_id}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 transition hover:border-amber-300 hover:bg-amber-50"
-                  >
-                    <span className="flex items-center gap-3">
-                      <BookOpen size={17} className="shrink-0 text-amber-600" />
-                      <span className="text-sm font-semibold text-slate-800">{item.title}</span>
-                    </span>
-                    <span className="text-xs font-semibold text-amber-700">{t("Open course")}</span>
-                  </Link>
-                ))}
-              </div>
-              <div className="mt-7 text-center">
-                <Link href="/learning" className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
-                  <ArrowLeft size={16} />
-                  {t("Back to My Courses")}
-                </Link>
-              </div>
             </div>
 
           ) : lessons.length === 0 ? (
@@ -282,11 +253,11 @@ export default function CoursePage() {
               </div>
 
               <h2 className="mt-5 text-2xl font-bold text-slate-900">
-                {t("No Lessons Available")}
+                No Lessons Available
               </h2>
 
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-                {t("Your administrator has not added lessons to this course yet.")}
+                Your administrator has not added lessons to this course yet.
               </p>
 
               <Link
@@ -294,7 +265,7 @@ export default function CoursePage() {
                 className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
                 <ArrowLeft size={16} />
-                {t("Back to Courses")}
+                Back to Courses
               </Link>
 
             </div>
@@ -321,7 +292,7 @@ export default function CoursePage() {
 
                       <div>
                         <p className="text-sm font-bold text-slate-900">
-                          {t("Course Lessons")}
+                          Course Lessons
                         </p>
 
                         <p className="text-xs text-slate-400">
@@ -365,19 +336,12 @@ export default function CoursePage() {
 
                       loadProgress();
                       loadCompletedLessons();
-                      loadCourseAndLessons();
+                      loadLessons();
 
                     }}
                   />
 
                 </div>
-
-                {selectedLesson?.id && (
-                  <LearnerNotes
-                    courseId={courseId}
-                    lessonId={Number(selectedLesson.id)}
-                  />
-                )}
 
                 {/* AI CARD */}
 
@@ -404,11 +368,11 @@ export default function CoursePage() {
                     <div>
 
                       <p className="text-sm font-bold text-green-900">
-                        {t("Course completed")}
+                        Course completed
                       </p>
 
                       <p className="mt-0.5 text-xs text-green-700">
-                        {t("You have completed all lessons in this learning program.")}
+                        You have completed all lessons in this learning program.
                       </p>
 
                     </div>

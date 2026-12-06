@@ -1,6 +1,5 @@
 import { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type StatCardProps = {
   title: string;
@@ -15,7 +14,6 @@ export default function StatCard({
   subtitle,
   icon,
 }: StatCardProps) {
-  const { t } = useLanguage();
   return (
     <div className="group rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
 
@@ -24,7 +22,7 @@ export default function StatCard({
         <div>
 
           <p className="text-sm font-medium text-gray-500">
-            {t(title)}
+            {title}
           </p>
 
           <h2 className="mt-3 text-4xl font-bold text-gray-900">
@@ -39,7 +37,7 @@ export default function StatCard({
             />
 
             <span className="text-sm text-green-600">
-              {t(subtitle)}
+              {subtitle}
             </span>
 
           </div>

@@ -16,15 +16,12 @@ import {
   Settings,
   LogOut,
   FolderOpen,
-  ClipboardList,
-  Workflow,
   X,
 } from "lucide-react";
 
 import {
   useBranding,
 } from "@/components/providers/BrandThemeProvider";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 
 
 type MenuItem = {
@@ -42,11 +39,6 @@ const superAdminMenu: MenuItem[] = [
     name: "Dashboard",
     href: "/dashboard",
     icon: LayoutDashboard,
-  },
-  {
-    name: "Audit Logs",
-    href: "/dashboard/audit-logs",
-    icon: ClipboardList,
   },
   {
     name: "Companies",
@@ -83,16 +75,6 @@ const companyMenu: MenuItem[] = [
     icon: LayoutDashboard,
   },
   {
-    name: "Certificate Approvals",
-    href: "/dashboard/certificate-approvals",
-    icon: ClipboardList,
-  },
-  {
-    name: "Audit Logs",
-    href: "/dashboard/audit-logs",
-    icon: ClipboardList,
-  },
-  {
     name: "Company Admins",
     href: "/dashboard/company-admins",
     icon: Shield,
@@ -103,11 +85,6 @@ const companyMenu: MenuItem[] = [
     icon: UsersRound,
   },
   {
-    name: "Assign Courses",
-    href: "/dashboard/users",
-    icon: GraduationCap,
-  },
-  {
     name: "Departments",
     href: "/dashboard/departments",
     icon: Briefcase,
@@ -116,11 +93,6 @@ const companyMenu: MenuItem[] = [
     name: "Department Heads",
     href: "/dashboard/department-heads",
     icon: UserCog,
-  },
-  {
-    name: "Learning & Delivery",
-    href: "/dashboard/learning-delivery",
-    icon: Workflow,
   },
   {
     name: "Courses",
@@ -152,26 +124,6 @@ const departmentMenu: MenuItem[] = [
     icon: LayoutDashboard,
   },
   {
-    name: "Certificate Approvals",
-    href: "/dashboard/certificate-approvals",
-    icon: ClipboardList,
-  },
-  {
-    name: "Assignment Approvals",
-    href: "/dashboard/course-assignment-approvals",
-    icon: ClipboardList,
-  },
-  {
-    name: "Learning & Delivery",
-    href: "/dashboard/learning-delivery",
-    icon: Workflow,
-  },
-  {
-    name: "Audit Logs",
-    href: "/dashboard/audit-logs",
-    icon: ClipboardList,
-  },
-  {
     name: "Employees",
     href: "/dashboard/employees",
     icon: UsersRound,
@@ -194,20 +146,6 @@ const departmentMenu: MenuItem[] = [
 ];
 
 
-const employeeMenu: MenuItem[] = [
-  {
-    name: "Learning & Delivery",
-    href: "/dashboard/learning-delivery",
-    icon: Workflow,
-  },
-  {
-    name: "Certificate Requests",
-    href: "/dashboard/certificate-approvals",
-    icon: ClipboardList,
-  },
-];
-
-
 export default function Sidebar({
   mobileOpen = false,
   onClose,
@@ -218,7 +156,6 @@ export default function Sidebar({
   const pathname = usePathname();
 
   const { branding } = useBranding();
-  const { t } = useLanguage();
 
   const [menu, setMenu] =
     useState<MenuItem[]>([]);
@@ -258,10 +195,6 @@ export default function Sidebar({
       setMenu(companyMenu);
     } else if (storedRole === "department_head") {
       setMenu(departmentMenu);
-    } else if ((storedRole === "learning_delivery_head" || storedRole === "learning_delivery_agent")) {
-      setMenu([{ name: "Learning & Delivery", href: "/dashboard/learning-delivery", icon: Workflow }]);
-    } else if (storedRole === "employee") {
-      setMenu(employeeMenu);
     } else {
       setMenu([]);
     }
@@ -271,25 +204,19 @@ export default function Sidebar({
   const getRoleLabel = () => {
     switch (role) {
       case "super_admin":
-        return t("Super Admin");
+        return "Super Admin";
 
       case "company_admin":
-        return t("Company Admin");
+        return "Company Admin";
 
       case "department_head":
-        return t("Department Head");
-
-      case "learning_delivery_head":
-        return t("Learning & Delivery Agent");
-
-      case "learning_delivery_agent":
-        return t("Learning & Delivery Agent");
+        return "Department Head";
 
       case "employee":
-        return t("Employee");
+        return "Employee";
 
       default:
-        return t("User");
+        return "User";
     }
   };
 
@@ -336,15 +263,15 @@ export default function Sidebar({
       <aside
         className={`
           fixed inset-y-0 z-[70]
-          flex h-dvh w-[252px] shrink-0 flex-col overflow-hidden
-          border-r border-slate-200/80 bg-white
+          flex h-dvh w-[236px] shrink-0 flex-col overflow-hidden
+          border-r border-slate-200 bg-white
           shadow-xl transition-[left] duration-200
           md:static md:shadow-none
         `}
         style={{
           zIndex: 70,
           pointerEvents: "auto",
-          left: mobileOpen ? 0 : "-252px",
+          left: mobileOpen ? 0 : "-236px",
         }}
       >
 
@@ -352,7 +279,7 @@ export default function Sidebar({
           LOGO
          ===================================================== */}
 
-      <div className="flex h-[82px] items-center justify-between border-b border-slate-100 px-6">
+      <div className="flex h-[82px] items-center justify-between border-b border-slate-200 px-6">
 
         <Link
           href={
@@ -432,9 +359,9 @@ export default function Sidebar({
           NAVIGATION
          ===================================================== */}
 
-      <nav className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-5">
 
-        <div className="space-y-1.5">
+        <div className="space-y-1">
 
           {menu.map((item) => {
 
@@ -453,7 +380,7 @@ export default function Sidebar({
 
             return (
               <Link
-                key={t(item.name)}
+                key={item.name}
                 href={item.href}
                 onClick={onClose}
                 style={
@@ -469,8 +396,8 @@ export default function Sidebar({
                 }
                 className={`
                   group relative flex items-center gap-3
-                  rounded-xl px-4 py-3.5
-                  text-[13px] font-semibold tracking-[0.005em]
+                  rounded-xl px-4 py-3
+                  text-[14px] font-medium
                   transition-all duration-200
                   ${
                     active
@@ -504,7 +431,7 @@ export default function Sidebar({
 
 
                 <span>
-                  {t(item.name)}
+                  {item.name}
                 </span>
 
               </Link>
@@ -521,9 +448,9 @@ export default function Sidebar({
           USER / COMPANY CARD
          ===================================================== */}
 
-      <div className="shrink-0 border-t border-slate-100 p-4">
+      <div className="shrink-0 border-t border-slate-200 p-3">
 
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3">
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
 
           {/* Avatar */}
 
@@ -552,7 +479,7 @@ export default function Sidebar({
             <p className="truncate text-[11px] text-slate-500">
 
               {role === "super_admin"
-                ? t("Super Administrator")
+                ? "Super Administrator"
                 : `${getRoleLabel()}${
                     companyName
                       ? ` • ${companyName}`
@@ -572,7 +499,7 @@ export default function Sidebar({
               onClose?.();
               handleLogout();
             }}
-            title={t("Logout")}
+            title="Logout"
             className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
           >
             <LogOut size={17} />

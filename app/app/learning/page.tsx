@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -10,27 +9,15 @@ import {
   Clock3,
   GraduationCap,
   Sparkles,
-  Bookmark,
-  BookmarkCheck,
 } from "lucide-react";
 
 import EmployeeLayout from "@/components/layout/EmployeeLayout";
-import {
-  getUserCourses,
-  getBookmarkedCourseIds,
-  addCourseBookmark,
-  removeCourseBookmark,
-} from "@/lib/course-api";
+import { getUserCourses } from "@/lib/course-api";
 
 export default function LearningPage() {
-  const { t } = useLanguage();
-
   const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [userName, setUserName] = useState("Learner");
-  const [bookmarkedIds, setBookmarkedIds] = useState<number[]>([]);
-  const [bookmarkBusyId, setBookmarkBusyId] = useState<number | null>(null);
-  const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
 
   const inProgressCourses = courses.filter(
     (c) => c.progress > 0 && c.progress < 100
@@ -50,7 +37,6 @@ export default function LearningPage() {
     );
 
     loadCourses();
-    loadBookmarks();
   }, []);
 
   const loadCourses = async () => {
@@ -66,37 +52,6 @@ export default function LearningPage() {
       console.error(err);
     } finally {
       setLoading(false);
-    }
-  };
-
-
-  const loadBookmarks = async () => {
-    try {
-      const ids = await getBookmarkedCourseIds();
-      setBookmarkedIds(ids);
-    } catch (err) {
-      console.error("Failed to load course bookmarks:", err);
-    }
-  };
-
-  const toggleBookmark = async (courseId: number) => {
-    if (bookmarkBusyId === courseId) return;
-    setBookmarkBusyId(courseId);
-    try {
-      if (bookmarkedIds.includes(courseId)) {
-        await removeCourseBookmark(courseId);
-        setBookmarkedIds((current) => current.filter((id) => id !== courseId));
-      } else {
-        await addCourseBookmark(courseId);
-        setBookmarkedIds((current) =>
-          current.includes(courseId) ? current : [...current, courseId]
-        );
-      }
-    } catch (err) {
-      console.error("Failed to update course bookmark:", err);
-      window.alert(err instanceof Error ? err.message : "Could not update bookmark.");
-    } finally {
-      setBookmarkBusyId(null);
     }
   };
 
@@ -130,7 +85,7 @@ export default function LearningPage() {
                       color: "var(--brand-accent)",
                     }}
                   />
-                  {t("Future-ready learning")}
+                  Future-ready learning
                 </div>
 
                 <h1 className="text-4xl font-bold tracking-tight text-slate-950 lg:text-5xl">
@@ -141,11 +96,11 @@ export default function LearningPage() {
 
               <div className="hidden rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 lg:block">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  {t("Your Learning")}
+                  Your Learning
                 </p>
 
                 <p className="mt-1 text-sm font-medium text-slate-700">
-                  {t("Learn • Apply • Progress")}
+                  Learn • Apply • Progress
                 </p>
               </div>
 
@@ -168,12 +123,12 @@ export default function LearningPage() {
                 </div>
 
                 <span className="text-xs font-medium text-slate-400">
-                  {t("Assigned")}
+                  Assigned
                 </span>
               </div>
 
               <p className="mt-5 text-sm text-slate-500">
-                {t("Total Courses")}
+                Total Courses
               </p>
 
               <p className="mt-1 text-3xl font-bold text-slate-950">
@@ -188,12 +143,12 @@ export default function LearningPage() {
                 </div>
 
                 <span className="text-xs font-medium text-slate-400">
-                  {t("Active")}
+                  Active
                 </span>
               </div>
 
               <p className="mt-5 text-sm text-slate-500">
-                {t("In Progress")}
+                In Progress
               </p>
 
               <p className="mt-1 text-3xl font-bold text-slate-950">
@@ -208,12 +163,12 @@ export default function LearningPage() {
                 </div>
 
                 <span className="text-xs font-medium text-slate-400">
-                  {t("Completed")}
+                  Completed
                 </span>
               </div>
 
               <p className="mt-5 text-sm text-slate-500">
-                {t("Completed Courses")}
+                Completed Courses
               </p>
 
               <p className="mt-1 text-3xl font-bold text-slate-950">
@@ -228,12 +183,12 @@ export default function LearningPage() {
                 </div>
 
                 <span className="text-xs font-medium text-slate-400">
-                  {t("Not Started")}
+                  Not Started
                 </span>
               </div>
 
               <p className="mt-5 text-sm text-slate-500">
-                {t("Awaiting Start")}
+                Awaiting Start
               </p>
 
               <p className="mt-1 text-3xl font-bold text-slate-950">
@@ -253,32 +208,16 @@ export default function LearningPage() {
 
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-yellow-600">
-                  {t("Learning Programs")}
+                  Learning Programs
                 </p>
 
                 <h2 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">
-                  {t("My Courses")}
+                  My Courses
                 </h2>
 
                 <p className="mt-1 text-slate-500">
-                  {t("Continue where you left off or start your next program.")}
+                  Continue where you left off or start your next program.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setShowBookmarksOnly((value) => !value)}
-                  className={`mt-4 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
-                    showBookmarksOnly
-                      ? "border-yellow-300 bg-yellow-50 text-yellow-800"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                  }`}
-                  aria-pressed={showBookmarksOnly}
-                >
-                  <Bookmark size={16} />
-                  {showBookmarksOnly ? "Show all courses" : "My Bookmarks"}
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">
-                    {bookmarkedIds.length}
-                  </span>
-                </button>
               </div>
 
               <span className="text-sm text-slate-400">
@@ -292,7 +231,7 @@ export default function LearningPage() {
               <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
                 <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-yellow-500" />
                 <p className="mt-4 text-sm text-slate-500">
-                  {t("Loading your courses...")}
+                  Loading your courses...
                 </p>
               </div>
 
@@ -304,7 +243,7 @@ export default function LearningPage() {
                 </div>
 
                 <h2 className="mt-5 text-xl font-bold text-slate-800">
-                  {t("No Assigned Courses")}
+                  No Assigned Courses
                 </h2>
 
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
@@ -313,38 +252,19 @@ export default function LearningPage() {
                 </p>
               </div>
 
-            ) : showBookmarksOnly &&
-              courses.filter((course) => {t("bookmarkedIds.includes(Number(course.id))).length === 0 ? (")}
-                <div className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-                  <Bookmark size={26} className="mx-auto text-slate-400" />
-                  <h3 className="mt-3 text-lg font-bold text-slate-800">{t("No Bookmarked Courses")}</h3>
-                  <p className="mt-1 text-sm text-slate-500">{t("Bookmark a course to find it here quickly.")}</p>
-                </div>
-              ) : (
+            ) : (
+
               <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
 
-                {(showBookmarksOnly
-                  ? courses.filter((course) => bookmarkedIds.includes(Number(course.id)))
-                  : courses
-                ).map((course) => (
+                {courses.map((course) => (
 
-                  <article
+                  <Link
                     key={course.id}
-                    className="group relative h-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg"
+                    href={`/learning/${course.id}`}
+                    className="group"
                   >
-                    <button
-                      type="button"
-                      onClick={() => toggleBookmark(Number(course.id))}
-                      disabled={bookmarkBusyId === Number(course.id)}
-                      aria-label={bookmarkedIds.includes(Number(course.id)) ? "Remove bookmark" : "Bookmark course"}
-                      aria-pressed={bookmarkedIds.includes(Number(course.id))}
-                      className="absolute right-4 top-5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-yellow-300 hover:text-yellow-700 disabled:cursor-wait disabled:opacity-60"
-                    >
-                      {bookmarkedIds.includes(Number(course.id))
-                        ? <BookmarkCheck size={19} className="text-yellow-600" />
-                        : <Bookmark size={19} />}
-                    </button>
-                    <Link href={`/learning/${course.id}`} className="block h-full">
+
+                    <article className="h-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
 
                       <div className="relative h-2 bg-slate-100">
                         <div
@@ -366,7 +286,7 @@ export default function LearningPage() {
                             <BookOpen size={22} />
                           </div>
 
-                          <span className="mr-12 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">
+                          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">
                             {course.progress === 100
                               ? "Completed"
                               : course.progress > 0
@@ -388,7 +308,7 @@ export default function LearningPage() {
 
                           <div className="flex items-center justify-between text-sm">
                             <span className="font-medium text-slate-500">
-                              {t("Progress")}
+                              Progress
                             </span>
 
                             <span className="font-bold text-slate-900">
@@ -432,8 +352,9 @@ export default function LearningPage() {
 
                       </div>
 
-                    </Link>
-                  </article>
+                    </article>
+
+                  </Link>
 
                 ))}
 
@@ -462,7 +383,7 @@ export default function LearningPage() {
               <div>
 
                 <h2 className="mt-4 text-3xl font-bold tracking-tight text-white">
-                  {t("Learn beyond the lesson.")}
+                  Learn beyond the lesson.
                 </h2>
 
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
@@ -480,7 +401,7 @@ export default function LearningPage() {
                   color: "var(--brand-primary-text)",
                 }}
               >
-                {t("Open AI Assistant")}
+                Open AI Assistant
                 <ArrowRight size={18} />
               </Link>
 

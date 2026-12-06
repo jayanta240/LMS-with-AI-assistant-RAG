@@ -6,8 +6,7 @@ const BASE =
 
 export async function login(
   email: string,
-  password: string,
-  rememberMe: boolean = true
+  password: string
 ) {
 
   const res = await fetch(
@@ -21,7 +20,6 @@ export async function login(
       body: JSON.stringify({
         email,
         password,
-        remember_me: rememberMe,
       }),
     }
   );

@@ -106,7 +106,6 @@ def _get_healthy_connection():
 def get_db_connection():
 
     connection = None
-    connection_broken = False
     checkout_started = time.perf_counter()
     lease_started = None
 
@@ -129,14 +128,7 @@ def get_db_connection():
         if not connection.closed:
             connection.commit()
 
-    except Exception as exc:
-
-        # Discard connections affected by SSL, network, or driver failures.
-        if isinstance(
-            exc,
-            (psycopg2.OperationalError, psycopg2.InterfaceError, OSError),
-        ):
-            connection_broken = True
+    except Exception:
 
         # Only emit timings; never log SQL, credentials, or payloads.
         if lease_started is None:
@@ -154,7 +146,7 @@ def get_db_connection():
             try:
                 connection.rollback()
             except Exception:
-                connection_broken = True
+                pass
 
         raise
 
@@ -171,7 +163,7 @@ def get_db_connection():
         if connection is not None:
 
             try:
-                if connection.closed or connection_broken:
+                if connection.closed:
                     db_pool.putconn(
                         connection,
                         close=True,

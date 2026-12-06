@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
 
 import {
   getDepartments,
   getUsers,
+  getCourses,
+  assignCourse,
   getDepartmentHeads,
   registerEmployee,
   getNextEmployeeId,
@@ -58,12 +59,16 @@ type Employee = {
   department?: string;
   department_id?: number;
   department_head_id?: number;
-  department_head_name?: string | null;
   company_id?: number;
   progress?: number;
   profile_photo_url?: string | null;
 };
 
+
+type Course = {
+  id: number;
+  title: string;
+};
 
 const EMPLOYMENT_TYPES = [
   "Permanent",
@@ -122,8 +127,6 @@ function generateEmployeePassword() {
 
 
 export default function EmployeesPage() {
-  const { t } = useLanguage();
-
 
   const currentUser = getCurrentUser();
 
@@ -139,6 +142,10 @@ export default function EmployeesPage() {
 
   const [users, setUsers] =
     useState<Employee[]>([]);
+
+  const [courses, setCourses] =
+    useState<Course[]>([]);
+
 
   // ==========================================================
   // CREATE EMPLOYEE FORM
@@ -226,10 +233,6 @@ export default function EmployeesPage() {
 
   const [showRegistrationChoices, setShowRegistrationChoices] = useState(false);
   const [showBulkUpload, setShowBulkUpload] = useState(false);
-  const [selectedLearner, setSelectedLearner] = useState<Employee | null>(null);
-  const [learnerScorm, setLearnerScorm] = useState<any[]>([]);
-  const [learnerScormLoading, setLearnerScormLoading] = useState(false);
-  const [learnerScormError, setLearnerScormError] = useState("");
 
   const employeeName = useMemo(
     () =>
@@ -251,6 +254,17 @@ export default function EmployeesPage() {
 
     return () => URL.revokeObjectURL(url);
   }, [profilePhoto]);
+
+
+  // ==========================================================
+  // ASSIGN COURSE
+  // ==========================================================
+
+  const [selectedCourse, setSelectedCourse] =
+    useState<Record<number, number>>({});
+
+  const [assigningUserId, setAssigningUserId] =
+    useState<number | null>(null);
 
 
   // ==========================================================
@@ -309,6 +323,7 @@ export default function EmployeesPage() {
         loadDepartments(companyId),
         loadDepartmentHeads(),
         loadUsers(),
+        loadCourses(),
       ]);
 
     } catch (error) {
@@ -366,6 +381,20 @@ export default function EmployeesPage() {
       await getUsers();
 
     setUsers(
+      Array.isArray(data)
+        ? data
+        : []
+    );
+
+  }
+
+
+  async function loadCourses() {
+
+    const data =
+      await getCourses();
+
+    setCourses(
       Array.isArray(data)
         ? data
         : []
@@ -727,21 +756,90 @@ export default function EmployeesPage() {
 
 
   // ==========================================================
-  // FILTERED USERS
+  // ASSIGN COURSE
   // ==========================================================
 
-  async function openLearnerDetails(user: Employee) {
-    setSelectedLearner(user); setLearnerScorm([]); setLearnerScormError(""); setLearnerScormLoading(true);
+  async function handleAssignCourse(
+    userId: number
+  ) {
+
+    const courseId =
+      selectedCourse[userId];
+
+
+    if (!courseId) {
+
+      alert(
+        "Please select a course."
+      );
+
+      return;
+
+    }
+
+
     try {
-      const token = localStorage.getItem("token");
-      const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "";
-      const response = await fetch(`${base}/api/scorm/learners/${user.id}/summary`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data?.detail || "Unable to load learner results.");
-      setLearnerScorm(Array.isArray(data) ? data : []);
-    } catch (error: any) { setLearnerScormError(error?.message || "Unable to load learner results."); }
-    finally { setLearnerScormLoading(false); }
+
+      setAssigningUserId(userId);
+
+      const response =
+        await assignCourse(
+          userId,
+          courseId
+        );
+
+
+      if (response?.success === false) {
+
+        alert(
+          response?.message ||
+          "Unable to assign course."
+        );
+
+        return;
+
+      }
+
+
+      alert(
+        "Course assigned successfully."
+      );
+
+
+      setSelectedCourse(
+        (current) => ({
+          ...current,
+          [userId]: 0,
+        })
+      );
+
+
+      await loadUsers();
+
+    } catch (error: any) {
+
+      console.error(
+        "Course assignment error:",
+        error
+      );
+
+      alert(
+        error?.message ||
+        "Unable to assign course."
+      );
+
+    } finally {
+
+      setAssigningUserId(null);
+
+    }
+
   }
+
+
+  // ==========================================================
+  // FILTERED USERS
+  // ==========================================================
 
   const filteredUsers =
     useMemo(() => {
@@ -828,11 +926,11 @@ export default function EmployeesPage() {
           <div>
 
             <p className="text-sm font-semibold text-amber-600">
-              {t("User Management")}
+              User Management
             </p>
 
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-              {t("Employees")}
+              Employees
             </h1>
 
           </div>
@@ -861,7 +959,7 @@ export default function EmployeesPage() {
 
             <UserPlus size={18} />
 
-            {t("Add Employee")}
+            Add Employee
 
           </button>
 
@@ -872,15 +970,15 @@ export default function EmployeesPage() {
           <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2">
             <button type="button" onClick={openCreateForm} className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-amber-400 hover:bg-amber-50/50">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><UserPlus size={20} /></span>
-              <span><span className="block text-sm font-semibold text-slate-900">{t("Manual Registration")}</span><span className="mt-1 block text-xs text-slate-500">{t("Register one employee using the form")}</span></span>
+              <span><span className="block text-sm font-semibold text-slate-900">Manual Registration</span><span className="mt-1 block text-xs text-slate-500">Register one employee using the form</span></span>
             </button>
             <button type="button" onClick={() => { setShowRegistrationChoices(false); setShowBulkUpload(true); }} className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-emerald-400 hover:bg-emerald-50/50">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><FileSpreadsheet size={20} /></span>
-              <span><span className="block text-sm font-semibold text-slate-900">{t("Bulk Upload")}</span><span className="mt-1 block text-xs text-slate-500">{t("Register multiple employees using Excel")}</span></span>
+              <span><span className="block text-sm font-semibold text-slate-900">Bulk Upload</span><span className="mt-1 block text-xs text-slate-500">Register multiple employees using Excel</span></span>
             </button>
           </div>
         )}
-        {showBulkUpload && <div className="space-y-3"><div className="flex justify-end"><button type="button" onClick={() => setShowBulkUpload(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">{t("Close bulk upload")}</button></div><BulkRegistrationPanel kind="employee" /></div>}
+        {showBulkUpload && <div className="space-y-3"><div className="flex justify-end"><button type="button" onClick={() => setShowBulkUpload(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Close bulk upload</button></div><BulkRegistrationPanel kind="employee" /></div>}
 
         {/* ==================================================
             SUMMARY CARDS
@@ -895,7 +993,7 @@ export default function EmployeesPage() {
               <div>
 
                 <p className="text-sm text-slate-500">
-                  {t("Employees")}
+                  Employees
                 </p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
@@ -922,7 +1020,7 @@ export default function EmployeesPage() {
               <div>
 
                 <p className="text-sm text-slate-500">
-                  {t("Learning Started")}
+                  Learning Started
                 </p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
@@ -949,7 +1047,7 @@ export default function EmployeesPage() {
               <div>
 
                 <p className="text-sm text-slate-500">
-                  {t("Fully Completed")}
+                  Fully Completed
                 </p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
@@ -981,10 +1079,10 @@ export default function EmployeesPage() {
               <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">
-                    {t("Register Employee")}
+                    Register Employee
                   </h2>
                   <p className="mt-1 text-xs text-slate-500">
-                    {t("Complete the required identity, login and employment details.")}
+                    Complete the required identity, login and employment details.
                   </p>
                 </div>
 
@@ -1013,7 +1111,7 @@ export default function EmployeesPage() {
                               : "bg-slate-100 text-slate-400")
                         }
                       >
-                        {createStep > {t("Number(number) ? (")}
+                        {createStep > Number(number) ? (
                           <Check size={14} />
                         ) : (
                           number
@@ -1030,7 +1128,7 @@ export default function EmployeesPage() {
                   type="button"
                   onClick={closeCreateForm}
                   className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 xl:self-start"
-                  title={t("Close")}
+                  title="Close"
                 >
                   <X size={18} />
                 </button>
@@ -1042,23 +1140,23 @@ export default function EmployeesPage() {
                 <div className="space-y-6">
                   <div>
                     <h3 className="text-base font-semibold text-slate-900">
-                      {t("Basic Information")}
+                      Basic Information
                     </h3>
                     <p className="mt-1 text-xs text-slate-500">
-                      {t("Employee identity and profile photo.")}
+                      Employee identity and profile photo.
                     </p>
                   </div>
 
                   <div className="grid gap-5 md:grid-cols-2">
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Employee ID")}<span className="text-red-500">*</span>
+                        Employee ID <span className="text-red-500">*</span>
                       </label>
                       <div className="flex gap-2">
                         <input
                           value={employeeId}
                           readOnly
-                          placeholder={t("Generating...")}
+                          placeholder="Generating..."
                           className="h-11 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none"
                         />
                         <button
@@ -1078,7 +1176,7 @@ export default function EmployeesPage() {
                             }
                           }}
                           className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50"
-                          title={t("Generate another ID")}
+                          title="Generate another ID"
                         >
                           <RefreshCw size={17} />
                         </button>
@@ -1087,62 +1185,62 @@ export default function EmployeesPage() {
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Employee Name")}<span className="text-red-500">*</span>
+                        Employee Name <span className="text-red-500">*</span>
                       </label>
                       <input
                         value={employeeName}
                         readOnly
-                        placeholder={t("Enter first and last name")}
+                        placeholder="Enter first and last name"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("First Name")}<span className="text-red-500">*</span>
+                        First Name <span className="text-red-500">*</span>
                       </label>
                       <input
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
-                        placeholder={t("First name")}
+                        placeholder="First name"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-amber-400 focus:bg-white"
                       />
                     </div>
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Middle Name")}
+                        Middle Name
                       </label>
                       <input
                         value={middleName}
                         onChange={(e) => setMiddleName(e.target.value)}
-                        placeholder={t("Middle name (optional)")}
+                        placeholder="Middle name (optional)"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-amber-400 focus:bg-white"
                       />
                     </div>
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Last Name")}<span className="text-red-500">*</span>
+                        Last Name <span className="text-red-500">*</span>
                       </label>
                       <input
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
-                        placeholder={t("Last name")}
+                        placeholder="Last name"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-amber-400 focus:bg-white"
                       />
                     </div>
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Gender")}<span className="text-red-500">*</span>
+                        Gender <span className="text-red-500">*</span>
                       </label>
                       <select
                         value={gender}
                         onChange={(e) => setGender(e.target.value)}
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-amber-400 focus:bg-white"
                       >
-                        <option value="">{t("Select Gender")}</option>
+                        <option value="">Select Gender</option>
                         {GENDERS.map((item) => (
                           <option key={item} value={item}>
                             {item}
@@ -1153,7 +1251,7 @@ export default function EmployeesPage() {
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Date of Birth")}<span className="text-red-500">*</span>
+                        Date of Birth <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <CalendarDays
@@ -1171,7 +1269,7 @@ export default function EmployeesPage() {
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Profile Photo")}
+                        Profile Photo
                       </label>
                       <div className="flex items-center gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-50">
@@ -1197,7 +1295,7 @@ export default function EmployeesPage() {
                         </label>
                       </div>
                       <p className="mt-1 text-xs text-slate-400">
-                        {t("JPG or PNG, up to 5 MB.")}
+                        JPG or PNG, up to 5 MB.
                       </p>
                     </div>
                   </div>
@@ -1208,7 +1306,7 @@ export default function EmployeesPage() {
                       onClick={nextStep}
                       className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
                     >
-                      {t("Next")}
+                      Next
                       <ArrowRight size={17} />
                     </button>
                   </div>
@@ -1219,30 +1317,30 @@ export default function EmployeesPage() {
                 <div className="space-y-6">
                   <div>
                     <h3 className="text-base font-semibold text-slate-900">
-                      {t("Login Information")}
+                      Login Information
                     </h3>
                     <p className="mt-1 text-xs text-slate-500">
-                      {t("Credentials and mobile contact details.")}
+                      Credentials and mobile contact details.
                     </p>
                   </div>
 
                   <div className="grid gap-5 md:grid-cols-2">
                     <div className="md:col-span-2">
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Login Email")}<span className="text-red-500">*</span>
+                        Login Email <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder={t("employee@company.com")}
+                        placeholder="employee@company.com"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-amber-400 focus:bg-white"
                       />
                     </div>
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Password")}<span className="text-red-500">*</span>
+                        Password <span className="text-red-500">*</span>
                       </label>
                       <div className="flex gap-2">
                         <div className="relative flex-1">
@@ -1253,7 +1351,7 @@ export default function EmployeesPage() {
                               setAutoGeneratePassword(false);
                               setPassword(e.target.value);
                             }}
-                            placeholder={t("Minimum 8 characters")}
+                            placeholder="Minimum 8 characters"
                             className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 pr-11 text-sm outline-none focus:border-amber-400 focus:bg-white"
                           />
                           <button
@@ -1262,7 +1360,7 @@ export default function EmployeesPage() {
                               setShowPassword((current) => !current)
                             }
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                            title={t("Show password")}
+                            title="Show password"
                           >
                             {showPassword ? (
                               <EyeOff size={17} />
@@ -1288,20 +1386,20 @@ export default function EmployeesPage() {
                             }
                           }}
                         />
-                        {t("Auto-generate password")}
+                        Auto-generate password
                       </label>
                     </div>
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Confirm Password")}<span className="text-red-500">*</span>
+                        Confirm Password <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <input
                           type={showConfirmPassword ? "text" : "password"}
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
-                          placeholder={t("Re-enter password")}
+                          placeholder="Re-enter password"
                           className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 pr-11 text-sm outline-none focus:border-amber-400 focus:bg-white"
                         />
                         <button
@@ -1310,7 +1408,7 @@ export default function EmployeesPage() {
                             setShowConfirmPassword((current) => !current)
                           }
                           className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                          title={t("Show password")}
+                          title="Show password"
                         >
                           {showConfirmPassword ? (
                             <EyeOff size={17} />
@@ -1323,13 +1421,13 @@ export default function EmployeesPage() {
 
                     <div className="md:col-span-2">
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Mobile Number")}<span className="text-red-500">*</span>
+                        Mobile Number <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="tel"
                         value={mobileNumber}
                         onChange={(e) => setMobileNumber(e.target.value)}
-                        placeholder={t("Mobile number")}
+                        placeholder="Mobile number"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-amber-400 focus:bg-white"
                       />
                     </div>
@@ -1342,7 +1440,7 @@ export default function EmployeesPage() {
                       className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
                     >
                       <ArrowLeft size={17} />
-                      {t("Back")}
+                      Back
                     </button>
 
                     <button
@@ -1350,7 +1448,7 @@ export default function EmployeesPage() {
                       onClick={nextStep}
                       className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
                     >
-                      {t("Next")}
+                      Next
                       <ArrowRight size={17} />
                     </button>
                   </div>
@@ -1361,24 +1459,24 @@ export default function EmployeesPage() {
                 <div className="space-y-6">
                   <div>
                     <h3 className="text-base font-semibold text-slate-900">
-                      {t("Employment Details")}
+                      Employment Details
                     </h3>
                     <p className="mt-1 text-xs text-slate-500">
-                      {t("Job information and reporting structure.")}
+                      Job information and reporting structure.
                     </p>
                   </div>
 
                   <div className="grid gap-5 md:grid-cols-2">
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Employment Type")}<span className="text-red-500">*</span>
+                        Employment Type <span className="text-red-500">*</span>
                       </label>
                       <select
                         value={employmentType}
                         onChange={(e) => setEmploymentType(e.target.value)}
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-amber-400 focus:bg-white"
                       >
-                        <option value="">{t("Select Employment Type")}</option>
+                        <option value="">Select Employment Type</option>
                         {EMPLOYMENT_TYPES.map((item) => (
                           <option key={item} value={item}>
                             {item}
@@ -1389,14 +1487,14 @@ export default function EmployeesPage() {
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Employment Status")}<span className="text-red-500">*</span>
+                        Employment Status <span className="text-red-500">*</span>
                       </label>
                       <select
                         value={employmentStatus}
                         onChange={(e) => setEmploymentStatus(e.target.value)}
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-amber-400 focus:bg-white"
                       >
-                        <option value="">{t("Select Employment Status")}</option>
+                        <option value="">Select Employment Status</option>
                         {EMPLOYMENT_STATUSES.map((item) => (
                           <option key={item} value={item}>
                             {item}
@@ -1407,7 +1505,7 @@ export default function EmployeesPage() {
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Date of Joining")}<span className="text-red-500">*</span>
+                        Date of Joining <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <CalendarDays
@@ -1425,7 +1523,7 @@ export default function EmployeesPage() {
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Date of Confirmation")}
+                        Date of Confirmation
                       </label>
                       <input
                         type="date"
@@ -1437,7 +1535,7 @@ export default function EmployeesPage() {
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Date of Exit")}
+                        Date of Exit
                       </label>
                       <input
                         type="date"
@@ -1449,19 +1547,19 @@ export default function EmployeesPage() {
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Designation")}<span className="text-red-500">*</span>
+                        Designation <span className="text-red-500">*</span>
                       </label>
                       <input
                         value={designation}
                         onChange={(e) => setDesignation(e.target.value)}
-                        placeholder={t("Designation")}
+                        placeholder="Designation"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-amber-400 focus:bg-white"
                       />
                     </div>
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Department")}<span className="text-red-500">*</span>
+                        Department <span className="text-red-500">*</span>
                       </label>
                       <select
                         value={departmentId}
@@ -1473,7 +1571,7 @@ export default function EmployeesPage() {
                         }
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none disabled:cursor-not-allowed disabled:opacity-60 focus:border-amber-400 focus:bg-white"
                       >
-                        <option value="">{t("Select Department")}</option>
+                        <option value="">Select Department</option>
                         {departments.map((department) => (
                           <option
                             key={department.id}
@@ -1487,7 +1585,7 @@ export default function EmployeesPage() {
 
                     <div>
                       <label className="mb-2 block text-sm font-medium text-slate-700">
-                        {t("Department Head")}<span className="text-red-500">*</span>
+                        Department Head <span className="text-red-500">*</span>
                       </label>
                       <select
                         value={departmentHeadId}
@@ -1526,7 +1624,7 @@ export default function EmployeesPage() {
                       className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
                     >
                       <ArrowLeft size={17} />
-                      {t("Back")}
+                      Back
                     </button>
 
                     <button
@@ -1568,7 +1666,7 @@ export default function EmployeesPage() {
               onChange={(e) =>
                 setSearch(e.target.value)
               }
-              placeholder={t("Search employees by name or email...")}
+              placeholder="Search employees by name or email..."
               className="
                 h-10
                 w-full
@@ -1613,7 +1711,7 @@ export default function EmployeesPage() {
             >
 
               <option value="">
-                {t("All Departments")}
+                All Departments
               </option>
 
               {departments.map(
@@ -1661,7 +1759,7 @@ export default function EmployeesPage() {
               <div>
 
                 <h2 className="text-base font-semibold text-slate-900">
-                  {t("Employee Directory")}
+                  Employee Directory
                 </h2>
 
               </div>
@@ -1673,7 +1771,7 @@ export default function EmployeesPage() {
 
           {loading ? (
 
-<div className="p-5"><PageLoadingSkeleton title={t("Loading employees")} variant="table" rows={6} /></div>
+<div className="p-5"><PageLoadingSkeleton title="Loading employees" variant="table" rows={6} /></div>
 
           ) : filteredUsers.length === 0 ? (
 
@@ -1685,7 +1783,7 @@ export default function EmployeesPage() {
               />
 
               <h3 className="mt-4 text-base font-semibold text-slate-800">
-                {t("No employees found")}
+                No employees found
               </h3>
 
               <p className="mt-1 text-sm text-slate-500">
@@ -1700,26 +1798,30 @@ export default function EmployeesPage() {
 
             <div className="overflow-x-auto">
 
-              <table className="min-w-[900px] w-full">
+              <table className="min-w-[1000px] w-full">
 
                 <thead>
 
                   <tr className="border-b border-slate-100 bg-slate-50">
 
                     <th className="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      {t("Employee")}
+                      Employee
                     </th>
 
                     <th className="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      {t("Department")}
+                      Department
                     </th>
 
                     <th className="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      {t("Department Head")}
+                      Progress
                     </th>
 
                     <th className="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      {t("Progress")}
+                      Course Assignment
+                    </th>
+
+                    <th className="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Action
                     </th>
 
                   </tr>
@@ -1776,7 +1878,9 @@ export default function EmployeesPage() {
 
                               <div className="min-w-0">
 
-                                <button type="button" onClick={() => void openLearnerDetails(user)} className="truncate text-left text-sm font-semibold text-slate-900 underline decoration-transparent underline-offset-4 hover:text-amber-700 hover:decoration-amber-500">{user.name}</button>
+                                <p className="truncate text-sm font-semibold text-slate-900">
+                                  {user.name}
+                                </p>
 
                                 <p className="truncate text-xs text-slate-500">
                                   {user.email}
@@ -1810,21 +1914,6 @@ export default function EmployeesPage() {
                           </td>
 
 
-                          {/* Department Head */}
-
-                          <td className="px-5 py-4">
-                            <div className="flex items-center gap-2">
-                              <UserRound
-                                size={15}
-                                className="text-slate-400"
-                              />
-                              <span className="text-sm text-slate-600">
-                                {user.department_head_name || "Not assigned"}
-                              </span>
-                            </div>
-                          </td>
-
-
                           {/* Progress */}
 
                           <td className="px-5 py-4">
@@ -1838,7 +1927,7 @@ export default function EmployeesPage() {
                                 </span>
 
                                 <span className="text-[10px] text-slate-400">
-                                  {t("Learning")}
+                                  Learning
                                 </span>
 
                               </div>
@@ -1858,6 +1947,107 @@ export default function EmployeesPage() {
 
                           </td>
 
+
+                          {/* Course */}
+
+                          <td className="px-5 py-4">
+
+                            <select
+                              value={
+                                selectedCourse[
+                                  user.id
+                                ] || ""
+                              }
+                              onChange={(e) =>
+                                setSelectedCourse(
+                                  (current) => ({
+                                    ...current,
+                                    [user.id]:
+                                      Number(
+                                        e.target.value
+                                      ),
+                                  })
+                                )
+                              }
+                              className="
+                                h-9
+                                w-56
+                                rounded-lg
+                                border
+                                border-slate-200
+                                bg-white
+                                px-3
+                                text-xs
+                                text-slate-600
+                                outline-none
+                                focus:border-amber-400
+                              "
+                            >
+
+                              <option value="">
+                                Select Course
+                              </option>
+
+                              {courses.map(
+                                (course) => (
+
+                                  <option
+                                    key={course.id}
+                                    value={course.id}
+                                  >
+                                    {course.title}
+                                  </option>
+
+                                )
+                              )}
+
+                            </select>
+
+                          </td>
+
+
+                          {/* Action */}
+
+                          <td className="px-5 py-4 text-right">
+
+                            <button
+                              type="button"
+                              disabled={
+                                assigningUserId ===
+                                user.id
+                              }
+                              onClick={() =>
+                                handleAssignCourse(
+                                  user.id
+                                )
+                              }
+                              className="
+                                inline-flex
+                                items-center
+                                justify-center
+                                gap-2
+                                rounded-lg
+                                bg-slate-900
+                                px-3
+                                py-2
+                                text-xs
+                                font-semibold
+                                text-white
+                                transition
+                                hover:bg-slate-800
+                                disabled:cursor-not-allowed
+                                disabled:opacity-50
+                              "
+                            >
+
+                              {assigningUserId ===
+                              user.id
+                                ? "Assigning..."
+                                : "Assign Course"}
+
+                            </button>
+
+                          </td>
 
                         </tr>
 
@@ -1891,33 +2081,6 @@ export default function EmployeesPage() {
         </div>
 
       </div>
-
-        {selectedLearner && <div className="fixed inset-0 z-[100] flex justify-end bg-slate-950/40 backdrop-blur-sm" onClick={() => setSelectedLearner(null)}>
-          <section role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()} className="flex h-full w-full max-w-2xl flex-col overflow-y-auto bg-slate-50 shadow-2xl">
-            <header className="sticky top-0 z-10 border-b border-slate-200 bg-white p-6">
-              <div className="flex items-start justify-between"><div><h2 className="text-xl font-bold text-slate-900">{selectedLearner.name}</h2><p className="text-sm text-slate-500">{selectedLearner.email} · {selectedLearner.department || "No department"}</p></div><button onClick={() => setSelectedLearner(null)} className="rounded-xl border p-2 text-slate-500"><X size={18}/></button></div>
-              <p className="mt-3 text-sm text-slate-500">{t("SCORM learner performance · latest result per package")}</p>
-            </header>
-            <div className="space-y-4 p-6">
-              {learnerScormLoading ? <div className="rounded-2xl bg-white p-8 text-center text-sm text-slate-500">{t("Loading results…")}</div>
-              : learnerScormError ? <div className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{learnerScormError}</div>
-              : learnerScorm.length === 0 ? <div className="rounded-2xl border border-dashed bg-white p-8 text-center"><GraduationCap className="mx-auto text-slate-400" size={30}/><p className="mt-3 font-semibold">{t("No SCORM results yet")}</p><p className="mt-1 text-sm text-slate-500">{t("Results appear after the learner launches an assigned package.")}</p></div>
-              : <>
-                <div className="grid grid-cols-3 gap-3">{[
-                  ["Packages", learnerScorm.length],
-                  ["Completed", learnerScorm.filter((x) => ["completed","passed"].includes(x.completion_status)).length],
-                  ["Passed", learnerScorm.filter((x) => x.success_status === "passed").length]
-                ].map(([label,value]) => <div key={String(label)} className="rounded-2xl border bg-white p-4"><p className="text-xs text-slate-500">{label}</p><p className="mt-1 text-2xl font-bold">{value}</p></div>)}</div>
-                {learnerScorm.map((item) => { const done=["completed","passed"].includes(item.completion_status); const score=item.score===null?null:Math.max(0,Math.min(100,Number(item.score))); return <article key={item.package_id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-amber-700">{item.course_title}</p><h3 className="mt-1 font-semibold text-slate-900">{item.package_title}</h3><p className="text-xs text-slate-500">SCORM {item.scorm_version}</p></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${done?"bg-emerald-50 text-emerald-700":"bg-amber-50 text-amber-700"}`}>{done?"Completed":item.completion_status||"Not attempted"}</span></div>
-                  <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4"><div><p className="text-xs text-slate-500">{t("Score")}</p><p className="text-lg font-bold">{score===null?"—":`${score}%`}</p></div><div><p className="text-xs text-slate-500">{t("Result")}</p><p className="font-semibold">{item.success_status||"Pending"}</p></div><div><p className="text-xs text-slate-500">{t("Learning time")}</p><p className="font-semibold">{item.total_time||"—"}</p></div><div><p className="text-xs text-slate-500">{t("Attempts")}</p><p className="font-semibold">{item.attempt_count}</p></div></div>
-                  {score!==null&&<div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-amber-500" style={{width:`${score}%`}}/></div>}
-                  <p className="mt-3 text-xs text-slate-400">{item.completed_at?`Completed ${new Date(item.completed_at).toLocaleString()}`:item.last_activity_at?`Last activity ${new Date(item.last_activity_at).toLocaleString()}`:"No activity recorded"}</p>
-                </article>; })}
-              </>}
-            </div>
-          </section>
-        </div>}
 
     </DashboardLayout>
 

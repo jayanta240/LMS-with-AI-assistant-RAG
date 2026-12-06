@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 import { createPortal } from "react-dom";
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
@@ -71,8 +70,6 @@ type ManagedCourse = {
 
 
 export default function DepartmentHeadsPage() {
-  const { t } = useLanguage();
-
 
   const currentUser = getCurrentUser();
 
@@ -429,11 +426,11 @@ export default function DepartmentHeadsPage() {
           <div>
 
             <p className="text-sm font-semibold text-amber-600">
-              {t("Organization Management")}
+              Organization Management
             </p>
 
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-              {t("Department Heads")}
+              Department Heads
             </h1>
 
           </div>
@@ -462,7 +459,7 @@ export default function DepartmentHeadsPage() {
 
             <UserPlus size={18} />
 
-            {t("Add Department Head")}
+            Add Department Head
 
           </button>
 
@@ -473,15 +470,15 @@ export default function DepartmentHeadsPage() {
           <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2">
             <button type="button" onClick={openCreateForm} className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-amber-400 hover:bg-amber-50/50">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><UserPlus size={20} /></span>
-              <span><span className="block text-sm font-semibold text-slate-900">{t("Manual Registration")}</span><span className="mt-1 block text-xs text-slate-500">{t("Register one department head using the form")}</span></span>
+              <span><span className="block text-sm font-semibold text-slate-900">Manual Registration</span><span className="mt-1 block text-xs text-slate-500">Register one department head using the form</span></span>
             </button>
             <button type="button" onClick={() => { setShowRegistrationChoices(false); setShowBulkUpload(true); }} className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-emerald-400 hover:bg-emerald-50/50">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><FileSpreadsheet size={20} /></span>
-              <span><span className="block text-sm font-semibold text-slate-900">{t("Bulk Upload")}</span><span className="mt-1 block text-xs text-slate-500">{t("Register multiple department heads using Excel")}</span></span>
+              <span><span className="block text-sm font-semibold text-slate-900">Bulk Upload</span><span className="mt-1 block text-xs text-slate-500">Register multiple department heads using Excel</span></span>
             </button>
           </div>
         )}
-        {showBulkUpload && <div className="space-y-3"><div className="flex justify-end"><button type="button" onClick={() => setShowBulkUpload(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">{t("Close bulk upload")}</button></div><BulkRegistrationPanel kind="department_head" /></div> }
+        {showBulkUpload && <div className="space-y-3"><div className="flex justify-end"><button type="button" onClick={() => setShowBulkUpload(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Close bulk upload</button></div><BulkRegistrationPanel kind="department_head" /></div> }
 
         {/* ==================================================
             CREATE PANEL
@@ -496,11 +493,11 @@ export default function DepartmentHeadsPage() {
               <div>
 
                 <h2 className="text-base font-semibold text-slate-900">
-                  {t("Create Department Head")}
+                  Create Department Head
                 </h2>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  {t("Create the account and assign the department.")}
+                  Create the account and assign the department.
                 </p>
 
               </div>
@@ -548,7 +545,7 @@ export default function DepartmentHeadsPage() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    {t("Full Name")}
+                    Full Name
                   </label>
 
                   <div className="relative">
@@ -569,7 +566,7 @@ export default function DepartmentHeadsPage() {
                       onChange={(e) =>
                         setName(e.target.value)
                       }
-                      placeholder={t("Department head name")}
+                      placeholder="Department head name"
                       className="
                         h-11
                         w-full
@@ -599,7 +596,7 @@ export default function DepartmentHeadsPage() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    {t("Email")}
+                    Email
                   </label>
 
                   <div className="relative">
@@ -621,7 +618,7 @@ export default function DepartmentHeadsPage() {
                       onChange={(e) =>
                         setEmail(e.target.value)
                       }
-                      placeholder={t("head@company.com")}
+                      placeholder="head@company.com"
                       className="
                         h-11
                         w-full
@@ -651,7 +648,7 @@ export default function DepartmentHeadsPage() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    {t("Temporary Password")}
+                    Temporary Password
                   </label>
 
                   <div className="relative">
@@ -677,7 +674,7 @@ export default function DepartmentHeadsPage() {
                       onChange={(e) =>
                         setPassword(e.target.value)
                       }
-                      placeholder={t("Create a password")}
+                      placeholder="Create a password"
                       className="
                         h-11
                         w-full
@@ -730,7 +727,7 @@ export default function DepartmentHeadsPage() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    {t("Department")}
+                    Department
                   </label>
 
                   <div className="relative">
@@ -775,7 +772,7 @@ export default function DepartmentHeadsPage() {
                     >
 
                       <option value="">
-                        {t("Select Department")}
+                        Select Department
                       </option>
 
                       {departments.map(
@@ -836,7 +833,7 @@ export default function DepartmentHeadsPage() {
                     hover:bg-slate-50
                   "
                 >
-                  {t("Cancel")}
+                  Cancel
                 </button>
 
 
@@ -895,7 +892,7 @@ export default function DepartmentHeadsPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={t("Search department heads...")}
+              placeholder="Search department heads..."
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none transition focus:border-amber-400 focus:bg-white"
             />
 
@@ -911,7 +908,7 @@ export default function DepartmentHeadsPage() {
 
         {headsLoading ? (
 
-<PageLoadingSkeleton title={t("Loading department heads")} variant="table" rows={5} />
+<PageLoadingSkeleton title="Loading department heads" variant="table" rows={5} />
 
         ) : filteredHeads.length === 0 ? (
 
@@ -923,11 +920,11 @@ export default function DepartmentHeadsPage() {
             />
 
             <h3 className="mt-4 text-base font-semibold text-slate-800">
-              {t("No Department Heads found")}
+              No Department Heads found
             </h3>
 
             <p className="mt-1 text-sm text-slate-500">
-              {t("Create the first Department Head using the button above.")}
+              Create the first Department Head using the button above.
             </p>
 
           </div>
@@ -941,10 +938,10 @@ export default function DepartmentHeadsPage() {
               <thead>
                 <tr className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
 
-                  <th className="px-4 py-3">{t("Name")}</th>
-                  <th className="px-4 py-3">{t("Gmail / Email")}</th>
-                  <th className="px-4 py-3">{t("Department")}</th>
-                  <th className="px-4 py-3 text-right">{t("Action")}</th>
+                  <th className="px-4 py-3">Name</th>
+                  <th className="px-4 py-3">Gmail / Email</th>
+                  <th className="px-4 py-3">Department</th>
+                  <th className="px-4 py-3 text-right">Action</th>
 
                 </tr>
               </thead>
@@ -963,11 +960,11 @@ export default function DepartmentHeadsPage() {
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-amber-100 text-xs font-bold text-amber-700">{head.profile_photo_url ? <img src={head.profile_photo_url} alt={head.name} className="h-full w-full object-cover" /> : (head.name || "DH").split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}</div>
                         <div>
                           <p className="font-semibold text-slate-900">{head.name || "Unnamed"}</p>
-                          <button type="button" onClick={() => setActiveHeadDetails(head.id)} className="text-xs font-medium text-amber-700 hover:underline">{t("View activity")}</button>
+                          <button type="button" onClick={() => setActiveHeadDetails(head.id)} className="text-xs font-medium text-amber-700 hover:underline">View activity</button>
                         </div>
                       </div>
                       {currentUser.role === "company_admin" && activeHeadDetails === head.id && typeof document !== "undefined" && createPortal(
-                        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/30 p-4 backdrop-blur-[2px]" onClick={() => setActiveHeadDetails(null)}><div role="dialog" aria-modal="true" aria-label={`${head.name} activity details`} className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="mb-3 flex items-start justify-between gap-3"><div><p className="text-base font-semibold text-slate-900">{head.name}</p><p className="mt-0.5 break-all text-xs text-slate-500">{head.email}</p></div><button type="button" onClick={() => setActiveHeadDetails(null)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label={t("Close details")}><X size={18} /></button></div>
+                        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/30 p-4 backdrop-blur-[2px]" onClick={() => setActiveHeadDetails(null)}><div role="dialog" aria-modal="true" aria-label={`${head.name} activity details`} className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="mb-3 flex items-start justify-between gap-3"><div><p className="text-base font-semibold text-slate-900">{head.name}</p><p className="mt-0.5 break-all text-xs text-slate-500">{head.email}</p></div><button type="button" onClick={() => setActiveHeadDetails(null)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="Close details"><X size={18} /></button></div>
                           {(() => {
                             const managedEmployees = employees.filter((employee) =>
                               employee.department_head_id === head.id ||
@@ -995,24 +992,24 @@ export default function DepartmentHeadsPage() {
                                 <p className="mt-0.5 break-all text-xs text-slate-500">{head.email}</p>
                                 <div className="mt-3 grid grid-cols-2 gap-2">
                                   <div className="rounded-lg bg-slate-50 p-2">
-                                    <p className="text-xs text-slate-500">{t("Department")}</p>
+                                    <p className="text-xs text-slate-500">Department</p>
                                     <p className="mt-1 truncate text-sm font-semibold text-slate-800">{head.department || "Unassigned"}</p>
                                   </div>
                                   <div className="rounded-lg bg-slate-50 p-2">
-                                    <p className="text-xs text-slate-500">{t("Team members")}</p>
+                                    <p className="text-xs text-slate-500">Team members</p>
                                     <p className="mt-1 text-lg font-bold text-slate-900">{managedEmployees.length}</p>
                                   </div>
                                   <div className="rounded-lg bg-slate-50 p-2">
-                                    <p className="text-xs text-slate-500">{t("Department courses")}</p>
+                                    <p className="text-xs text-slate-500">Department courses</p>
                                     <p className="mt-1 text-lg font-bold text-slate-900">{managedCourses.length}</p>
                                   </div>
                                   <div className="rounded-lg bg-slate-50 p-2">
-                                    <p className="text-xs text-slate-500">{t("Avg. team progress")}</p>
+                                    <p className="text-xs text-slate-500">Avg. team progress</p>
                                     <p className="mt-1 text-lg font-bold text-slate-900">{averageProgress === null ? "N/A" : `${averageProgress}%`}</p>
                                   </div>
                                 </div>
                                 <div className="mt-3">
-                                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t("Department courses")}</p>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Department courses</p>
                                   {managedCourses.length ? (
                                     <ul className="mt-1 space-y-1">
                                       {managedCourses.slice(0, 3).map((course) => (
@@ -1020,17 +1017,17 @@ export default function DepartmentHeadsPage() {
                                       ))}
                                       {managedCourses.length > 3 && <li className="text-xs text-slate-500">and {managedCourses.length - 3} more</li>}
                                     </ul>
-                                  ) : <p className="mt-1 text-xs text-slate-500">{t("No department courses found.")}</p>}
+                                  ) : <p className="mt-1 text-xs text-slate-500">No department courses found.</p>}
                                 </div>
                                 <div className="mt-3">
-                                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t("Team members")}</p>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Team members</p>
                                   {managedEmployees.length ? (
                                     <ul className="mt-1 max-h-40 space-y-1 overflow-y-auto pr-1">
                                       {managedEmployees.map((employee) => (
                                         <li key={employee.id} className="break-words text-xs text-slate-700">{employee.name || employee.email || `Employee #${employee.id}`}</li>
                                       ))}
                                     </ul>
-                                  ) : <p className="mt-1 text-xs text-slate-500">{t("No employees currently assigned.")}</p>}
+                                  ) : <p className="mt-1 text-xs text-slate-500">No employees currently assigned.</p>}
                                 </div>
                                 <p className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-400">Account created: {head.created_at ? new Date(head.created_at).toLocaleDateString() : "Not available"}</p>
                               </>
@@ -1059,7 +1056,7 @@ export default function DepartmentHeadsPage() {
                         onClick={() => handleDelete(head)}
                         className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
                       >
-                        {t("Delete")}
+                        Delete
                       </button>
 
                     </td>

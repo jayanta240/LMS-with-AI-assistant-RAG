@@ -12,7 +12,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useBranding } from "@/components/providers/BrandThemeProvider";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
   getNotifications,
   markNotificationRead,
@@ -25,7 +24,6 @@ export default function Header({
   onMenuClick?: () => void;
 }) {
   const { branding } = useBranding();
-  const { t } = useLanguage();
   const router = useRouter();
 
   const [notifications, setNotifications] =
@@ -237,7 +235,7 @@ export default function Header({
 
 
   return (
-    <header className="flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-3 shadow-[0_1px_0_rgba(15,23,42,0.02)] backdrop-blur-xl sm:h-[82px] sm:px-6 lg:px-8">
+    <header className="flex h-[68px] items-center justify-between border-b border-slate-200 bg-white px-3 sm:h-[82px] sm:px-6 lg:px-8">
 
       {/* =====================================================
           LEFT
@@ -260,7 +258,7 @@ export default function Header({
           RIGHT
          ===================================================== */}
 
-      <div className="ml-2 flex min-w-0 shrink-0 items-center gap-1 sm:gap-4">
+      <div className="ml-2 flex shrink-0 items-center gap-1 sm:gap-4">
 
         {/* Calendar */}
 
@@ -275,7 +273,7 @@ export default function Header({
             hover:bg-slate-50
             hover:text-slate-900
           "
-          title={t("Calendar")}
+          title="Calendar"
         >
           <CalendarDays size={20} />
         </button>
@@ -300,7 +298,7 @@ export default function Header({
               hover:bg-slate-50
               hover:text-slate-900
             "
-            title={t("Notifications")}
+            title="Notifications"
             aria-expanded={notificationsOpen}
           >
             <Bell size={21} />
@@ -355,7 +353,7 @@ export default function Header({
               <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                 <div>
                   <p className="text-sm font-semibold text-slate-900">
-                    {t("Notifications")}
+                    Notifications
                   </p>
 
                   <p className="mt-0.5 text-xs text-slate-500">
@@ -483,7 +481,7 @@ export default function Header({
 
           <SlidersHorizontal size={16} />
 
-          {t("Filters")}
+          Filters
 
         </button>
 
@@ -555,7 +553,7 @@ export default function Header({
           <button
             type="button"
             className="ml-1 hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-slate-700 sm:block"
-            title={t("Account menu")}
+            title="Account menu"
           >
             <span className="text-xs">
               ⌄

@@ -25,7 +25,6 @@ import {
 } from "@/lib/course-api";
 
 import CreateCourseDialog from "@/components/courses/CreateCourseDialog";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 import PageLoadingSkeleton from "@/components/common/PageLoadingSkeleton";
 
 
@@ -44,7 +43,6 @@ type Course = {
 
 
 export default function CoursesPage() {
-  const { t } = useLanguage();
 
   const [courses, setCourses] =
     useState<Course[]>([]);
@@ -227,16 +225,22 @@ export default function CoursesPage() {
 
           <div>
 
-            <p className="text-sm font-semibold text-amber-600">{t("Learning Management")}</p>
+            <p className="text-sm font-semibold text-amber-600">
+              Learning Management
+            </p>
 
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{t("Course Library")}</h1>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
+              Course Library
+            </h1>
 
-            <p className="mt-1 text-sm text-slate-500">{t("Create, manage, and organize training courses.")}</p>
+            <p className="mt-1 text-sm text-slate-500">
+              Create, manage, and organize training courses.
+            </p>
 
           </div>
 
 
-          {(role === "company_admin") && (
+          {(role === "company_admin" || role === "department_head") && (
             <div className="flex items-center gap-3">
               <CreateCourseDialog onCreated={loadCourses} />
             </div>
@@ -246,7 +250,7 @@ export default function CoursesPage() {
 
 
         <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white px-4 pt-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label={t("Course views")}>
+          <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Course views">
             {([
               ["all", "Course Library"],
               ["recent", "Recently Added"],
@@ -266,8 +270,8 @@ export default function CoursesPage() {
           </div>
           <div className="flex items-center gap-2 pb-3 sm:pb-0">
             <span className="mr-2 text-sm text-slate-500">{filteredCourses.length} courses</span>
-            <button type="button" aria-label={t("Grid view")} onClick={() => setViewMode("grid")} className={`rounded-lg border p-2 ${viewMode === "grid" ? "border-amber-200 bg-amber-50 text-amber-700" : "border-slate-200 text-slate-500"}`}><LayoutGrid size={17} /></button>
-            <button type="button" aria-label={t("List view")} onClick={() => setViewMode("list")} className={`rounded-lg border p-2 ${viewMode === "list" ? "border-amber-200 bg-amber-50 text-amber-700" : "border-slate-200 text-slate-500"}`}><List size={17} /></button>
+            <button type="button" aria-label="Grid view" onClick={() => setViewMode("grid")} className={`rounded-lg border p-2 ${viewMode === "grid" ? "border-amber-200 bg-amber-50 text-amber-700" : "border-slate-200 text-slate-500"}`}><LayoutGrid size={17} /></button>
+            <button type="button" aria-label="List view" onClick={() => setViewMode("list")} className={`rounded-lg border p-2 ${viewMode === "list" ? "border-amber-200 bg-amber-50 text-amber-700" : "border-slate-200 text-slate-500"}`}><List size={17} /></button>
           </div>
         </div>
 
@@ -284,7 +288,9 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">{t("Total Courses")}</p>
+                <p className="text-sm text-slate-500">
+                  Total Courses
+                </p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   {courses.length}
@@ -309,7 +315,9 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">{t("Published")}</p>
+                <p className="text-sm text-slate-500">
+                  Published
+                </p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   {courses.filter((course) => (course.status || "published") === "published").length}
@@ -334,7 +342,9 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">{t("Learning Content")}</p>
+                <p className="text-sm text-slate-500">
+                  Learning Content
+                </p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   —
@@ -359,7 +369,9 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">{t("Total Lessons")}</p>
+                <p className="text-sm text-slate-500">
+                  Total Lessons
+                </p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   —
@@ -391,34 +403,34 @@ export default function CoursesPage() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder={t("Search courses...")}
-                aria-label={t("Search courses")}
+                placeholder="Search courses..."
+                aria-label="Search courses"
                 className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
               />
             </div>
-            <select aria-label={t("Filter by category")} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
-              <option value="all">{t("All categories")}</option>
+            <select aria-label="Filter by category" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
+              <option value="all">All categories</option>
               {categories.map((category) => <option key={category} value={category}>{category}</option>)}
             </select>
-            <select aria-label={t("Filter by level")} value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
-              <option value="all">{t("All levels")}</option>
+            <select aria-label="Filter by level" value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
+              <option value="all">All levels</option>
               {levels.map((level) => <option key={level} value={level}>{level}</option>)}
             </select>
-            <select aria-label={t("Filter by course type")} value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
-              <option value="all">{t("All course types")}</option>
-              <option value="online">{t("Online")}</option>
-              <option value="instructor_led">{t("Instructor led")}</option>
-              <option value="blended">{t("Blended")}</option>
+            <select aria-label="Filter by course type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
+              <option value="all">All course types</option>
+              <option value="online">Online</option>
+              <option value="instructor_led">Instructor led</option>
+              <option value="blended">Blended</option>
             </select>
-            <select aria-label={t("Filter by status")} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
-              <option value="all">{t("All statuses")}</option>
-              <option value="published">{t("Published")}</option>
-              <option value="draft">{t("Draft")}</option>
-              <option value="archived">{t("Archived")}</option>
+            <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
+              <option value="all">All statuses</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+              <option value="archived">Archived</option>
             </select>
             <div className="flex items-center justify-between gap-2 md:col-span-2 xl:col-span-1">
               <span className="whitespace-nowrap text-sm text-slate-500">{filteredCourses.length} courses</span>
-              <button type="button" onClick={() => { setSearch(""); setCategoryFilter("all"); setLevelFilter("all"); setTypeFilter("all"); setStatusFilter("all"); }} className="rounded-lg px-2 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50">{t("Reset")}</button>
+              <button type="button" onClick={() => { setSearch(""); setCategoryFilter("all"); setLevelFilter("all"); setTypeFilter("all"); setStatusFilter("all"); }} className="rounded-lg px-2 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50">Reset</button>
             </div>
           </div>
         </div>
@@ -430,7 +442,7 @@ export default function CoursesPage() {
 
         {loading ? (
 
-<PageLoadingSkeleton title={t("Loading courses")} variant="cards" rows={8} />
+<PageLoadingSkeleton title="Loading courses" variant="cards" rows={8} />
 
         ) : filteredCourses.length === 0 ? (
 
@@ -441,7 +453,9 @@ export default function CoursesPage() {
               className="mx-auto text-slate-300"
             />
 
-            <h3 className="mt-4 text-base font-semibold text-slate-800">{t("No courses found")}</h3>
+            <h3 className="mt-4 text-base font-semibold text-slate-800">
+              No courses found
+            </h3>
 
             <p className="mt-1 text-sm text-slate-500">
               {search
@@ -598,21 +612,21 @@ export default function CoursesPage() {
                         "
                       >
 
-                        {t("Manage Course")}
+                        Manage Course
 
                         <ChevronRight size={14} />
 
                       </Link>
 
 
-                      {(role === "super_admin" || role === "company_admin") && (
+                      {(role === "super_admin" || role === "company_admin" || role === "department_head") && (
                         <button
                           type="button"
                           onClick={() => handleDelete(course.id, course.title)}
                           className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-red-500 transition hover:bg-red-50"
                         >
                           <Trash2 size={14} />
-                          {t("Delete")}
+                          Delete
                         </button>
                       )}
 
@@ -635,13 +649,13 @@ export default function CoursesPage() {
               Showing {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filteredCourses.length)} of {filteredCourses.length} courses
             </p>
             <div className="flex items-center justify-end gap-1">
-              <button type="button" disabled={currentPage === 1} onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label={t("Previous page")}>‹</button>
+              <button type="button" disabled={currentPage === 1} onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Previous page">‹</button>
               {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
                 <button key={page} type="button" onClick={() => setCurrentPage(page)} aria-current={currentPage === page ? "page" : undefined} className={`min-w-9 rounded-lg border px-3 py-2 text-sm font-medium transition ${currentPage === page ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
                   {page}
                 </button>
               ))}
-              <button type="button" disabled={currentPage === totalPages} onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label={t("Next page")}>›</button>
+              <button type="button" disabled={currentPage === totalPages} onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Next page">›</button>
             </div>
           </div>
         )}

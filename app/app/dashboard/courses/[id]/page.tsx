@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect,
+import {
+  useEffect,
   useState,
 } from "react";
 
@@ -8,8 +9,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import { useLanguage } from "@/components/providers/LanguageProvider";
-import ScormPackageManager from "@/components/scorm/ScormPackageManager";
 
 import {
   getCourse,
@@ -61,8 +60,6 @@ type Course = {
 
 
 export default function CourseDetails() {
-  const { t } = useLanguage();
-
 
   const params = useParams();
 
@@ -127,8 +124,6 @@ export default function CourseDetails() {
   const [previewLesson, setPreviewLesson] =
     useState<Lesson | null>(null);
 
-  const [role, setRole] = useState("");
-
 
   // ==========================================================
   // LOAD DATA
@@ -136,7 +131,6 @@ export default function CourseDetails() {
 
   useEffect(() => {
 
-    setRole(localStorage.getItem("role") || "");
     if (!courseId) {
       return;
     }
@@ -389,11 +383,11 @@ export default function CourseDetails() {
             />
 
             <h2 className="mt-4 text-xl font-bold text-slate-900">
-              {t("Course not found")}
+              Course not found
             </h2>
 
             <p className="mt-2 text-sm text-slate-500">
-              {t("The requested course could not be loaded.")}
+              The requested course could not be loaded.
             </p>
 
             <Link
@@ -416,7 +410,7 @@ export default function CourseDetails() {
 
               <ArrowLeft size={16} />
 
-              {t("Back to Courses")}
+              Back to Courses
 
             </Link>
 
@@ -458,7 +452,7 @@ export default function CourseDetails() {
 
           <ArrowLeft size={16} />
 
-          {t("Back to Course Library")}
+          Back to Course Library
 
         </Link>
 
@@ -467,14 +461,14 @@ export default function CourseDetails() {
             COURSE HEADER
            ================================================== */}
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
           <div className="grid lg:grid-cols-[260px_1fr]">
 
 
             {/* Thumbnail */}
 
-            <div className="relative h-52 overflow-hidden rounded-t-2xl bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900 lg:h-full lg:rounded-l-2xl lg:rounded-tr-none">
+            <div className="relative h-52 overflow-hidden bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900 lg:h-full">
 
               {course?.thumbnail_url ? (
 
@@ -505,12 +499,13 @@ export default function CourseDetails() {
 
                 <div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      {t("Published")}
-                    </span>
-                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">
+
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+
+                    Published
+
+                  </span>
 
                   <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
                     {course?.title}
@@ -534,7 +529,7 @@ export default function CourseDetails() {
                   <div>
 
                     <p className="text-xs text-slate-400">
-                      {t("Lessons")}
+                      Lessons
                     </p>
 
                     <p className="text-sm font-bold text-slate-900">
@@ -553,7 +548,7 @@ export default function CourseDetails() {
                 <div className="rounded-xl border border-slate-100 p-4">
 
                   <p className="text-xs text-slate-400">
-                    {t("Created")}
+                    Created
                   </p>
 
                   <p className="mt-1 text-sm font-semibold text-slate-800">
@@ -572,7 +567,7 @@ export default function CourseDetails() {
                 <div className="rounded-xl border border-slate-100 p-4">
 
                   <p className="text-xs text-slate-400">
-                    {t("Content")}
+                    Content
                   </p>
 
                   <p className="mt-1 text-sm font-semibold text-slate-800">
@@ -592,7 +587,6 @@ export default function CourseDetails() {
 
         </div>
 
-        {role === "company_admin" && <ScormPackageManager courseId={courseId} />}
 
         {/* ==================================================
             LESSONS HEADER
@@ -603,52 +597,50 @@ export default function CourseDetails() {
           <div>
 
             <p className="text-sm font-semibold text-amber-600">
-              {t("Course Content")}
+              Course Content
             </p>
 
             <h2 className="mt-1 text-2xl font-bold text-slate-900">
-              {t("Lessons")}
+              Lessons
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              {t("Organize the learning material for this course.")}
+              Organize the learning material for this course.
             </p>
 
           </div>
 
 
-          {role === "company_admin" && (
-            <button
-              type="button"
-              onClick={() =>
-                setShowCreateForm(
-                  true
-                )
-              }
-              className="
-                inline-flex
-                items-center
-                justify-center
-                gap-2
-                rounded-xl
-                bg-slate-900
-                px-5
-                py-3
-                text-sm
-                font-semibold
-                text-white
-                shadow-sm
-                transition
-                hover:bg-slate-800
-              "
-            >
-  
-              <Plus size={18} />
-  
-              {t("Add Lesson")}
-  
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() =>
+              setShowCreateForm(
+                true
+              )
+            }
+            className="
+              inline-flex
+              items-center
+              justify-center
+              gap-2
+              rounded-xl
+              bg-slate-900
+              px-5
+              py-3
+              text-sm
+              font-semibold
+              text-white
+              shadow-sm
+              transition
+              hover:bg-slate-800
+            "
+          >
+
+            <Plus size={18} />
+
+            Add Lesson
+
+          </button>
 
         </div>
 
@@ -666,11 +658,11 @@ export default function CourseDetails() {
               <div>
 
                 <h3 className="text-base font-semibold text-slate-900">
-                  {t("Add Lesson")}
+                  Add Lesson
                 </h3>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  {t("Select existing uploaded content and add it to this course.")}
+                  Select existing uploaded content and add it to this course.
                 </p>
 
               </div>
@@ -703,7 +695,7 @@ export default function CourseDetails() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    {t("Lesson Title")}
+                    Lesson Title
                   </label>
 
                   <div className="relative">
@@ -720,7 +712,7 @@ export default function CourseDetails() {
                           e.target.value
                         )
                       }
-                      placeholder={t("e.g. Introduction to Workplace Safety")}
+                      placeholder="e.g. Introduction to Workplace Safety"
                       className="
                         h-11
                         w-full
@@ -749,7 +741,7 @@ export default function CourseDetails() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    {t("Content Type")}
+                    Content Type
                   </label>
 
                   <select
@@ -777,19 +769,19 @@ export default function CourseDetails() {
                   >
 
                     <option value="video">
-                      {t("Video")}
+                      Video
                     </option>
 
                     <option value="pdf">
-                      {t("PDF")}
+                      PDF
                     </option>
 
                     <option value="document">
-                      {t("Document")}
+                      Document
                     </option>
 
                     <option value="text">
-                      {t("Text")}
+                      Text
                     </option>
 
                   </select>
@@ -802,7 +794,7 @@ export default function CourseDetails() {
                 <div className="md:col-span-2">
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    {t("Uploaded File")}
+                    Uploaded File
                   </label>
 
                   <select
@@ -831,7 +823,7 @@ export default function CourseDetails() {
                   >
 
                     <option value="">
-                      {t("Select uploaded file")}
+                      Select uploaded file
                     </option>
 
                     {
@@ -893,7 +885,7 @@ export default function CourseDetails() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    {t("Lesson Order")}
+                    Lesson Order
                   </label>
 
                   <div className="relative">
@@ -952,7 +944,7 @@ export default function CourseDetails() {
                   <div className="ml-3">
 
                     <p className="text-xs text-slate-400">
-                      {t("Uploaded Files")}
+                      Uploaded Files
                     </p>
 
                     <p className="text-sm font-semibold text-slate-800">
@@ -977,7 +969,7 @@ export default function CourseDetails() {
                   }
                   className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
                 >
-                  {t("Cancel")}
+                  Cancel
                 </button>
 
 
@@ -1030,7 +1022,7 @@ export default function CourseDetails() {
             <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-amber-500" />
 
             <p className="mt-4 text-sm text-slate-500">
-              {t("Loading lessons...")}
+              Loading lessons...
             </p>
 
           </div>
@@ -1045,11 +1037,11 @@ export default function CourseDetails() {
             />
 
             <h3 className="mt-4 text-base font-semibold text-slate-800">
-              {t("No lessons yet")}
+              No lessons yet
             </h3>
 
             <p className="mt-1 text-sm text-slate-500">
-              {t("Add the first lesson to start building this course.")}
+              Add the first lesson to start building this course.
             </p>
 
             <button
@@ -1077,7 +1069,7 @@ export default function CourseDetails() {
 
               <Plus size={16} />
 
-              {t("Add First Lesson")}
+              Add First Lesson
 
             </button>
 
@@ -1161,7 +1153,7 @@ export default function CourseDetails() {
                               )
                             }
                             className="inline-flex max-w-[320px] cursor-pointer items-center gap-1.5 truncate rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-amber-300 hover:bg-white hover:text-slate-900"
-                            title={t("View lesson content")}
+                            title="View lesson content"
                           >
                             <LinkIcon
                               size={12}
@@ -1197,7 +1189,7 @@ export default function CourseDetails() {
                           size={13}
                         />
 
-                        {t("Ready")}
+                        Ready
 
                       </span>
 
@@ -1244,7 +1236,7 @@ export default function CourseDetails() {
                   setPreviewLesson(null)
                 }
                 className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                aria-label={t("Close preview")}
+                aria-label="Close preview"
               >
                 <X size={19} />
               </button>
@@ -1277,11 +1269,11 @@ export default function CourseDetails() {
                     />
 
                     <h3 className="mt-4 text-lg font-semibold text-slate-900">
-                      {t("Document resource")}
+                      Document resource
                     </h3>
 
                     <p className="mt-2 text-sm text-slate-500">
-                      {t("This document cannot be previewed directly in the browser.")}
+                      This document cannot be previewed directly in the browser.
                     </p>
 
                     <a
@@ -1290,13 +1282,13 @@ export default function CourseDetails() {
                       rel="noreferrer"
                       className="mt-5 inline-flex cursor-pointer items-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
                     >
-                      {t("Open Document")}
+                      Open Document
                     </a>
                   </div>
                 </div>
               ) : (
                 <div className="flex h-full items-center justify-center p-6 text-center text-sm text-slate-500">
-                  {t("No preview is available for this lesson type.")}
+                  No preview is available for this lesson type.
                 </div>
               )}
             </div>
@@ -1330,4 +1322,3 @@ function GraduationCapPlaceholder() {
   );
 
 }
-
