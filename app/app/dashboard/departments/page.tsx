@@ -631,7 +631,7 @@ export default function DepartmentsPage() {
 
         {loading ? (
 
-<PageLoadingSkeleton title="Loading departments" variant="cards" rows={6} />
+<PageLoadingSkeleton title={t("Loading departments")} variant="cards" rows={6} />
 
         ) : filteredDepartments.length === 0 ? (
 
@@ -721,7 +721,7 @@ export default function DepartmentsPage() {
 
 
                   {/* Hover details for Company Admin */}
-                  {currentUser.role === "company_admin" && activeDepartmentDetails === department.id && typeof document !== "undefined" && createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/30 p-4 backdrop-blur-[2px]" onClick={() => setActiveDepartmentDetails(null)}><div role="dialog" aria-modal="true" aria-label={`${department.department_name} details`} className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="mb-3 flex items-center justify-between gap-3"><p className="text-base font-semibold text-slate-900">{department.department_name} Details</p><button type="button" onClick={() => setActiveDepartmentDetails(null)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="Close details"><X size={18} /></button></div>
+                  {currentUser.role === "company_admin" && activeDepartmentDetails === department.id && typeof document !== "undefined" && createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/30 p-4 backdrop-blur-[2px]" onClick={() => setActiveDepartmentDetails(null)}><div role="dialog" aria-modal="true" aria-label={`${department.department_name} details`} className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="mb-3 flex items-center justify-between gap-3"><p className="text-base font-semibold text-slate-900">{department.department_name} Details</p><button type="button" onClick={() => setActiveDepartmentDetails(null)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label={t("Close details")}><X size={18} /></button></div>
                     <p className="mb-3 text-sm font-semibold text-slate-900">{t("Department Details")}</p>
                     {detailsLoading ? (
                       <p className="text-xs text-slate-500">{t("Loading department details...")}</p>
@@ -743,7 +743,7 @@ export default function DepartmentsPage() {
                         </div>
                         <div>
                           <p className="mb-1 font-semibold text-slate-700">{t("Assigned Department Head(s)")}</p>
-                          {departmentHeads.filter((head) => head.department_id === department.id).length ? (
+                          {departmentHeads.filter((head) => {t("head.department_id === department.id).length ? (")}
                             <ul className="space-y-1">
                               {departmentHeads.filter((head) => head.department_id === department.id).slice(0, 4).map((head) => (
                                 <li key={head.id} className="break-words">
@@ -755,11 +755,11 @@ export default function DepartmentsPage() {
                                 <li className="text-slate-400">and {departmentHeads.filter((head) => head.department_id === department.id).length - 4} more</li>
                               )}
                             </ul>
-                          ) : <p className="text-slate-400">No department head assigned</p>}
+                          ) : <p className="text-slate-400">{t("No department head assigned")}</p>}
                         </div>
                         <div>
-                          <p className="mb-1 font-semibold text-slate-700">Employees in this Department</p>
-                          {employees.filter((employee) => employee.department_id === department.id).length ? (
+                          <p className="mb-1 font-semibold text-slate-700">{t("Employees in this Department")}</p>
+                          {employees.filter((employee) => {t("employee.department_id === department.id).length ? (")}
                             <ul className="space-y-1">
                               {employees.filter((employee) => employee.department_id === department.id).slice(0, 5).map((employee) => (
                                 <li key={employee.id} className="break-words">{employee.name} <span className="text-slate-400">({employee.email})</span></li>
@@ -768,11 +768,11 @@ export default function DepartmentsPage() {
                                 <li className="text-slate-400">and {employees.filter((employee) => employee.department_id === department.id).length - 5} more</li>
                               )}
                             </ul>
-                          ) : <p className="text-slate-400">No employees assigned</p>}
+                          ) : <p className="text-slate-400">{t("No employees assigned")}</p>}
                         </div>
                         <div>
-                          <p className="mb-1 font-semibold text-slate-700">Department Courses</p>
-                          {courses.filter((course) => course.department_id === department.id).length ? (
+                          <p className="mb-1 font-semibold text-slate-700">{t("Department Courses")}</p>
+                          {courses.filter((course) => {t("course.department_id === department.id).length ? (")}
                             <ul className="space-y-1">
                               {courses.filter((course) => course.department_id === department.id).slice(0, 4).map((course) => (
                                 <li key={course.id} className="break-words">{course.title}</li>
@@ -781,7 +781,7 @@ export default function DepartmentsPage() {
                                 <li className="text-slate-400">and {courses.filter((course) => course.department_id === department.id).length - 4} more</li>
                               )}
                             </ul>
-                          ) : <p className="text-slate-400">No department-specific courses assigned</p>}
+                          ) : <p className="text-slate-400">{t("No department-specific courses assigned")}</p>}
                         </div>
                       </div>
                     )}
@@ -792,8 +792,8 @@ export default function DepartmentsPage() {
                   <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
 
                     <div className="flex items-center gap-2"><span className="text-xs text-slate-400">
-                      Ready for department head assignment
-                    </span>{currentUser.role === "company_admin" && <button type="button" onClick={() => setActiveDepartmentDetails(department.id)} className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">View details</button>}</div>
+                      {t("Ready for department head assignment")}
+                    </span>{currentUser.role === "company_admin" && <button type="button" onClick={() => setActiveDepartmentDetails(department.id)} className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">{t("View details")}</button>}</div>
 
 
                     <button
@@ -824,7 +824,7 @@ export default function DepartmentsPage() {
                         size={14}
                       />
 
-                      Delete
+                      {t("Delete")}
 
                     </button>
 
