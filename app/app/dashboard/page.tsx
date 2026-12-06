@@ -321,12 +321,12 @@ export default function DashboardPage() {
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-slate-500">
               {role === "super_admin"
-                ? "{t("Monitor platform activity, companies, and learning performance across your organization.")}"
+                ? t("Monitor platform activity, companies, and learning performance across your organization.")
                 : role === "company_admin"
-                  ? "{t("Track your company’s learning activity, courses, and team progress.")}"
+                  ? t("Track your company’s learning activity, courses, and team progress.")
                   : role === "department_head"
-                    ? "{t("Review your department’s learning activity and course progress.")}"
-                    : "{t("Pick up where you left off and keep your learning progress moving.")}"}
+                    ? t("Review your department’s learning activity and course progress.")
+                    : t("Pick up where you left off and keep your learning progress moving.")}
             </p>
           </div>
 
