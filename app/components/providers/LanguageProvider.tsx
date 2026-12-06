@@ -1486,20 +1486,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (ready) document.documentElement.lang = language;
-    "Dashboard": "டாஷ்போர்டு",
-    "Certificate Approvals": "சான்றிதழ் ஒப்புதல்கள்",
-    "Audit Logs": "தணிக்கை பதிவுகள்",
-    "Company Admins": "நிறுவன நிர்வாகிகள்",
-    "Assign Courses": "பாடநெறிகளை ஒதுக்கவும்",
-    "Learning & Delivery": "கற்றல் மற்றும் வழங்கல்",
-    "Files & Documents": "கோப்புகள் மற்றும் ஆவணங்கள்",
-    "AI Assistant": "AI உதவியாளர்",
-    "Settings": "அமைப்புகள்",
-    "Assignment Approvals": "ஒதுக்கீட்டு ஒப்புதல்கள்",
-    "Certificate Requests": "சான்றிதழ் கோரிக்கைகள்",
-    "Super Administrator": "சூப்பர் நிர்வாகி",
-    "Logout": "வெளியேறு",
-    "User": "பயனர்",
   }, [language, ready]);
 
   const t = useCallback((text: string) => translations[language][text] || text, [language]);
