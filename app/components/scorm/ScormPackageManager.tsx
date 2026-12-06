@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { FileArchive, Upload, RefreshCw, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
 
 type ScormPackage = {
@@ -25,6 +26,7 @@ function authHeaders(): Record<string, string> {
 }
 
 export default function ScormPackageManager({ courseId }: { courseId: number }) {
+  const { t } = useLanguage();
   const [packages, setPackages] = useState<ScormPackage[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -41,10 +43,10 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
         cache: "no-store",
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data?.detail || "Could not load SCORM packages.");
+      if (!response.ok) throw new Error(data?.detail || t("Could not load SCORM packages."));
       setPackages(Array.isArray(data) ? data : []);
     } catch (e: any) {
-      setError(e?.message || "Could not load SCORM packages.");
+      setError(e?.message || t("Could not load SCORM packages."));
     } finally {
       setLoading(false);
     }
@@ -62,7 +64,7 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
     setNotice("");
     setError("");
     if (!file.name.toLowerCase().endsWith(".zip")) {
-      setError("Choose a SCORM ZIP package.");
+      setError(t("Choose a SCORM ZIP package."));
       event.target.value = "";
       return;
     }
@@ -76,11 +78,11 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
         body: form,
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data?.detail || "SCORM upload failed.");
+      if (!response.ok) throw new Error(data?.detail || t("SCORM upload failed."));
       setNotice(`“${data.package?.title || file.name}” was uploaded successfully.`);
       await loadPackages();
     } catch (e: any) {
-      setError(e?.message || "SCORM upload failed.");
+      setError(e?.message || t("SCORM upload failed."));
     } finally {
       setUploading(false);
       event.target.value = "";
@@ -98,11 +100,11 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
         headers: authHeaders(),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data?.detail || "Could not delete SCORM package.");
+      if (!response.ok) throw new Error(data?.detail || t("Could not delete SCORM package."));
       setNotice(`“${item.title}” was deleted.`);
       await loadPackages();
     } catch (e: any) {
-      setError(e?.message || "Could not delete SCORM package.");
+      setError(e?.message || t("Could not delete SCORM package."));
     }
   }
 
@@ -117,9 +119,9 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
         <div>
           <div className="flex items-center gap-2 text-slate-900">
             <FileArchive size={20} className="text-amber-600" />
-            <h2 className="text-lg font-bold">SCORM learning packages</h2>
+            <h2 className="text-lg font-bold">{t(t("SCORM learning packages"))}</h2>
           </div>
-          <p className="mt-1 text-sm text-slate-500">Upload and manage standards-based interactive learning content.</p>
+          <p className="mt-1 text-sm text-slate-500">{t(t("Upload and manage standards-based interactive learning content."))}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => void loadPackages()} disabled={loading || uploading}
@@ -128,7 +130,7 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
           </button>
           {canManage && (
             <label className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 ${uploading ? "pointer-events-none opacity-60" : ""}`}>
-              <Upload size={16} /> {uploading ? "Uploading…" : "Upload SCORM ZIP"}
+              <Upload size={16} /> {uploading ? t("Uploading…") : t("Upload SCORM ZIP")}
               <input type="file" accept=".zip,application/zip" className="hidden" disabled={uploading} onChange={uploadPackage} />
             </label>
           )}
@@ -139,12 +141,12 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
       {error && <p role="alert" className="mt-4 flex items-center gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-800"><AlertCircle size={17} />{error}</p>}
 
       {loading ? (
-        <p className="mt-5 text-sm text-slate-500">Loading SCORM packages…</p>
+        <p className="mt-5 text-sm text-slate-500">{t(t("Loading SCORM packages…"))}</p>
       ) : packages.length === 0 ? (
         <div className="mt-5 rounded-xl border border-dashed border-slate-300 p-6 text-center">
           <FileArchive size={28} className="mx-auto text-slate-400" />
-          <p className="mt-2 text-sm font-semibold text-slate-700">No SCORM packages added</p>
-          <p className="mt-1 text-xs text-slate-500">{canManage ? "Upload a valid SCORM 1.2 ZIP to add interactive learning content to this course." : "Your administrator has not added a SCORM activity to this course yet."}</p>
+          <p className="mt-2 text-sm font-semibold text-slate-700">{t(t("No SCORM packages added"))}</p>
+          <p className="mt-1 text-xs text-slate-500">{canManage ? t("Upload a valid SCORM 1.2 ZIP to add interactive learning content to this course.") : t("Your administrator has not added a SCORM activity to this course yet.")}</p>
         </div>
       ) : (
         <div className="mt-5 divide-y divide-slate-100">
@@ -158,10 +160,10 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Ready for learners</span>
+                <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">{t(t("Ready for learners"))}</span>
                 {canManage && (
                   <button type="button" onClick={() => void deletePackage(item)} aria-label={`Delete ${item.title}`}
-                    className="rounded-lg border border-rose-100 p-2 text-rose-600 hover:bg-rose-50" title="Delete package and attempts">
+                    className="rounded-lg border border-rose-100 p-2 text-rose-600 hover:bg-rose-50" title=t("Delete package and attempts")>
                     <Trash2 size={15} />
                   </button>
                 )}
