@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Plus, X, Image as ImageIcon } from "lucide-react";
-import { createCourse } from "@/lib/course-api";
-
+import { createCourse, getCourses } from "@/lib/course-api";
 type Props = {
   onCreated: () => void;
 };
@@ -36,6 +35,29 @@ export default function CreateCourseDialog({ onCreated }: Props) {
   const [status, setStatus] = useState("draft");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
+  const [availableCourses, setAvailableCourses] = useState<{ id: number; title: string }[]>([]);
+  const [prerequisiteCourseIds, setPrerequisiteCourseIds] = useState<number[]>([]);
+  const [role, setRole] = useState("");
+
+  useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    const currentRole = localStorage.getItem("role") || "";
+    setRole(currentRole);
+
+    getCourses()
+      .then((items) => setAvailableCourses(
+        Array.isArray(items)
+          ? items
+              .filter((item: any) => (item.status || "published") === "published")
+              .map((item: any) => ({ id: Number(item.id), title: String(item.title || "Untitled course") }))
+          : []
+      ))
+      .catch((err) => {
+        console.error("Failed to load courses for prerequisite selection:", err);
+        setError("Could not load existing courses. Please close and reopen the course form.");
+      });
+
+  }, [open]);
 
   function resetForm() {
     setTitle("");
@@ -49,6 +71,7 @@ export default function CreateCourseDialog({ onCreated }: Props) {
     setDuration("");
     setCourseType("online");
     setVisibility("private");
+    setPrerequisiteCourseIds([]);
     setTags("");
     setOutcomes("");
     setReleaseDate(new Date().toISOString().slice(0, 10));
@@ -82,6 +105,7 @@ export default function CreateCourseDialog({ onCreated }: Props) {
         release_date: releaseDate || null,
         expiry_date: expiryEnabled ? expiryDate || null : null,
         status,
+        prerequisite_course_ids: prerequisiteCourseIds,
       });
       resetForm();
       setOpen(false);
@@ -102,9 +126,7 @@ export default function CreateCourseDialog({ onCreated }: Props) {
         className="inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold shadow-sm transition hover:opacity-90"
         style={{ backgroundColor: "var(--brand-primary)", color: "var(--brand-primary-text)" }}
       >
-        <Plus size={17} />
-        Add New Course
-      </button>
+        <Plus size={17} />Add New Course</button>
 
       {open && (
         <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-950/40 p-3 backdrop-blur-sm sm:p-6">
@@ -115,13 +137,13 @@ export default function CreateCourseDialog({ onCreated }: Props) {
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">Add New Course</h2>
                 <p className="mt-1 text-sm text-slate-500">Add course details and publishing settings. Lessons can be added after creation.</p>
               </div>
-              <button type="button" aria-label="Close course builder" disabled={creating} onClick={() => setOpen(false)} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50">
+              <button type="button" aria-label=Close course builder disabled={creating} onClick={() => setOpen(false)} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50">
                 <X size={19} />
               </button>
             </div>
 
             <div className="border-b border-slate-100 px-5 py-4 sm:px-8">
-              <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Course creation sections">
+              <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label=Course creation sections>
                 {([
                   ["1", "Basic Information", "course-basic"],
                   ["2", "Content Structure", "course-content"],
@@ -148,19 +170,19 @@ export default function CreateCourseDialog({ onCreated }: Props) {
                   <div className="space-y-4">
                     <div>
                       <FieldLabel>Course Title *</FieldLabel>
-                      <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder="Enter course title" disabled={creating} className={fieldClass} required />
+                      <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder=Enter course title disabled={creating} className={fieldClass} required />
                       <p className="mt-1 text-right text-xs text-slate-400">{title.length}/150</p>
                     </div>
                     <div>
                       <FieldLabel>Course Description *</FieldLabel>
-                      <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} rows={4} placeholder="What will learners learn in this course?" disabled={creating} className={fieldClass} required />
+                      <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} rows={4} placeholder=What will learners learn in this course? disabled={creating} className={fieldClass} required />
                       <p className="mt-1 text-right text-xs text-slate-400">{description.length}/2000</p>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <div><FieldLabel>Category</FieldLabel><input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Health & Safety" disabled={creating} className={fieldClass} /></div>
-                      <div><FieldLabel>Sub Category</FieldLabel><input value={subCategory} onChange={(e) => setSubCategory(e.target.value)} placeholder="e.g. Workplace Safety" disabled={creating} className={fieldClass} /></div>
+                      <div><FieldLabel>Category</FieldLabel><input value={category} onChange={(e) => setCategory(e.target.value)} placeholder=e.g. Health & Safety disabled={creating} className={fieldClass} /></div>
+                      <div><FieldLabel>Sub Category</FieldLabel><input value={subCategory} onChange={(e) => setSubCategory(e.target.value)} placeholder=e.g. Workplace Safety disabled={creating} className={fieldClass} /></div>
                       <div><FieldLabel>Level</FieldLabel><select value={level} onChange={(e) => setLevel(e.target.value)} disabled={creating} className={fieldClass}><option value="">Select level</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div>
-                      <div><FieldLabel>Course Code <span className="font-normal text-slate-400">(optional)</span></FieldLabel><input value={courseCode} onChange={(e) => setCourseCode(e.target.value)} placeholder="e.g. SAFE-101" disabled={creating} className={fieldClass} /></div>
+                      <div><FieldLabel>Course Code<span className="font-normal text-slate-400">(optional)</span></FieldLabel><input value={courseCode} onChange={(e) => setCourseCode(e.target.value)} placeholder="e.g. SAFE-101" disabled={creating} className={fieldClass} /></div>
                       <div><FieldLabel>Language</FieldLabel><select value={language} onChange={(e) => setLanguage(e.target.value)} disabled={creating} className={fieldClass}><option>English</option><option>Hindi</option><option>Bengali</option><option>Other</option></select></div>
                       <div><FieldLabel>Duration</FieldLabel><input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g. 2h 30m" disabled={creating} className={fieldClass} /></div>
                     </div>
@@ -174,7 +196,7 @@ export default function CreateCourseDialog({ onCreated }: Props) {
                     <FieldLabel>What will learners learn?</FieldLabel>
                     <textarea value={outcomes} onChange={(e) => setOutcomes(e.target.value)} rows={3} placeholder={"Understand key concepts\nApply the process in practice\nEvaluate real-world scenarios"} disabled={creating} className={fieldClass} />
                   </div>
-                  <div className="mt-4"><FieldLabel>Tags</FieldLabel><input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Workplace Safety, Compliance, Training" disabled={creating} className={fieldClass} /></div>
+                  <div className="mt-4"><FieldLabel>Tags</FieldLabel><input value={tags} onChange={(e) => setTags(e.target.value)} placeholder=Workplace Safety, Compliance, Training disabled={creating} className={fieldClass} /></div>
                 </section>
 
                 <section id="course-settings" className="scroll-mt-6 rounded-2xl border border-slate-200 p-4 sm:p-5">
@@ -183,7 +205,7 @@ export default function CreateCourseDialog({ onCreated }: Props) {
                   <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_180px]">
                     <div><FieldLabel>Thumbnail URL</FieldLabel><input value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} placeholder="https://example.com/course.jpg" disabled={creating} className={fieldClass} /><p className="mt-2 text-xs text-slate-400">Image uploads can be added in a later iteration.</p></div>
                     <div className="flex min-h-28 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
-                      {thumbnailUrl.trim() ? <img src={thumbnailUrl} alt="Course thumbnail preview" className="h-full min-h-28 w-full object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="text-center text-slate-400"><ImageIcon size={25} className="mx-auto" /><span className="mt-2 block text-xs">Preview</span></div>}
+                      {thumbnailUrl.trim() ? <img src={thumbnailUrl} alt=Course thumbnail preview className="h-full min-h-28 w-full object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="text-center text-slate-400"><ImageIcon size={25} className="mx-auto" /><span className="mt-2 block text-xs">Preview</span></div>}
                     </div>
                   </div>
                 </section>
@@ -200,6 +222,36 @@ export default function CreateCourseDialog({ onCreated }: Props) {
                       </label>
                     ))}
                   </div>
+                </section>
+
+                <section className="rounded-2xl border border-slate-200 p-4">
+                  <h3 className="font-semibold text-slate-900">Course Prerequisites</h3>
+                  <p className="mt-1 text-xs text-slate-500">Learners must complete the selected courses before they can open this course. Leave empty if no prerequisite is needed.</p>
+                  <div className="mt-3 max-h-52 space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-3">
+                    {availableCourses.length === 0 ? (
+                      <p className="text-xs text-slate-400">No existing courses available.</p>
+                    ) : availableCourses.map((item) => (
+                      <label key={item.id} className="flex cursor-pointer items-start gap-2 text-sm text-slate-600">
+                        <input
+                          type="checkbox"
+                          checked={prerequisiteCourseIds.includes(item.id)}
+                          onChange={(event) => setPrerequisiteCourseIds((current) =>
+                            event.target.checked
+                              ? [...current, item.id]
+                              : current.filter((id) => id !== item.id)
+                          )}
+                          disabled={creating}
+                          className="mt-0.5 accent-amber-500"
+                        />
+                        <span>{item.title}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {prerequisiteCourseIds.length > 0 && (
+                    <p className="mt-2 text-xs font-medium text-amber-700">
+                      {prerequisiteCourseIds.length} prerequisite course(s) selected
+                    </p>
+                  )}
                 </section>
 
                 <section className="rounded-2xl border border-slate-200 p-4">

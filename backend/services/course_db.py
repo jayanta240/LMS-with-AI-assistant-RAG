@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from uuid import uuid4
 import json
 
@@ -109,6 +109,23 @@ def init_course_db():
                 ON courses(company_id)
             """)
 
+            # Remove the retired multi-department course-sharing feature.
+            cursor.execute("DROP TABLE IF EXISTS course_department_visibility")
+
+            # A course may require one or more earlier courses to be completed.
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS course_prerequisites (
+                    course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+                    prerequisite_course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+                    PRIMARY KEY (course_id, prerequisite_course_id),
+                    CHECK (course_id <> prerequisite_course_id)
+                )
+            """)
+            cursor.execute("""
+                CREATE INDEX IF NOT EXISTS idx_course_prerequisites_prerequisite
+                ON course_prerequisites(prerequisite_course_id, course_id)
+            """)
+
             # ========================================================
             # LESSONS
             # ========================================================
@@ -163,6 +180,80 @@ def init_course_db():
                 )
             """)
 
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS certificate_approval_requests (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL,
+                    course_id INTEGER NOT NULL,
+                    company_id INTEGER NOT NULL,
+                    department_id INTEGER,
+                    department_head_id INTEGER NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'pending_department_head'
+                        CHECK (status IN ('pending_department_head', 'pending_company_admin', 'rejected_department_head', 'rejected_company_admin', 'approved')),
+                    department_head_note TEXT,
+                    company_admin_note TEXT,
+                    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    department_head_decided_at TIMESTAMP,
+                    company_admin_decided_at TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    UNIQUE(user_id, course_id)
+                )
+            """)
+            cursor.execute("""
+                CREATE INDEX IF NOT EXISTS idx_certificate_approval_head_status
+                ON certificate_approval_requests(department_head_id, status, updated_at DESC)
+            """)
+            cursor.execute("""
+                CREATE INDEX IF NOT EXISTS idx_certificate_approval_company_status
+                ON certificate_approval_requests(company_id, status, updated_at DESC)
+            """)
+
+            # Certificate expiry migration. Existing certificates are deliberately
+            # left without an expiry date to preserve their current validity.
+            cursor.execute("""
+                ALTER TABLE certificates
+                ADD COLUMN IF NOT EXISTS expires_at TIMESTAMP NULL
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS company_certificate_settings (
+                    company_id INTEGER PRIMARY KEY,
+                    validity_days INTEGER NULL CHECK (validity_days IS NULL OR validity_days > 0),
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+
+
+def get_company_certificate_settings(company_id):
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT validity_days, updated_at
+                FROM company_certificate_settings
+                WHERE company_id = %s
+            """, (company_id,))
+            row = cursor.fetchone()
+    return {
+        "company_id": company_id,
+        "validity_days": row[0] if row else None,
+        "no_expiry": row is None or row[0] is None,
+        "updated_at": row[1] if row else None,
+    }
+
+
+def update_company_certificate_settings(company_id, validity_days):
+    if validity_days is not None and (not isinstance(validity_days, int) or validity_days <= 0):
+        raise ValueError("validity_days must be a positive integer or null for no expiry.")
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO company_certificate_settings (company_id, validity_days, updated_at)
+                VALUES (%s, %s, CURRENT_TIMESTAMP)
+                ON CONFLICT (company_id) DO UPDATE
+                SET validity_days = EXCLUDED.validity_days,
+                    updated_at = CURRENT_TIMESTAMP
+            """, (company_id, validity_days))
+    return get_company_certificate_settings(company_id)
+
 
 # ============================================================
 # COURSES
@@ -187,6 +278,7 @@ def create_course(
     expiry_date=None,
     status="draft",
     department_id=None,
+    prerequisite_course_ids=None,
 ):
     """
     Create a course belonging to exactly one company.
@@ -230,8 +322,86 @@ def create_course(
             ))
 
             row = cursor.fetchone()
+            course_id = row[0]
 
-            return row[0]
+            prerequisite_ids = sorted(set(prerequisite_course_ids or []))
+            if prerequisite_ids:
+                cursor.execute("""
+                    SELECT id
+                    FROM courses
+                    WHERE company_id = %s
+                      AND id = ANY(%s)
+                """, (company_id, prerequisite_ids))
+                valid_prerequisite_ids = {row[0] for row in cursor.fetchall()}
+                if valid_prerequisite_ids != set(prerequisite_ids):
+                    raise ValueError("Prerequisite courses must belong to the same company.")
+                if course_id in prerequisite_ids:
+                    raise ValueError("A course cannot be its own prerequisite.")
+                for prerequisite_id in prerequisite_ids:
+                    cursor.execute("""
+                        INSERT INTO course_prerequisites (course_id, prerequisite_course_id)
+                        VALUES (%s, %s)
+                    """, (course_id, prerequisite_id))
+
+            return course_id
+
+
+def get_course_prerequisite_status(user_id, course_id):
+    """Return prerequisite courses and whether this learner completed each one."""
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT prerequisite.id, prerequisite.title
+                FROM course_prerequisites cp
+                JOIN courses prerequisite ON prerequisite.id = cp.prerequisite_course_id
+                WHERE cp.course_id = %s
+                ORDER BY prerequisite.title
+            """, (course_id,))
+            rows = cursor.fetchall()
+
+    status = []
+    for prerequisite_id, title in rows:
+        completed = False
+        if user_id is not None:
+            with get_db_connection() as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute("""
+                        SELECT
+                            (SELECT COUNT(*) FROM lessons WHERE course_id = %s)
+                            + (SELECT COUNT(*) FROM scorm_packages WHERE course_id = %s),
+                            (SELECT COUNT(DISTINCT lesson_id)
+                             FROM lesson_progress
+                             WHERE user_id = %s AND course_id = %s AND completed = 1)
+                            + (SELECT COUNT(DISTINCT a.package_id)
+                               FROM scorm_attempts a
+                               JOIN scorm_packages p ON p.id = a.package_id
+                               WHERE a.user_id = %s
+                                 AND p.course_id = %s
+                                 AND a.completion_status IN ('completed', 'passed')
+                                 AND a.success_status <> 'failed')
+                    """, (
+                        prerequisite_id, prerequisite_id,
+                        user_id, prerequisite_id,
+                        user_id, prerequisite_id,
+                    ))
+                    progress_row = cursor.fetchone()
+            total_required = int(progress_row[0] or 0)
+            total_completed = int(progress_row[1] or 0)
+            completed = total_required > 0 and total_completed >= total_required
+        status.append({
+            "course_id": prerequisite_id,
+            "title": title,
+            "completed": completed,
+        })
+    return status
+
+
+def get_missing_course_prerequisites(user_id, course_id):
+    """Return prerequisites that the learner has not completed yet."""
+    return [
+        item for item in get_course_prerequisite_status(user_id, course_id)
+        if not item["completed"]
+    ]
 
 
 def get_all_courses():
@@ -815,15 +985,27 @@ def get_course_progress(
 
             completed = cursor.fetchone()[0]
 
+            # Completed SCORM activities count toward overall course progress.
+            cursor.execute("""
+                SELECT COUNT(DISTINCT a.package_id)
+                FROM scorm_attempts a
+                JOIN scorm_packages p ON p.id = a.package_id
+                WHERE a.user_id = %s
+                  AND p.course_id = %s
+                  AND a.completion_status IN ('completed', 'passed', 'failed')
+            """, (user_id, course_id))
+            completed += cursor.fetchone()[0]
+
             # --------------------------------------------------------
-            # Total lessons
+            # Total lessons and SCORM activities
             # --------------------------------------------------------
 
             cursor.execute("""
-                SELECT COUNT(*)
-                FROM lessons
-                WHERE course_id = %s
+                SELECT
+                    (SELECT COUNT(*) FROM lessons WHERE course_id = %s)
+                    + (SELECT COUNT(*) FROM scorm_packages WHERE course_id = %s)
             """, (
+                course_id,
                 course_id,
             ))
 
@@ -979,6 +1161,17 @@ def create_certificate(
             )
 
             issued_at = datetime.now()
+            cursor.execute("""
+                SELECT validity_days
+                FROM company_certificate_settings
+                WHERE company_id = %s
+            """, (company_id,))
+            validity_row = cursor.fetchone()
+            validity_days = validity_row[0] if validity_row else None
+            expires_at = (
+                issued_at + timedelta(days=validity_days)
+                if validity_days else None
+            )
 
             # --------------------------------------------------------
             # Insert certificate
@@ -1000,12 +1193,13 @@ def create_certificate(
                     accent_color,
                     issued_at,
                     pdf_url,
-                    status
+                    status,
+                    expires_at
                 )
                 VALUES (
                     %s, %s, %s, %s, %s,
                     %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s
+                    %s, %s, %s, %s, %s, %s
                 )
                 RETURNING id
             """, (
@@ -1024,6 +1218,7 @@ def create_certificate(
                 issued_at,
                 pdf_url,
                 "issued",
+                expires_at,
             ))
 
             certificate_id = cursor.fetchone()[0]
@@ -1034,6 +1229,7 @@ def create_certificate(
                 "certificate_uuid": certificate_uuid,
                 "pdf_url": pdf_url,
                 "issued_at": issued_at,
+                "expires_at": expires_at,
                 "already_exists": False,
             }
 
@@ -1088,7 +1284,8 @@ def get_user_certificates(user_id):
                     accent_color,
                     issued_at,
                     pdf_url,
-                    status
+                    status,
+                    expires_at
                 FROM certificates
                 WHERE user_id = %s
                 ORDER BY issued_at DESC
@@ -1119,6 +1316,13 @@ def get_user_certificates(user_id):
             "issued_at": row[13],
             "pdf_url": row[14],
             "status": row[15],
+            "expires_at": row[16],
+            "expiry_status": (
+                "no_expiry" if row[16] is None else
+                "expired" if row[16].date() < datetime.now().date() else
+                "expiring_soon" if (row[16].date() - datetime.now().date()).days <= 30 else
+                "active"
+            ),
         })
 
     return certificates
@@ -1150,7 +1354,8 @@ def get_certificate(certificate_id):
                     accent_color,
                     issued_at,
                     pdf_url,
-                    status
+                    status,
+                    expires_at
                 FROM certificates
                 WHERE id = %s
             """, (
@@ -1179,6 +1384,13 @@ def get_certificate(certificate_id):
         "issued_at": row[13],
         "pdf_url": row[14],
         "status": row[15],
+        "expires_at": row[16],
+        "expiry_status": (
+            "no_expiry" if row[16] is None else
+            "expired" if row[16].date() < datetime.now().date() else
+            "expiring_soon" if (row[16].date() - datetime.now().date()).days <= 30 else
+            "active"
+        ),
     }
 
 
@@ -1208,7 +1420,8 @@ def get_company_certificates(company_id):
                     accent_color,
                     issued_at,
                     pdf_url,
-                    status
+                    status,
+                    expires_at
                 FROM certificates
                 WHERE company_id = %s
                 ORDER BY issued_at DESC
@@ -1239,6 +1452,13 @@ def get_company_certificates(company_id):
             "issued_at": row[13],
             "pdf_url": row[14],
             "status": row[15],
+            "expires_at": row[16],
+            "expiry_status": (
+                "no_expiry" if row[16] is None else
+                "expired" if row[16].date() < datetime.now().date() else
+                "expiring_soon" if (row[16].date() - datetime.now().date()).days <= 30 else
+                "active"
+            ),
         })
 
     return certificates
@@ -1396,3 +1616,130 @@ def get_admin_analytics(company_id=None):
         })
 
     return result
+
+# ============================================================
+# CERTIFICATE APPROVAL WORKFLOW
+# ============================================================
+
+def submit_certificate_approval_request(user_id, course_id, company_id):
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT u.department_id, u.department_head_id, h.role
+                FROM users u
+                LEFT JOIN users h ON h.id = u.department_head_id
+                WHERE u.id = %s AND u.company_id = %s AND u.role = 'employee'
+            """, (user_id, company_id))
+            user_row = cursor.fetchone()
+            if not user_row or not user_row[0] or not user_row[1] or user_row[2] != "department_head":
+                raise ValueError("Your account does not have a valid Department Head assigned. Please contact your Company Admin.")
+
+            cursor.execute("""
+                SELECT id FROM certificates
+                WHERE user_id = %s AND course_id = %s
+            """, (user_id, course_id))
+            if cursor.fetchone():
+                return {"status": "approved", "already_issued": True}
+
+            cursor.execute("""
+                SELECT id, status, department_head_id
+                FROM certificate_approval_requests
+                WHERE user_id = %s AND course_id = %s
+            """, (user_id, course_id))
+            existing = cursor.fetchone()
+            if existing:
+                request_id, status, old_head_id = existing
+                if status in ("pending_department_head", "pending_company_admin", "approved"):
+                    return {"id": request_id, "status": status, "already_exists": True, "department_head_id": old_head_id}
+                cursor.execute("""
+                    UPDATE certificate_approval_requests
+                    SET department_id = %s, department_head_id = %s,
+                        status = 'pending_department_head',
+                        department_head_note = NULL, company_admin_note = NULL,
+                        submitted_at = CURRENT_TIMESTAMP,
+                        department_head_decided_at = NULL,
+                        company_admin_decided_at = NULL,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE id = %s
+                    RETURNING id
+                """, (user_row[0], user_row[1], request_id))
+                request_id = cursor.fetchone()[0]
+            else:
+                cursor.execute("""
+                    INSERT INTO certificate_approval_requests
+                        (user_id, course_id, company_id, department_id, department_head_id)
+                    VALUES (%s, %s, %s, %s, %s)
+                    RETURNING id
+                """, (user_id, course_id, company_id, user_row[0], user_row[1]))
+                request_id = cursor.fetchone()[0]
+            return {"id": request_id, "status": "pending_department_head", "already_exists": False, "department_head_id": user_row[1]}
+
+
+def get_certificate_approval_requests(role, user_id=None, company_id=None):
+    if role == "department_head":
+        where, params = "r.department_head_id = %s AND r.status = 'pending_department_head'", (user_id,)
+    elif role == "company_admin":
+        where, params = "r.company_id = %s AND r.status = 'pending_company_admin'", (company_id,)
+    elif role == "employee":
+        where, params = "r.user_id = %s", (user_id,)
+    else:
+        raise ValueError("Unsupported role")
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(f"""
+                SELECT r.id, r.user_id, u.name, u.email, r.course_id, c.title,
+                       r.company_id, r.department_id, d.department_name,
+                       r.department_head_id, r.status,
+                       r.department_head_note, r.company_admin_note,
+                       r.submitted_at, r.department_head_decided_at,
+                       r.company_admin_decided_at, r.updated_at
+                FROM certificate_approval_requests r
+                JOIN users u ON u.id = r.user_id
+                JOIN courses c ON c.id = r.course_id
+                LEFT JOIN departments d ON d.id = r.department_id
+                WHERE {where}
+                ORDER BY r.updated_at DESC
+            """, params)
+            rows = cursor.fetchall()
+    keys = ("id","user_id","user_name","user_email","course_id","course_title","company_id","department_id","department","department_head_id","status","department_head_note","company_admin_note","submitted_at","department_head_decided_at","company_admin_decided_at","updated_at")
+    return [dict(zip(keys, row)) for row in rows]
+
+
+def decide_certificate_approval_request(request_id, role, actor_id, decision, note=""):
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            if role == "department_head":
+                cursor.execute("""
+                    SELECT id, user_id, course_id, company_id, status
+                    FROM certificate_approval_requests
+                    WHERE id = %s AND department_head_id = %s
+                    FOR UPDATE
+                """, (request_id, actor_id))
+                row = cursor.fetchone()
+                expected, approved_status, rejected_status = "pending_department_head", "pending_company_admin", "rejected_department_head"
+                update_sql = """UPDATE certificate_approval_requests
+                    SET status = %s, department_head_note = %s,
+                        department_head_decided_at = CURRENT_TIMESTAMP,
+                        updated_at = CURRENT_TIMESTAMP WHERE id = %s"""
+            elif role == "company_admin":
+                cursor.execute("""
+                    SELECT id, user_id, course_id, company_id, status
+                    FROM certificate_approval_requests
+                    WHERE id = %s AND company_id = %s
+                    FOR UPDATE
+                """, (request_id, actor_id))
+                row = cursor.fetchone()
+                expected, approved_status, rejected_status = "pending_company_admin", "approved", "rejected_company_admin"
+                update_sql = """UPDATE certificate_approval_requests
+                    SET status = %s, company_admin_note = %s,
+                        company_admin_decided_at = CURRENT_TIMESTAMP,
+                        updated_at = CURRENT_TIMESTAMP WHERE id = %s"""
+            else:
+                raise PermissionError("Only Department Heads and Company Admins can review certificate requests.")
+            if not row:
+                raise LookupError("Certificate approval request not found.")
+            if row[4] != expected:
+                raise RuntimeError("This certificate request has already been reviewed or is at another approval stage.")
+            new_status = approved_status if decision == "approve" else rejected_status
+            cursor.execute(update_sql, (new_status, note or None, request_id))
+            return {"id": row[0], "user_id": row[1], "course_id": row[2], "company_id": row[3], "status": new_status}

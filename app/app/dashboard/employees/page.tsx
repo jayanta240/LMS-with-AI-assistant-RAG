@@ -7,8 +7,6 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import {
   getDepartments,
   getUsers,
-  getCourses,
-  assignCourse,
   getDepartmentHeads,
   registerEmployee,
   getNextEmployeeId,
@@ -59,16 +57,12 @@ type Employee = {
   department?: string;
   department_id?: number;
   department_head_id?: number;
+  department_head_name?: string | null;
   company_id?: number;
   progress?: number;
   profile_photo_url?: string | null;
 };
 
-
-type Course = {
-  id: number;
-  title: string;
-};
 
 const EMPLOYMENT_TYPES = [
   "Permanent",
@@ -142,10 +136,6 @@ export default function EmployeesPage() {
 
   const [users, setUsers] =
     useState<Employee[]>([]);
-
-  const [courses, setCourses] =
-    useState<Course[]>([]);
-
 
   // ==========================================================
   // CREATE EMPLOYEE FORM
@@ -233,6 +223,10 @@ export default function EmployeesPage() {
 
   const [showRegistrationChoices, setShowRegistrationChoices] = useState(false);
   const [showBulkUpload, setShowBulkUpload] = useState(false);
+  const [selectedLearner, setSelectedLearner] = useState<Employee | null>(null);
+  const [learnerScorm, setLearnerScorm] = useState<any[]>([]);
+  const [learnerScormLoading, setLearnerScormLoading] = useState(false);
+  const [learnerScormError, setLearnerScormError] = useState("");
 
   const employeeName = useMemo(
     () =>
@@ -254,17 +248,6 @@ export default function EmployeesPage() {
 
     return () => URL.revokeObjectURL(url);
   }, [profilePhoto]);
-
-
-  // ==========================================================
-  // ASSIGN COURSE
-  // ==========================================================
-
-  const [selectedCourse, setSelectedCourse] =
-    useState<Record<number, number>>({});
-
-  const [assigningUserId, setAssigningUserId] =
-    useState<number | null>(null);
 
 
   // ==========================================================
@@ -323,7 +306,6 @@ export default function EmployeesPage() {
         loadDepartments(companyId),
         loadDepartmentHeads(),
         loadUsers(),
-        loadCourses(),
       ]);
 
     } catch (error) {
@@ -381,20 +363,6 @@ export default function EmployeesPage() {
       await getUsers();
 
     setUsers(
-      Array.isArray(data)
-        ? data
-        : []
-    );
-
-  }
-
-
-  async function loadCourses() {
-
-    const data =
-      await getCourses();
-
-    setCourses(
       Array.isArray(data)
         ? data
         : []
@@ -756,90 +724,21 @@ export default function EmployeesPage() {
 
 
   // ==========================================================
-  // ASSIGN COURSE
-  // ==========================================================
-
-  async function handleAssignCourse(
-    userId: number
-  ) {
-
-    const courseId =
-      selectedCourse[userId];
-
-
-    if (!courseId) {
-
-      alert(
-        "Please select a course."
-      );
-
-      return;
-
-    }
-
-
-    try {
-
-      setAssigningUserId(userId);
-
-      const response =
-        await assignCourse(
-          userId,
-          courseId
-        );
-
-
-      if (response?.success === false) {
-
-        alert(
-          response?.message ||
-          "Unable to assign course."
-        );
-
-        return;
-
-      }
-
-
-      alert(
-        "Course assigned successfully."
-      );
-
-
-      setSelectedCourse(
-        (current) => ({
-          ...current,
-          [userId]: 0,
-        })
-      );
-
-
-      await loadUsers();
-
-    } catch (error: any) {
-
-      console.error(
-        "Course assignment error:",
-        error
-      );
-
-      alert(
-        error?.message ||
-        "Unable to assign course."
-      );
-
-    } finally {
-
-      setAssigningUserId(null);
-
-    }
-
-  }
-
-
-  // ==========================================================
   // FILTERED USERS
   // ==========================================================
+
+  async function openLearnerDetails(user: Employee) {
+    setSelectedLearner(user); setLearnerScorm([]); setLearnerScormError(""); setLearnerScormLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "";
+      const response = await fetch(`${base}/api/scorm/learners/${user.id}/summary`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.detail || "Unable to load learner results.");
+      setLearnerScorm(Array.isArray(data) ? data : []);
+    } catch (error: any) { setLearnerScormError(error?.message || "Unable to load learner results."); }
+    finally { setLearnerScormLoading(false); }
+  }
 
   const filteredUsers =
     useMemo(() => {
@@ -1798,7 +1697,7 @@ export default function EmployeesPage() {
 
             <div className="overflow-x-auto">
 
-              <table className="min-w-[1000px] w-full">
+              <table className="min-w-[900px] w-full">
 
                 <thead>
 
@@ -1813,15 +1712,11 @@ export default function EmployeesPage() {
                     </th>
 
                     <th className="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      Progress
+                      Department Head
                     </th>
 
                     <th className="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      Course Assignment
-                    </th>
-
-                    <th className="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      Action
+                      Progress
                     </th>
 
                   </tr>
@@ -1878,9 +1773,7 @@ export default function EmployeesPage() {
 
                               <div className="min-w-0">
 
-                                <p className="truncate text-sm font-semibold text-slate-900">
-                                  {user.name}
-                                </p>
+                                <button type="button" onClick={() => void openLearnerDetails(user)} className="truncate text-left text-sm font-semibold text-slate-900 underline decoration-transparent underline-offset-4 hover:text-amber-700 hover:decoration-amber-500">{user.name}</button>
 
                                 <p className="truncate text-xs text-slate-500">
                                   {user.email}
@@ -1911,6 +1804,21 @@ export default function EmployeesPage() {
 
                             </div>
 
+                          </td>
+
+
+                          {/* Department Head */}
+
+                          <td className="px-5 py-4">
+                            <div className="flex items-center gap-2">
+                              <UserRound
+                                size={15}
+                                className="text-slate-400"
+                              />
+                              <span className="text-sm text-slate-600">
+                                {user.department_head_name || "Not assigned"}
+                              </span>
+                            </div>
                           </td>
 
 
@@ -1948,107 +1856,6 @@ export default function EmployeesPage() {
                           </td>
 
 
-                          {/* Course */}
-
-                          <td className="px-5 py-4">
-
-                            <select
-                              value={
-                                selectedCourse[
-                                  user.id
-                                ] || ""
-                              }
-                              onChange={(e) =>
-                                setSelectedCourse(
-                                  (current) => ({
-                                    ...current,
-                                    [user.id]:
-                                      Number(
-                                        e.target.value
-                                      ),
-                                  })
-                                )
-                              }
-                              className="
-                                h-9
-                                w-56
-                                rounded-lg
-                                border
-                                border-slate-200
-                                bg-white
-                                px-3
-                                text-xs
-                                text-slate-600
-                                outline-none
-                                focus:border-amber-400
-                              "
-                            >
-
-                              <option value="">
-                                Select Course
-                              </option>
-
-                              {courses.map(
-                                (course) => (
-
-                                  <option
-                                    key={course.id}
-                                    value={course.id}
-                                  >
-                                    {course.title}
-                                  </option>
-
-                                )
-                              )}
-
-                            </select>
-
-                          </td>
-
-
-                          {/* Action */}
-
-                          <td className="px-5 py-4 text-right">
-
-                            <button
-                              type="button"
-                              disabled={
-                                assigningUserId ===
-                                user.id
-                              }
-                              onClick={() =>
-                                handleAssignCourse(
-                                  user.id
-                                )
-                              }
-                              className="
-                                inline-flex
-                                items-center
-                                justify-center
-                                gap-2
-                                rounded-lg
-                                bg-slate-900
-                                px-3
-                                py-2
-                                text-xs
-                                font-semibold
-                                text-white
-                                transition
-                                hover:bg-slate-800
-                                disabled:cursor-not-allowed
-                                disabled:opacity-50
-                              "
-                            >
-
-                              {assigningUserId ===
-                              user.id
-                                ? "Assigning..."
-                                : "Assign Course"}
-
-                            </button>
-
-                          </td>
-
                         </tr>
 
                       );
@@ -2081,6 +1888,33 @@ export default function EmployeesPage() {
         </div>
 
       </div>
+
+        {selectedLearner && <div className="fixed inset-0 z-[100] flex justify-end bg-slate-950/40 backdrop-blur-sm" onClick={() => setSelectedLearner(null)}>
+          <section role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()} className="flex h-full w-full max-w-2xl flex-col overflow-y-auto bg-slate-50 shadow-2xl">
+            <header className="sticky top-0 z-10 border-b border-slate-200 bg-white p-6">
+              <div className="flex items-start justify-between"><div><h2 className="text-xl font-bold text-slate-900">{selectedLearner.name}</h2><p className="text-sm text-slate-500">{selectedLearner.email} · {selectedLearner.department || "No department"}</p></div><button onClick={() => setSelectedLearner(null)} className="rounded-xl border p-2 text-slate-500"><X size={18}/></button></div>
+              <p className="mt-3 text-sm text-slate-500">SCORM learner performance · latest result per package</p>
+            </header>
+            <div className="space-y-4 p-6">
+              {learnerScormLoading ? <div className="rounded-2xl bg-white p-8 text-center text-sm text-slate-500">Loading results…</div>
+              : learnerScormError ? <div className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{learnerScormError}</div>
+              : learnerScorm.length === 0 ? <div className="rounded-2xl border border-dashed bg-white p-8 text-center"><GraduationCap className="mx-auto text-slate-400" size={30}/><p className="mt-3 font-semibold">No SCORM results yet</p><p className="mt-1 text-sm text-slate-500">Results appear after the learner launches an assigned package.</p></div>
+              : <>
+                <div className="grid grid-cols-3 gap-3">{[
+                  ["Packages", learnerScorm.length],
+                  ["Completed", learnerScorm.filter((x) => ["completed","passed"].includes(x.completion_status)).length],
+                  ["Passed", learnerScorm.filter((x) => x.success_status === "passed").length]
+                ].map(([label,value]) => <div key={String(label)} className="rounded-2xl border bg-white p-4"><p className="text-xs text-slate-500">{label}</p><p className="mt-1 text-2xl font-bold">{value}</p></div>)}</div>
+                {learnerScorm.map((item) => { const done=["completed","passed"].includes(item.completion_status); const score=item.score===null?null:Math.max(0,Math.min(100,Number(item.score))); return <article key={item.package_id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-amber-700">{item.course_title}</p><h3 className="mt-1 font-semibold text-slate-900">{item.package_title}</h3><p className="text-xs text-slate-500">SCORM {item.scorm_version}</p></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${done?"bg-emerald-50 text-emerald-700":"bg-amber-50 text-amber-700"}`}>{done?"Completed":item.completion_status||"Not attempted"}</span></div>
+                  <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4"><div><p className="text-xs text-slate-500">Score</p><p className="text-lg font-bold">{score===null?"—":`${score}%`}</p></div><div><p className="text-xs text-slate-500">Result</p><p className="font-semibold">{item.success_status||"Pending"}</p></div><div><p className="text-xs text-slate-500">Learning time</p><p className="font-semibold">{item.total_time||"—"}</p></div><div><p className="text-xs text-slate-500">Attempts</p><p className="font-semibold">{item.attempt_count}</p></div></div>
+                  {score!==null&&<div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-amber-500" style={{width:`${score}%`}}/></div>}
+                  <p className="mt-3 text-xs text-slate-400">{item.completed_at?`Completed ${new Date(item.completed_at).toLocaleString()}`:item.last_activity_at?`Last activity ${new Date(item.last_activity_at).toLocaleString()}`:"No activity recorded"}</p>
+                </article>; })}
+              </>}
+            </div>
+          </section>
+        </div>}
 
     </DashboardLayout>
 

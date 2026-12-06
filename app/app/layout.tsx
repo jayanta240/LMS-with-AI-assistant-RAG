@@ -37,8 +37,8 @@ export default function RootLayout({
 
         <BrandThemeProvider>
           <AuthGuard>
-            {children}
-          </AuthGuard>
+              {children}
+            </AuthGuard>
         </BrandThemeProvider>
 
       </body>

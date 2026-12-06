@@ -26,8 +26,6 @@ import {
 
 import { getCurrentUser } from "@/lib/current-user";
 import PageLoadingSkeleton from "@/components/common/PageLoadingSkeleton";
-
-
 type Department = {
   id: number;
   company_id: number;
@@ -57,7 +55,6 @@ type DepartmentCourse = {
 
 
 export default function DepartmentsPage() {
-
   const currentUser = getCurrentUser();
 
   const companyId = currentUser.companyId;
@@ -335,13 +332,9 @@ export default function DepartmentsPage() {
 
           <div>
 
-            <p className="text-sm font-semibold text-amber-600">
-              Organization Management
-            </p>
+            <p className="text-sm font-semibold text-amber-600">Organization Management</p>
 
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-              Departments
-            </h1>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Departments</h1>
 
           </div>
 
@@ -369,11 +362,7 @@ export default function DepartmentsPage() {
             "
           >
 
-            <Plus size={18} />
-
-            Add Department
-
-          </button>
+            <Plus size={18} />Add Department</button>
 
         </div>
 
@@ -391,9 +380,7 @@ export default function DepartmentsPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">
-                  Total Departments
-                </p>
+                <p className="text-sm text-slate-500">Total Departments</p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   {departments.length}
@@ -421,13 +408,9 @@ export default function DepartmentsPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">
-                  Management Status
-                </p>
+                <p className="text-sm text-slate-500">Management Status</p>
 
-                <p className="mt-2 text-lg font-bold text-emerald-600">
-                  Active
-                </p>
+                <p className="mt-2 text-lg font-bold text-emerald-600">Active</p>
 
               </div>
 
@@ -458,13 +441,9 @@ export default function DepartmentsPage() {
 
               <div>
 
-                <h2 className="text-base font-semibold text-slate-900">
-                  Add New Department
-                </h2>
+                <h2 className="text-base font-semibold text-slate-900">Add New Department</h2>
 
-                <p className="mt-1 text-xs text-slate-500">
-                  Create a department inside your organization.
-                </p>
+                <p className="mt-1 text-xs text-slate-500">Create a department inside your organization.</p>
 
               </div>
 
@@ -486,9 +465,7 @@ export default function DepartmentsPage() {
 
             <div className="p-6">
 
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Department Name
-              </label>
+              <label className="mb-2 block text-sm font-medium text-slate-700">Department Name</label>
 
               <div className="relative">
 
@@ -509,7 +486,7 @@ export default function DepartmentsPage() {
                       handleCreate();
                     }
                   }}
-                  placeholder="e.g. Human Resources"
+                  placeholder=e.g. Human Resources
                   className="
                     h-11
                     w-full
@@ -541,9 +518,7 @@ export default function DepartmentsPage() {
                     setDepartmentName("");
                   }}
                   className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
+                >Cancel</button>
 
 
                 <button
@@ -603,7 +578,7 @@ export default function DepartmentsPage() {
               onChange={(e) =>
                 setSearch(e.target.value)
               }
-              placeholder="Search departments..."
+              placeholder=Search departments...
               className="
                 h-10
                 w-full
@@ -662,9 +637,7 @@ export default function DepartmentsPage() {
               className="mx-auto text-slate-300"
             />
 
-            <h3 className="mt-4 text-base font-semibold text-slate-800">
-              No departments found
-            </h3>
+            <h3 className="mt-4 text-base font-semibold text-slate-800">No departments found</h3>
 
             <p className="mt-1 text-sm text-slate-500">
               {search
@@ -723,9 +696,7 @@ export default function DepartmentsPage() {
                     </div>
 
 
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-600">
-                      Active
-                    </span>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-600">Active</span>
 
                   </div>
 
@@ -739,11 +710,7 @@ export default function DepartmentsPage() {
                       <Users
                         size={16}
                         className="text-slate-400"
-                      />
-
-                      Employees managed by this department
-
-                    </div>
+                      />Employees managed by this department</div>
 
                   </div>
 

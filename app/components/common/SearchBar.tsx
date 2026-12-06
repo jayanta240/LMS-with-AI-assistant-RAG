@@ -1,7 +1,6 @@
 "use client";
 
 import { Search } from "lucide-react";
-
 type Props = {
   placeholder?: string;
 };

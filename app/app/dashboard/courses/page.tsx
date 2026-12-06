@@ -43,7 +43,6 @@ type Course = {
 
 
 export default function CoursesPage() {
-
   const [courses, setCourses] =
     useState<Course[]>([]);
 
@@ -225,22 +224,16 @@ export default function CoursesPage() {
 
           <div>
 
-            <p className="text-sm font-semibold text-amber-600">
-              Learning Management
-            </p>
+            <p className="text-sm font-semibold text-amber-600">Learning Management</p>
 
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-              Course Library
-            </h1>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Course Library</h1>
 
-            <p className="mt-1 text-sm text-slate-500">
-              Create, manage, and organize training courses.
-            </p>
+            <p className="mt-1 text-sm text-slate-500">Create, manage, and organize training courses.</p>
 
           </div>
 
 
-          {(role === "company_admin" || role === "department_head") && (
+          {(role === "company_admin") && (
             <div className="flex items-center gap-3">
               <CreateCourseDialog onCreated={loadCourses} />
             </div>
@@ -288,9 +281,7 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">
-                  Total Courses
-                </p>
+                <p className="text-sm text-slate-500">Total Courses</p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   {courses.length}
@@ -315,9 +306,7 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">
-                  Published
-                </p>
+                <p className="text-sm text-slate-500">Published</p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   {courses.filter((course) => (course.status || "published") === "published").length}
@@ -342,9 +331,7 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">
-                  Learning Content
-                </p>
+                <p className="text-sm text-slate-500">Learning Content</p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   —
@@ -369,9 +356,7 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">
-                  Total Lessons
-                </p>
+                <p className="text-sm text-slate-500">Total Lessons</p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   —
@@ -403,7 +388,7 @@ export default function CoursesPage() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search courses..."
+                placeholder=Search courses...
                 aria-label="Search courses"
                 className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
               />
@@ -453,9 +438,7 @@ export default function CoursesPage() {
               className="mx-auto text-slate-300"
             />
 
-            <h3 className="mt-4 text-base font-semibold text-slate-800">
-              No courses found
-            </h3>
+            <h3 className="mt-4 text-base font-semibold text-slate-800">No courses found</h3>
 
             <p className="mt-1 text-sm text-slate-500">
               {search
@@ -619,7 +602,7 @@ export default function CoursesPage() {
                       </Link>
 
 
-                      {(role === "super_admin" || role === "company_admin" || role === "department_head") && (
+                      {(role === "super_admin" || role === "company_admin") && (
                         <button
                           type="button"
                           onClick={() => handleDelete(course.id, course.title)}

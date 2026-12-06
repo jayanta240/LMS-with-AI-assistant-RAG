@@ -235,7 +235,7 @@ export default function Header({
 
 
   return (
-    <header className="flex h-[68px] items-center justify-between border-b border-slate-200 bg-white px-3 sm:h-[82px] sm:px-6 lg:px-8">
+    <header className="flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-3 shadow-[0_1px_0_rgba(15,23,42,0.02)] backdrop-blur-xl sm:h-[82px] sm:px-6 lg:px-8">
 
       {/* =====================================================
           LEFT
@@ -258,7 +258,7 @@ export default function Header({
           RIGHT
          ===================================================== */}
 
-      <div className="ml-2 flex shrink-0 items-center gap-1 sm:gap-4">
+      <div className="ml-2 flex min-w-0 shrink-0 items-center gap-1 sm:gap-4">
 
         {/* Calendar */}
 
@@ -273,7 +273,7 @@ export default function Header({
             hover:bg-slate-50
             hover:text-slate-900
           "
-          title="Calendar"
+          title=Calendar
         >
           <CalendarDays size={20} />
         </button>
@@ -298,7 +298,7 @@ export default function Header({
               hover:bg-slate-50
               hover:text-slate-900
             "
-            title="Notifications"
+            title=Notifications
             aria-expanded={notificationsOpen}
           >
             <Bell size={21} />
@@ -553,7 +553,7 @@ export default function Header({
           <button
             type="button"
             className="ml-1 hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-slate-700 sm:block"
-            title="Account menu"
+            title=Account menu
           >
             <span className="text-xs">
               ⌄

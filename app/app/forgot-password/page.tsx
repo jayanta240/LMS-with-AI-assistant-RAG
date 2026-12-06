@@ -87,9 +87,9 @@ export default function ForgotPasswordPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
       <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl sm:p-9">
+        <div className="mb-6 flex justify-end"><LanguageSwitcher /></div>
         <Link href="/login" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900">
-          <ArrowLeft size={16} /> Back to sign in
-        </Link>
+          <ArrowLeft size={16} />Back to sign in</Link>
 
         <div className="mt-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white">
           {otpSent ? <KeyRound size={22} /> : <LockKeyhole size={22} />}
@@ -136,25 +136,23 @@ export default function ForgotPasswordPage() {
                   maxLength={6}
                   value={otp}
                   onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                  placeholder="Enter OTP"
+                  placeholder=Enter OTP
                   className="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm tracking-[0.3em] outline-none transition focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
                 />
               </div>
               <div>
                 <label htmlFor="new-password" className="mb-2 block text-sm font-semibold text-slate-700">New password</label>
-                <input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" className="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm outline-none transition focus:border-slate-400 focus:ring-4 focus:ring-slate-100" />
+                <input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder=At least 8 characters className="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm outline-none transition focus:border-slate-400 focus:ring-4 focus:ring-slate-100" />
               </div>
               <div>
                 <label htmlFor="confirm-password" className="mb-2 block text-sm font-semibold text-slate-700">Confirm new password</label>
-                <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Re-enter new password" className="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm outline-none transition focus:border-slate-400 focus:ring-4 focus:ring-slate-100" />
+                <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder=Re-enter new password className="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm outline-none transition focus:border-slate-400 focus:ring-4 focus:ring-slate-100" />
               </div>
               <button type="button" onClick={resetPassword} disabled={loading || !otp || !password || !confirmPassword} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 text-sm font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
                 {loading ? <Loader2 size={17} className="animate-spin" /> : <CheckCircle2 size={17} />}
                 {loading ? "Resetting password..." : "Reset password"}
               </button>
-              <button type="button" onClick={requestOtp} disabled={loading} className="w-full py-1 text-sm font-semibold text-slate-600 hover:text-slate-950 disabled:opacity-50">
-                Resend OTP
-              </button>
+              <button type="button" onClick={requestOtp} disabled={loading} className="w-full py-1 text-sm font-semibold text-slate-600 hover:text-slate-950 disabled:opacity-50">Resend OTP</button>
             </>
           )}
         </div>

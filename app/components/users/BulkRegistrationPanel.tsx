@@ -100,7 +100,7 @@ export default function BulkRegistrationPanel({ kind }: { kind: "employee" | "de
           <div>
             <h2 className="text-base font-semibold text-slate-900">Bulk Upload {label}</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Register multiple {kind === "employee" ? "employees" : "department heads"} from one Excel spreadsheet instead of filling each form individually.
+              Register multiple people from one Excel spreadsheet instead of filling each form individually.
             </p>
           </div>
         </div>
@@ -131,7 +131,7 @@ export default function BulkRegistrationPanel({ kind }: { kind: "employee" | "de
             </label>
             <button type="button" onClick={uploadFile} disabled={busy || !file} className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
-              {busy ? "Registering records..." : `Register ${label}`}
+              {busy ? "Registering records..." : `$Register ${label}`}
             </button>
           </div>
 

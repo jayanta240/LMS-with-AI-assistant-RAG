@@ -771,56 +771,31 @@ export async function getUserCourses(
 }
 
 
-// ============================================================
-// ENROLLMENTS
-// ============================================================
+export async function submitCourseAssignmentRequest(courseId: number, employeeIds: number[]) {
+  const res = await fetch(BASE + "/api/course-assignment-requests", {
+    method: "POST", headers: authHeaders(),
+    body: JSON.stringify({ course_id: courseId, employee_ids: employeeIds }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.detail || "Failed to submit approval request.");
+  invalidateCache("users");
+  return data;
+}
 
-export async function assignCourse(
-  userId: number,
-  courseId: number
-) {
+export async function getCourseAssignmentRequests() {
+  return cachedGet<any[]>("course-assignment-requests", BASE + "/api/course-assignment-requests", 15 * 1000);
+}
 
-  const res =
-    await fetch(
-      `${BASE}/api/enrollments`,
-      {
-        method: "POST",
-        headers:
-          authHeaders(),
-        body: JSON.stringify({
-          user_id: userId,
-          course_id: courseId,
-        }),
-      }
-    );
-
-
-  const data =
-    await res.json();
-
-
-  if (!res.ok) {
-
-    throw new Error(
-      data?.detail ||
-      data?.message ||
-      "Failed to assign course"
-    );
-  }
-
-
-  // Invalidate the affected user's course list.
-  invalidateCache(
-    `user-courses:${userId}`
-  );
-
-
-  // Progress-related data may also be affected.
-  invalidateCache(
-    "dashboard-stats"
-  );
-
-
+export async function decideCourseAssignmentRequest(requestId: number, decision: "approve" | "reject", note = "") {
+  const res = await fetch(BASE + "/api/course-assignment-requests/" + requestId + "/decision", {
+    method: "POST", headers: authHeaders(),
+    body: JSON.stringify({ decision, note }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.detail || "Failed to submit decision.");
+  invalidateCache("course-assignment-requests");
+  invalidateCache("users");
+  invalidateCache("dashboard-stats");
   return data;
 }
 
@@ -934,6 +909,9 @@ export async function markLessonComplete(
   invalidateCache(
     "dashboard-stats"
   );
+
+  // A completed prerequisite may unlock other course pages.
+  invalidateCache("course");
 
 
   return data;
@@ -1670,3 +1648,159 @@ export async function uploadCompanyLogo(
 
   return data;
 }
+
+
+// ============================================================
+// CERTIFICATE APPROVAL WORKFLOW
+// ============================================================
+
+export async function getCertificateApprovalRequests() {
+  const res = await fetch(
+    `${BASE}/api/certificate-approval-requests`,
+    { headers: authHeaders() }
+  );
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.detail || "Failed to load certificate requests");
+  return data.requests || [];
+}
+
+export async function decideCertificateApprovalRequest(
+  requestId: number,
+  decision: "approve" | "reject",
+  note = ""
+) {
+  const res = await fetch(
+    `${BASE}/api/certificate-approval-requests/${requestId}/decision`,
+    {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ decision, note }),
+    }
+  );
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.detail || "Failed to submit certificate decision");
+  return data;
+}
+
+export async function resubmitCertificateApprovalRequest(courseId: number) {
+  const res = await fetch(
+    `${BASE}/api/certificate-approval-requests/${courseId}/resubmit`,
+    { method: "POST", headers: authHeaders() }
+  );
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.detail || "Failed to resubmit certificate request");
+  return data;
+}
+
+
+// ============================================================
+// LEARNER COURSE BOOKMARKS
+// ============================================================
+
+export async function getBookmarkedCourseIds(): Promise<number[]> {
+  const res = await fetch(
+    `${BASE}/api/bookmarks`,
+    { headers: authHeaders() }
+  );
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.detail || "Failed to load bookmarks");
+  }
+  return Array.isArray(data?.course_ids)
+    ? data.course_ids.map((id: number | string) => Number(id))
+    : [];
+}
+
+export async function addCourseBookmark(courseId: number) {
+  const res = await fetch(
+    `${BASE}/api/courses/${courseId}/bookmark`,
+    {
+      method: "POST",
+      headers: authHeaders(),
+    }
+  );
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.detail || "Failed to bookmark course");
+  }
+  return data;
+}
+
+export async function removeCourseBookmark(courseId: number) {
+  const res = await fetch(
+    `${BASE}/api/courses/${courseId}/bookmark`,
+    {
+      method: "DELETE",
+      headers: authHeaders(),
+    }
+  );
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.detail || "Failed to remove bookmark");
+  }
+  return data;
+}
+
+
+// ============================================================
+// LEARNER NOTES
+// ============================================================
+
+export async function getLearnerNote(
+  courseId: number,
+  lessonId: number
+) {
+  const params = new URLSearchParams({
+    course_id: String(courseId),
+    lesson_id: String(lessonId),
+  });
+  const res = await fetch(
+    `${BASE}/api/learner-notes?${params.toString()}`,
+    { headers: authHeaders() }
+  );
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.detail || data?.message || "Failed to load note");
+  }
+  return data;
+}
+
+export async function saveLearnerNote(
+  courseId: number,
+  lessonId: number,
+  content: string
+) {
+  const res = await fetch(
+    `${BASE}/api/learner-notes`,
+    {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({
+        course_id: courseId,
+        lesson_id: lessonId,
+        content,
+      }),
+    }
+  );
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.detail || data?.message || "Failed to save note");
+  }
+  return data;
+}
+
+export async function deleteLearnerNote(noteId: number) {
+  const res = await fetch(
+    `${BASE}/api/learner-notes/${noteId}`,
+    {
+      method: "DELETE",
+      headers: authHeaders(),
+    }
+  );
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.detail || data?.message || "Failed to delete note");
+  }
+  return data;
+}
+
