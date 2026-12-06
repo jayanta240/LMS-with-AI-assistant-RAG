@@ -28,7 +28,7 @@ const stats = [
   },
 ];
 
-export default function CourseStats() {
+export default function CourseStats() {\n  const { t } = useLanguage();
   return (
     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
 
@@ -39,7 +39,7 @@ export default function CourseStats() {
         return (
 
           <div
-            key={stat.title}
+            key={t(stat.title)}
             className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
           >
 
