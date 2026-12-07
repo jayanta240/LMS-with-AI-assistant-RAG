@@ -1798,8 +1798,8 @@ ${diagnosis.solution}
                     key={index}
                     className={
                       m.role === "user"
-                        ? "flex justify-end"
-                        : "flex items-start gap-3"
+                        ? "flex justify-end pl-8 sm:pl-16"
+                        : "flex items-start gap-3 sm:gap-4 pr-2 sm:pr-10"
                     }
                   >
 
@@ -1833,8 +1833,8 @@ ${diagnosis.solution}
                     <div
                       className={
                         m.role === "user"
-                          ? "max-w-[78%]"
-                          : "max-w-[90%] flex-1"
+                          ? "max-w-[88%] sm:max-w-[76%]"
+                          : "min-w-0 max-w-[94%] flex-1 sm:max-w-[88%]"
                       }
                     >
 
@@ -1842,16 +1842,16 @@ ${diagnosis.solution}
                       <div
                         className={
                           m.role === "user"
-                            ? "rounded-2xl rounded-br-md px-5 py-4 text-sm shadow-sm"
-                            : "rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm"
+                            ? "rounded-2xl rounded-br-md border border-indigo-600 px-5 py-3.5 text-sm leading-7 text-white shadow-md sm:px-6"
+                            : "rounded-2xl rounded-tl-md border border-slate-200 bg-white px-5 py-5 shadow-sm sm:px-7 sm:py-6"
                         }
                         style={
                           m.role === "user"
                             ? {
                                 backgroundColor:
-                                  "color-mix(in srgb, var(--brand-primary) 11%, white)",
+                                  "var(--brand-primary)",
                                 color:
-                                  "var(--brand-secondary)",
+                                  "#ffffff",
                               }
                             : undefined
                         }
@@ -1859,32 +1859,7 @@ ${diagnosis.solution}
 
 
                         <div
-                          className="
-                            prose
-                            prose-sm
-                            max-w-none
-                            text-slate-800
-                            prose-headings:text-slate-900
-                            prose-p:text-slate-700
-                            prose-li:text-slate-700
-                            prose-table:w-full
-                            prose-table:border-collapse
-                            prose-th:border
-                            prose-th:border-slate-200
-                            prose-th:bg-slate-50
-                            prose-th:px-4
-                            prose-th:py-2
-                            prose-th:text-left
-                            prose-th:text-xs
-                            prose-th:font-semibold
-                            prose-th:text-slate-600
-                            prose-td:border
-                            prose-td:border-slate-200
-                            prose-td:px-4
-                            prose-td:py-2
-                            prose-td:text-sm
-                            prose-td:text-slate-700
-                          "
+                          className={m.role === "user" ? "whitespace-pre-wrap break-words text-sm leading-7 text-white [&_*]:text-white" : "prose prose-sm max-w-none break-words text-slate-700 prose-headings:mb-3 prose-headings:mt-6 prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-slate-900 prose-h1:text-xl prose-h2:text-lg prose-h3:text-base prose-p:my-3 prose-p:leading-7 prose-strong:font-semibold prose-strong:text-slate-900 prose-li:my-1.5 prose-li:leading-7 prose-ul:my-3 prose-ol:my-3 prose-a:font-medium prose-a:text-indigo-600 prose-a:underline-offset-2 prose-blockquote:border-l-2 prose-blockquote:border-indigo-300 prose-blockquote:bg-indigo-50/60 prose-blockquote:px-4 prose-blockquote:py-1 prose-code:rounded-md prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-pre:overflow-x-auto prose-pre:rounded-xl prose-pre:bg-slate-950 prose-pre:p-4 prose-pre:text-slate-100 prose-table:w-full prose-table:border-collapse prose-th:border prose-th:border-slate-200 prose-th:bg-slate-50 prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:text-xs prose-th:font-semibold prose-th:text-slate-600 prose-td:border prose-td:border-slate-200 prose-td:px-3 prose-td:py-2 prose-td:text-sm prose-td:text-slate-700"}>
                         >
 
                           <ReactMarkdown
