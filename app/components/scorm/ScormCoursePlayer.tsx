@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, BookOpen, CheckCircle2, LoaderCircle, PlayCircle, X } from "lucide-react";
 import { clearApiCache } from "@/lib/course-api";
-import { useLanguage } from "@/components/providers/LanguageProvider";
-
 type ScormPackage = {
   id: string;
   title: string;
@@ -38,7 +36,6 @@ function authHeaders(json = true): Record<string, string> {
 }
 
 export default function ScormCoursePlayer({ courseId }: { courseId: number }) {
-  const { t } = useLanguage();
   const [packages, setPackages] = useState<ScormPackage[]>([]);
   const [loading, setLoading] = useState(true);
   const [activePackage, setActivePackage] = useState<ScormPackage | null>(null);
@@ -71,10 +68,10 @@ export default function ScormCoursePlayer({ courseId }: { courseId: number }) {
           cache: "no-store",
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data?.detail || t("Could not load SCORM activities."));
+        if (!response.ok) throw new Error(data?.detail || "Could not load SCORM activities.");
         if (!cancelled) setPackages(Array.isArray(data) ? data : []);
       } catch (e: any) {
-        if (!cancelled) setError(e?.message || t("Could not load SCORM activities."));
+        if (!cancelled) setError(e?.message || "Could not load SCORM activities.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -113,14 +110,14 @@ export default function ScormCoursePlayer({ courseId }: { courseId: number }) {
             }),
           });
           const result = await response.json();
-          if (!response.ok) throw new Error(result?.detail || t("Progress could not be saved."));
+          if (!response.ok) throw new Error(result?.detail || "Progress could not be saved.");
           const failed = result.success_status === "failed";
-          setSavedStatus(failed ? t("Attempt finished — not passed") : result.completed ? t("Completion saved") : t("Progress saved"));
+          setSavedStatus(failed ? "Attempt finished — not passed" : result.completed ? "Completion saved" : "Progress saved");
           setMessage(failed
-            ? t("Your attempt was saved, but the passing threshold was not met. You can launch the activity again to retry.")
+            ? "Your attempt was saved, but the passing threshold was not met. You can launch the activity again to retry."
             : result.completed
-              ? t("Your SCORM completion has been saved.")
-              : t("Your learning progress has been saved."));
+              ? "Your SCORM completion has been saved."
+              : "Your learning progress has been saved.");
           if (result.completed) {
             clearApiCache();
             window.dispatchEvent(new CustomEvent("lms-scorm-progress-updated", { detail: { courseId } }));
@@ -147,14 +144,14 @@ export default function ScormCoursePlayer({ courseId }: { courseId: number }) {
         body: JSON.stringify({ package_id: item.id }),
       });
       const startData = await startResponse.json();
-      if (!startResponse.ok) throw new Error(startData?.detail || t("Could not start SCORM attempt."));
+      if (!startResponse.ok) throw new Error(startData?.detail || "Could not start SCORM attempt.");
 
       const ticketResponse = await fetch(
         `${API_BASE}/scorm/packages/${item.id}/launch-ticket?attempt_id=${encodeURIComponent(startData.attempt.id)}`,
         { method: "POST", headers: authHeaders(), credentials: "same-origin" }
       );
       const ticketData = await ticketResponse.json();
-      if (!ticketResponse.ok) throw new Error(ticketData?.detail || t("Could not prepare secure SCORM launch."));
+      if (!ticketResponse.ok) throw new Error(ticketData?.detail || "Could not prepare secure SCORM launch.");
 
       setActivePackage(item);
       setAttempt(startData.attempt);
@@ -162,7 +159,7 @@ export default function ScormCoursePlayer({ courseId }: { courseId: number }) {
       packageRef.current = item;
       setLaunchUrl(ticketData.launch_url);
     } catch (e: any) {
-      setError(e?.message || t("Could not launch SCORM activity."));
+      setError(e?.message || "Could not launch SCORM activity.");
     } finally {
       setLaunchingPackageId(null);
     }
@@ -187,9 +184,9 @@ export default function ScormCoursePlayer({ courseId }: { courseId: number }) {
     >
       <div className="flex items-center gap-2">
         <BookOpen size={20} className="text-amber-600" />
-        <h2 className="text-lg font-bold text-slate-900">{t("Interactive SCORM activities")}</h2>
+        <h2 className="text-lg font-bold text-slate-900">{"Interactive SCORM activities"}</h2>
       </div>
-      <p className="mt-1 text-sm text-slate-500">{t("Launch interactive training and save your progress to the LMS.")}</p>
+      <p className="mt-1 text-sm text-slate-500">{"Launch interactive training and save your progress to the LMS."}</p>
 
       {error && <p role="alert" className="mt-4 flex items-center gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-800"><AlertCircle size={17} />{error}</p>}
       {message && <p role="status" className="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 size={17} />{message}</p>}
@@ -214,7 +211,7 @@ export default function ScormCoursePlayer({ courseId }: { courseId: number }) {
             <button type="button" onClick={() => void launch(item)} disabled={launchingPackageId !== null}
               className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50">
               {launchingPackageId === item.id ? <LoaderCircle size={16} className="animate-spin" /> : <PlayCircle size={16} />}
-              {launchingPackageId === item.id ? t("Preparing activity…") : t("Launch activity")}
+              {launchingPackageId === item.id ? "Preparing activity…" : "Launch activity"}
             </button>
           </div>
         ))}
@@ -226,7 +223,7 @@ export default function ScormCoursePlayer({ courseId }: { courseId: number }) {
             <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-6">
               <div className="min-w-0">
                 <p className="truncate font-semibold text-slate-900">{activePackage.title}</p>
-                <p className="text-xs text-slate-500">Attempt {attempt?.attempt_number} · {savedStatus || t("Progress saves when the activity commits data")}</p>
+                <p className="text-xs text-slate-500">Attempt {attempt?.attempt_number} · {savedStatus || "Progress saves when the activity commits data"}</p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <button type="button" onClick={closePlayer} aria-label="Close SCORM player" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
