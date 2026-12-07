@@ -117,9 +117,12 @@ def init_db():
                     public_id TEXT,
                     problem TEXT,
                     solution TEXT,
-                    created_at TIMESTAMP
+                    created_at TIMESTAMP,
+                    company_id INTEGER
                 )
             """)
+            cursor.execute("ALTER TABLE issue_images ADD COLUMN IF NOT EXISTS company_id INTEGER")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_issue_images_company_id ON issue_images(company_id)")
 
 
 # ============================================================
@@ -242,7 +245,8 @@ def add_issue(
     image_url,
     public_id,
     problem,
-    solution
+    solution,
+    company_id=None
 ):
 
     with get_db_connection() as conn:
@@ -255,9 +259,10 @@ def add_issue(
                     public_id,
                     problem,
                     solution,
-                    created_at
+                    created_at,
+                    company_id
                 )
-                VALUES (%s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 RETURNING id
             """, (
                 image_url,
@@ -265,22 +270,22 @@ def add_issue(
                 problem,
                 solution,
                 datetime.now(),
+                company_id,
             ))
 
             return cursor.fetchone()[0]
 
 
-def get_all_issues():
+def get_all_issues(company_id=None):
 
     with get_db_connection() as conn:
         with conn.cursor() as cursor:
-
             cursor.execute("""
                 SELECT *
                 FROM issue_images
+                WHERE company_id = %s
                 ORDER BY id DESC
-            """)
-
+            """, (company_id,))
             return cursor.fetchall()
 
 
