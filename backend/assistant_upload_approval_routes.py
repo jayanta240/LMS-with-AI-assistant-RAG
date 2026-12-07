@@ -3,6 +3,7 @@ from uuid import uuid4
 import os
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from services.auth_dependency import get_current_user
 from services.postgres_db import get_db_connection
@@ -141,10 +142,72 @@ def pending_uploads(user=Depends(get_current_user)):
     } for r in rows]
 
 
+
+@router.get("/rejected")
+def rejected_uploads(user=Depends(get_current_user)):
+    if user.get("role") != "company_admin":
+        raise HTTPException(status_code=403, detail="Only Company Admins can view rejected uploads.")
+    company_id = user.get("company_id")
+    if not company_id:
+        raise HTTPException(status_code=403, detail="Company information is missing.")
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT a.id, a.filename, a.visibility, a.size_mb, a.created_at,
+                       d.department_name, u.name, a.department_review_note,
+                       a.learning_delivery_review_note,
+                       CASE WHEN a.department_review_by IS NOT NULL THEN 'Department Head'
+                            ELSE 'Learning & Delivery' END AS rejected_by
+                FROM assistant_upload_approvals a
+                LEFT JOIN departments d ON d.id=a.department_id
+                JOIN users u ON u.id=a.uploaded_by
+                WHERE a.company_id=%s AND a.status='rejected'
+                ORDER BY a.updated_at DESC
+            """, (company_id,))
+            rows = cur.fetchall()
+    return [{
+        "id": r[0], "filename": r[1], "visibility": r[2],
+        "size_mb": float(r[3] or 0), "uploaded_at": r[4].isoformat() if r[4] else None,
+        "department": r[5], "uploaded_by": r[6],
+        "rejection_reason": (r[7] or r[8] or "").strip(),
+        "rejected_by": r[9]
+    } for r in rows]
+
+
+@router.get("/{upload_id}/file")
+def view_upload_file(upload_id: int, user=Depends(get_current_user)):
+    role = user.get("role")
+    if role not in {"company_admin", "department_head", "learning_delivery_head", "learning_delivery_agent"}:
+        raise HTTPException(status_code=403, detail="You cannot view this uploaded material.")
+    company_id = user.get("company_id")
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT file_path, filename, department_id, visibility, status
+                FROM assistant_upload_approvals
+                WHERE id=%s AND company_id=%s
+            """, (upload_id, company_id))
+            row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Uploaded material not found.")
+    file_path, filename, department_id, visibility, status = row
+    if role == "department_head":
+        if visibility != "department" or int(user.get("department_id") or 0) != int(department_id or 0):
+            raise HTTPException(status_code=403, detail="This material is outside your department.")
+    if role in {"learning_delivery_head", "learning_delivery_agent"} and status not in {"pending_learning_delivery", "rejected", "approved"}:
+        raise HTTPException(status_code=403, detail="This material is not available for your review.")
+    path = Path(file_path)
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="The uploaded source file is no longer available.")
+    return FileResponse(path, filename=filename, media_type="application/octet-stream", content_disposition_type="inline")
+
+
 @router.post("/{upload_id}/decision")
 def decide_upload(upload_id: int, payload: ApprovalDecision, user=Depends(get_current_user)):
     if payload.decision not in {"approve", "reject"}:
         raise HTTPException(status_code=400, detail="Decision must be approve or reject.")
+    if payload.decision == "reject" and not payload.note.strip():
+        raise HTTPException(status_code=400, detail="A rejection reason is required.")
     role = user.get("role")
     company_id = user.get("company_id")
     if role not in {"department_head", "learning_delivery_head", "learning_delivery_agent"} or not company_id:
@@ -167,7 +230,6 @@ def decide_upload(upload_id: int, payload: ApprovalDecision, user=Depends(get_cu
                 if payload.decision == "reject":
                     cur.execute("UPDATE assistant_upload_approvals SET status='rejected',department_review_by=%s,department_review_note=%s,updated_at=NOW() WHERE id=%s",
                                 (user["user_id"], payload.note.strip(), upload_id))
-                    Path(file_path).unlink(missing_ok=True)
                     return {"success": True, "status": "rejected"}
                 cur.execute("UPDATE assistant_upload_approvals SET status='pending_learning_delivery',department_review_by=%s,department_review_note=%s,updated_at=NOW() WHERE id=%s",
                             (user["user_id"], payload.note.strip(), upload_id))
@@ -177,7 +239,6 @@ def decide_upload(upload_id: int, payload: ApprovalDecision, user=Depends(get_cu
             if payload.decision == "reject":
                 cur.execute("UPDATE assistant_upload_approvals SET status='rejected',learning_delivery_review_by=%s,learning_delivery_review_note=%s,updated_at=NOW() WHERE id=%s",
                             (user["user_id"], payload.note.strip(), upload_id))
-                Path(file_path).unlink(missing_ok=True)
                 return {"success": True, "status": "rejected"}
             path = Path(file_path)
             if not path.is_file():
