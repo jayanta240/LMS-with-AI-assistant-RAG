@@ -106,7 +106,7 @@ export default function LearnerNotes({ courseId, lessonId }: Props) {
             onChange={(event) => setContent(event.target.value)}
             maxLength={20000}
             rows={5}
-            placeholder=Write your key points, questions, or revision notes...
+            placeholder="Write your key points, questions, or revision notes..."
             className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-800 outline-none transition focus:border-amber-400 focus:bg-white"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
