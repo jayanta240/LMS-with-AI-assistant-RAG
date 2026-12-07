@@ -61,13 +61,9 @@ export default function LearningDeliveryPage() {
       if(!approvalsRes.ok) throw new Error(approvalsData?.detail || "Unable to load AI knowledge approvals.");
       setPendingUploads(Array.isArray(approvalsData)?approvalsData:[]);
       if(role==="company_admin") {
-        const [deptData,agentRes] = await Promise.all([
-          getDepartments(current.companyId),
-          fetch(API+"/api/learning-delivery/agent",{headers:headers()})
-        ]);
+        const agentRes = await fetch(API+"/api/learning-delivery/agent",{headers:headers()});
         const agentData = await agentRes.json();
         if(!agentRes.ok) throw new Error(agentData?.detail || "Unable to load the Learning & Delivery Agent account.");
-        setDepartments(Array.isArray(deptData)?deptData:[]);
         setAgent(agentData || null);
       }
     } catch(e:any) { setError(e.message || "Unable to load data."); }
