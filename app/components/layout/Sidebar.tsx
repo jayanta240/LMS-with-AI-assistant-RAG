@@ -25,7 +25,6 @@ import {
 import {
   useBranding,
 } from "@/components/providers/BrandThemeProvider";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 
 
 type MenuItem = {
@@ -224,7 +223,7 @@ export default function Sidebar({
   const pathname = usePathname();
 
   const { branding } = useBranding();
-  const { t } = useLanguage();
+  const t = (value: string) => value;
 
   const [menu, setMenu] =
     useState<MenuItem[]>([]);
