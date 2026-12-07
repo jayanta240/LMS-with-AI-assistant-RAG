@@ -1072,19 +1072,19 @@ ${diagnosis.solution}
   return (
     <Layout>
 
-      <div className="flex h-[calc(100dvh-205px)] min-h-[480px] flex-col overflow-hidden rounded-2xl bg-slate-50/70 p-3 sm:p-4">
+      <div className="flex h-[calc(100dvh-190px)] min-h-[500px] flex-col overflow-hidden bg-white">
 
         {/* =====================================================
             HEADER
            ===================================================== */}
 
-        <div className="mb-3 flex shrink-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex shrink-0 flex-col gap-3 border-b border-slate-200 bg-white px-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
 
           <div>
 
             <div className="flex items-center gap-2">
 
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+              <h1 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
                 AI Assistant
               </h1>
 
@@ -1110,7 +1110,7 @@ ${diagnosis.solution}
                 setRewriteError("");
                 setRewriteOpen((open) => !open);
               }}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-violet-700 transition hover:bg-violet-50"
+              className="mt-1 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
             >
               <Sparkles size={14} style={{ color: "var(--brand-accent)" }} />
               Rewrite technical content
@@ -1220,7 +1220,7 @@ ${diagnosis.solution}
               onClick={
                 handleNewChat
               }
-              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               <Plus
                 size={17}
@@ -1244,7 +1244,7 @@ ${diagnosis.solution}
                 disabled={
                   uploading
                 }
-                className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 style={{
                   backgroundColor:
                     "var(--brand-primary)",
@@ -1698,7 +1698,7 @@ ${diagnosis.solution}
             CHAT AREA
            ===================================================== */}
 
-        <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200/80 bg-white px-3 py-4 sm:px-6 sm:py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-5 sm:px-8 sm:py-6">
 
           {messages.length === 0 ? (
 
@@ -1706,9 +1706,9 @@ ${diagnosis.solution}
                EMPTY STATE
                ================================================= */
 
-            <div className="flex min-h-full items-start justify-center px-2 py-3">
+            <div className="flex min-h-full items-start justify-center px-2 py-5 sm:py-8">
 
-              <div className="w-full max-w-4xl py-2 text-left">
+              <div className="w-full max-w-3xl py-2 text-left">
 
                 <div
                   className="hidden"
@@ -1731,17 +1731,17 @@ ${diagnosis.solution}
                 </div>
 
 
-                <h2 className="mt-6 text-3xl font-extrabold tracking-tight text-slate-950">
+                <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
                   What would you like to explore?
                 </h2>
 
 
-                <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
+                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
                   Ask a question, find information in your uploaded learning materials, or choose a prompt below to get started.
                 </p>
 
 
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-5 flex max-w-3xl flex-wrap gap-2">
 
                   {[
                     "What are the important points in the uploaded material?",
@@ -1761,7 +1761,7 @@ ${diagnosis.solution}
                             suggestion
                           )
                         }
-                        className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-2 text-left text-xs text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700"
+                        className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-left text-xs text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
                         onMouseEnter={(e) => {
                           e.currentTarget.style.borderColor =
                             "var(--brand-accent)";
@@ -1789,7 +1789,7 @@ ${diagnosis.solution}
                MESSAGES
                ================================================= */
 
-            <div className="mx-auto max-w-4xl space-y-8 py-2">
+            <div className="mx-auto max-w-3xl space-y-8 py-3">
 
               {messages.map(
                 (m, index) => (
@@ -2407,10 +2407,10 @@ ${diagnosis.solution}
             INPUT
            ===================================================== */}
 
-        <div className="mx-auto mt-3 w-full max-w-5xl shrink-0 rounded-xl border border-slate-200 bg-white p-2 shadow-md sm:p-2.5">
+        <div className="mx-auto mt-2 w-full max-w-3xl shrink-0 bg-white px-2 pb-2 pt-1 sm:px-4">
 
           <div
-            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1 transition focus-within:border-violet-300 focus-within:ring-2 focus-within:ring-violet-100 sm:gap-3"
+            className="flex items-center gap-2 rounded-[28px] border border-slate-300 bg-white px-3 py-2 shadow-[0_2px_8px_rgba(15,23,42,0.08)] transition focus-within:border-slate-400 focus-within:shadow-[0_2px_10px_rgba(15,23,42,0.12)] sm:gap-3 sm:px-4"
             style={{
               borderColor:
                 "color-mix(in srgb, var(--brand-primary) 30%, #e2e8f0)",
@@ -2418,7 +2418,7 @@ ${diagnosis.solution}
           >
 
             <label
-              className="cursor-pointer rounded-lg p-2.5 text-slate-400 transition hover:bg-slate-100 hover:text-violet-600"
+              className="cursor-pointer rounded-full p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
               title="Attach image"
             >
 
@@ -2462,7 +2462,7 @@ ${diagnosis.solution}
               }
               placeholder={isListening ? "Listening... speak now" : "Ask anything..."}
               disabled={loading}
-              className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 disabled:opacity-60 sm:text-sm"
+              className="min-w-0 flex-1 bg-transparent px-1 py-3 text-[15px] text-slate-800 outline-none placeholder:text-slate-500 disabled:opacity-60"
             />
 
 
@@ -2470,7 +2470,7 @@ ${diagnosis.solution}
               type="button"
               onClick={toggleVoiceInput}
               disabled={loading}
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition disabled:cursor-not-allowed disabled:opacity-40 ${isListening ? "bg-rose-100 text-rose-600 ring-2 ring-rose-200" : "text-slate-500 hover:bg-slate-100 hover:text-violet-600"}`}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-40 ${isListening ? "bg-rose-100 text-rose-600" : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"}`}
               title={isListening ? "Stop voice input" : "Start voice input"}
               aria-label={isListening ? "Stop voice input" : "Start voice input"}
               aria-pressed={isListening}
@@ -2490,7 +2490,7 @@ ${diagnosis.solution}
                   !imageFile
                 )
               }
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               style={{
                 backgroundColor:
                   "var(--brand-primary)",
@@ -2522,7 +2522,7 @@ ${diagnosis.solution}
 
           {voiceError && <p role="alert" className="mt-2 text-center text-xs text-rose-600">{voiceError}</p>}
           {isListening && <p className="mt-2 text-center text-xs text-rose-600">Listening — your words will appear in the message field. Press the microphone again to stop.</p>}
-          <p className="mt-3 text-center text-[11px] text-slate-400">
+          <p className="mt-2 text-center text-[11px] text-slate-400">
             AI responses may not always be 100% accurate.
             Please verify important information.
           </p>
