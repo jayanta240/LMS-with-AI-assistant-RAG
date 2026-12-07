@@ -5,8 +5,6 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import PageHeader from "@/components/common/PageHeader";
 import PageLoadingSkeleton from "@/components/common/PageLoadingSkeleton";
 import { getUsers, getCourses, submitCourseAssignmentRequest } from "@/lib/course-api";
-import { useLanguage } from "@/components/providers/LanguageProvider";
-
 type User = {
   id: number;
   name: string;
@@ -19,7 +17,6 @@ type User = {
 type Course = { id: number; title: string };
 
 export default function UsersPage() {
-  const { t } = useLanguage();
   const [users, setUsers] = useState<User[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -39,7 +36,7 @@ export default function UsersPage() {
       setCourses(Array.isArray(courseData) ? courseData : []);
     } catch (e) {
       console.error("Failed to load employees and courses:", e);
-      setError(t("Unable to load employees and courses. Please refresh."));
+      setError("Unable to load employees and courses. Please refresh.");
     } finally {
       setLoading(false);
     }
@@ -62,17 +59,17 @@ export default function UsersPage() {
     setError("");
     setSuccess("");
     if (!courseId || selectedIds.length === 0) {
-      setError(t("Select a course and at least one employee."));
+      setError("Select a course and at least one employee.");
       return;
     }
     setSubmitting(true);
     try {
       const result = await submitCourseAssignmentRequest(Number(courseId), selectedIds);
-      setSuccess(t("Approval request sent. Employees will be enrolled after approval."));
+      setSuccess("Approval request sent. Employees will be enrolled after approval.");
       setSelectedIds([]);
       setCourseId("");
     } catch (e: any) {
-      setError(t(e?.message || "Could not submit the approval request."));
+      setError(e?.message || "Could not submit the approval request.");
     } finally {
       setSubmitting(false);
     }
@@ -84,8 +81,8 @@ export default function UsersPage() {
         <PageHeader title="Assign Courses" description="Select a course and employees. Each department's Department Head must approve before employees are enrolled." />
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-            <label className="block text-sm font-medium text-slate-700">{t("Course to assign")}<select value={courseId} onChange={(e) => setCourseId(e.target.value)} className="mt-2 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm">
-                <option value="">{t("Select a course")}</option>
+            <label className="block text-sm font-medium text-slate-700">{"Course to assign"}<select value={courseId} onChange={(e) => setCourseId(e.target.value)} className="mt-2 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm">
+                <option value="">{"Select a course"}</option>
                 {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
               </select>
             </label>
@@ -95,11 +92,11 @@ export default function UsersPage() {
           </div>
           {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
           {success && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{success}</p>}
-          <p className="text-xs text-slate-500">{t("Employees are grouped automatically by department. Each group is sent only to its assigned Department Head.")}</p>
+          <p className="text-xs text-slate-500">{"Employees are grouped automatically by department. Each group is sent only to its assigned Department Head."}</p>
         </div>
 
         {loading ? <PageLoadingSkeleton title="Loading employees" variant="table" rows={6} /> : users.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">{t("No employees found.")}</div>
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">{"No employees found."}</div>
         ) : (
           <div className="space-y-4">
             <div className="flex items-center justify-between text-sm text-slate-600">
