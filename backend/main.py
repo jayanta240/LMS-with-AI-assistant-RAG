@@ -567,7 +567,7 @@ def chat(
     except Exception as ai_tracking_error:
         print("⚠️ Failed to record AI activity:", ai_tracking_error)
 
-    from services.llm_service import ask_llm
+    from services.llm_service import (\n        ask_llm,\n        normalize_query_for_retrieval,\n        localize_fixed_response,\n    )
 
     # ============================================================
     # AUTHENTICATED USER / COMPANY
@@ -965,9 +965,9 @@ def chat(
 
     if not relevant_content_found or not context.strip():
 
-        answer = (
-            "No relevant information was found in the uploaded files "
-            "available to your company."
+        answer = localize_fixed_response(
+            req.message,
+            "No relevant information was found in the uploaded files available to your company."
         )
 
         session_data["messages"].append({
