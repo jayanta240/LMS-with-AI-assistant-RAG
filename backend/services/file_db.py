@@ -118,10 +118,14 @@ def init_db():
                     problem TEXT,
                     solution TEXT,
                     created_at TIMESTAMP,
-                    company_id INTEGER
+                    company_id INTEGER,
+                    visibility_scope TEXT DEFAULT 'company',
+                    department_ids INTEGER[] DEFAULT '{}'
                 )
             """)
             cursor.execute("ALTER TABLE issue_images ADD COLUMN IF NOT EXISTS company_id INTEGER")
+            cursor.execute("ALTER TABLE issue_images ADD COLUMN IF NOT EXISTS visibility_scope TEXT DEFAULT 'company'")
+            cursor.execute("ALTER TABLE issue_images ADD COLUMN IF NOT EXISTS department_ids INTEGER[] DEFAULT '{}'")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_issue_images_company_id ON issue_images(company_id)")
 
 
@@ -246,7 +250,9 @@ def add_issue(
     public_id,
     problem,
     solution,
-    company_id=None
+    company_id=None,
+    visibility_scope="company",
+    department_ids=None
 ):
 
     with get_db_connection() as conn:
@@ -260,9 +266,11 @@ def add_issue(
                     problem,
                     solution,
                     created_at,
-                    company_id
+                    company_id,
+                    visibility_scope,
+                    department_ids
                 )
-                VALUES (%s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING id
             """, (
                 image_url,
@@ -271,6 +279,8 @@ def add_issue(
                 solution,
                 datetime.now(),
                 company_id,
+                visibility_scope,
+                department_ids or [],
             ))
 
             return cursor.fetchone()[0]
