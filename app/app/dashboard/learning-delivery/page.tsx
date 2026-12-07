@@ -97,14 +97,16 @@ export default function LearningDeliveryPage() {
   };
   const viewAssistantUpload = async (id:number) => {
     setError("");
+    const previewWindow = window.open("about:blank", "_blank");
+    if (!previewWindow) { setError("Please allow pop-ups to view uploaded material."); return; }
     try {
       const res = await fetch(API+`/api/assistant-uploads/${id}/file`, {headers:{Authorization:`Bearer ${token()}`}});
       if (!res.ok) { const data=await res.json(); throw new Error(data?.detail || "Unable to open uploaded material."); }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
-      window.open(url, "_blank", "noopener,noreferrer");
+      previewWindow.location.href = url;
       window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } catch(e:any) { setError(e.message || "Unable to open uploaded material."); }
+    } catch(e:any) { previewWindow.close(); setError(e.message || "Unable to open uploaded material."); }
   };
   const decideAssistantUpload = async (id:number, decision:"approve"|"reject") => {
     let note = "";
