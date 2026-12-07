@@ -279,7 +279,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <DashboardLayout>
-        <PageLoadingSkeleton title=Loading dashboard metrics variant="dashboard" />
+        <PageLoadingSkeleton title="Loading dashboard metrics" variant="dashboard" />
       </DashboardLayout>
     );
   }
@@ -356,52 +356,52 @@ export default function DashboardPage() {
 
 
           <MetricCard
-            title=Total Users
+            title="Total Users"
             value={
               loading
                 ? "..."
                 : users.toLocaleString()
             }
-            subtitle=Current platform users
+            subtitle="Current platform users"
             icon={<Users size={22} />}
             iconClassName="bg-blue-50 text-blue-500"
           />
 
 
           <MetricCard
-            title=Active Users
+            title="Active Users"
             value={
               loading
                 ? "..."
                 : activeUsers.toLocaleString()
             }
-            subtitle=Active in the last 30 days
+            subtitle="Active in the last 30 days"
             icon={<UserCheck size={22} />}
             iconClassName="bg-emerald-50 text-emerald-500"
           />
 
 
           <MetricCard
-            title=Total Courses
+            title="Total Courses"
             value={
               loading
                 ? "..."
                 : courses.toLocaleString()
             }
-            subtitle=Available courses
+            subtitle="Available courses"
             icon={<GraduationCap size={22} />}
             iconClassName="bg-violet-50 text-violet-500"
           />
 
 
           <MetricCard
-            title=Knowledge Files
+            title="Knowledge Files"
             value={
               loading
                 ? "..."
                 : files.toLocaleString()
             }
-            subtitle=Uploaded files
+            subtitle="Uploaded files"
             icon={<FileText size={22} />}
             iconClassName="bg-amber-50 text-amber-500"
           />
@@ -416,7 +416,7 @@ export default function DashboardPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
           <MetricCard
-            title=Total Learning Hours
+            title="Total Learning Hours"
             value={
               loading
                 ? "..."
@@ -425,13 +425,13 @@ export default function DashboardPage() {
                     maximumFractionDigits: 1,
                   })} h`
             }
-            subtitle=Tracked active learning time
+            subtitle="Tracked active learning time"
             icon={<Clock3 size={22} />}
           />
 
 
           <MetricCard
-            title=Course Completion Rate
+            title="Course Completion Rate"
             value={
               loading
                 ? "..."
@@ -439,33 +439,33 @@ export default function DashboardPage() {
                     maximumFractionDigits: 1,
                   })}%`
             }
-            subtitle=Fully completed enrollments
+            subtitle="Fully completed enrollments"
             icon={<TrendingUp size={22} />}
             iconClassName="bg-emerald-50 text-emerald-500"
           />
 
 
           <MetricCard
-            title=Certificates Issued
+            title="Certificates Issued"
             value={
               loading
                 ? "..."
                 : certificatesIssued.toLocaleString()
             }
-            subtitle=Issued certificates
+            subtitle="Issued certificates"
             icon={<Award size={22} />}
             iconClassName="bg-orange-50 text-orange-500"
           />
 
 
           <MetricCard
-            title=AI Conversations
+            title="AI Conversations"
             value={
               loading
                 ? "..."
                 : aiConversations.toLocaleString()
             }
-            subtitle=Recorded AI chat sessions
+            subtitle="Recorded AI chat sessions"
             icon={<Bot size={22} />}
             iconClassName="bg-indigo-50 text-indigo-500"
           />
