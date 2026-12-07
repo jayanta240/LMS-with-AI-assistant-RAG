@@ -12,7 +12,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useBranding } from "@/components/providers/BrandThemeProvider";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
   getNotifications,
   markNotificationRead,
@@ -25,7 +24,7 @@ export default function Header({
   onMenuClick?: () => void;
 }) {
   const { branding } = useBranding();
-  const { t } = useLanguage();
+  const t = (value: string) => value;
   const router = useRouter();
 
   const [notifications, setNotifications] =
