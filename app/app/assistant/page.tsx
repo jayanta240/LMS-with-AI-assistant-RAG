@@ -1808,7 +1808,7 @@ ${diagnosis.solution}
                       "assistant" && (
 
                       <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border"
+                        className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50"
                         style={{
                           borderColor:
                             "var(--brand-accent)",
@@ -2153,7 +2153,7 @@ ${diagnosis.solution}
                         {m.role ===
                           "assistant" && (
 
-                          <div className="mt-4 flex items-center gap-1 border-t border-slate-100 pt-3">
+                          <div className="mt-5 flex items-center gap-1 border-t border-slate-100 pt-3">
 
                             <button
                               type="button"
