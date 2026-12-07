@@ -486,7 +486,7 @@ export default function DepartmentsPage() {
                       handleCreate();
                     }
                   }}
-                  placeholder=e.g. Human Resources
+                  placeholder="e.g. Human Resources"
                   className="
                     h-11
                     w-full
@@ -578,7 +578,7 @@ export default function DepartmentsPage() {
               onChange={(e) =>
                 setSearch(e.target.value)
               }
-              placeholder=Search departments...
+              placeholder="Search departments..."
               className="
                 h-10
                 w-full
