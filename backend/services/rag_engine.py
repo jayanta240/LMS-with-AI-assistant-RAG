@@ -193,6 +193,33 @@ def init_qdrant():
             field_schema="keyword",
         )
 
+    # --------------------------------------------------------
+    # ISSUE IMAGE PAYLOAD INDEXES
+    # These indexes belong to ISSUE_COLLECTION, not the
+    # learning-content collection above. Image diagnosis filters
+    # by all three fields, so Qdrant requires these indexes.
+    # --------------------------------------------------------
+
+    issue_collection_info = client.get_collection(
+        ISSUE_COLLECTION
+    )
+    issue_payload_schema = issue_collection_info.payload_schema or {}
+    issue_existing_indexes = set(issue_payload_schema.keys())
+
+    issue_indexes = {
+        "company_id": "integer",
+        "visibility_scope": "keyword",
+        "department_ids": "integer",
+    }
+
+    for field_name, field_schema in issue_indexes.items():
+        if field_name not in issue_existing_indexes:
+            client.create_payload_index(
+                collection_name=ISSUE_COLLECTION,
+                field_name=field_name,
+                field_schema=field_schema,
+            )
+
     print("✅ Qdrant payload indexes ready")
 
     # ========================================================
