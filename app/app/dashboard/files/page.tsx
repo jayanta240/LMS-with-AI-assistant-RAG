@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import {
   FileText,
@@ -8,6 +9,7 @@ import {
   Trash2,
   RefreshCw,
   ExternalLink,
+  ImagePlus,
 } from "lucide-react";
 
 import {
@@ -163,6 +165,16 @@ This removes the file record from the database and its associated stored knowled
           </p>
 
         </div>
+
+        {role === "company_admin" && (
+          <Link
+            href="/dashboard/issues"
+            className="inline-flex items-center gap-2 self-start rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
+          >
+            <ImagePlus size={17} />
+            Manage AI Issue Images
+          </Link>
+        )}
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
 
