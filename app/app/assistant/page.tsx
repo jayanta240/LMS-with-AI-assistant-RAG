@@ -1798,43 +1798,20 @@ ${diagnosis.solution}
                     key={index}
                     className={
                       m.role === "user"
-                        ? "flex justify-end pl-8 sm:pl-16"
-                        : "flex items-start gap-3 sm:gap-4 pr-2 sm:pr-10"
+                        ? "flex justify-end"
+                        : "flex items-start gap-3"
                     }
                   >
 
 
-                    {m.role ===
-                      "assistant" && (
 
-                      <div
-                        className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50"
-                        style={{
-                          borderColor:
-                            "var(--brand-accent)",
-                          backgroundColor:
-                            "color-mix(in srgb, var(--brand-accent) 10%, white)",
-                        }}
-                      >
-
-                        <Sparkles
-                          size={17}
-                          style={{
-                            color:
-                              "var(--brand-accent)",
-                          }}
-                        />
-
-                      </div>
-
-                    )}
 
 
                     <div
                       className={
                         m.role === "user"
-                          ? "max-w-[88%] sm:max-w-[76%]"
-                          : "min-w-0 max-w-[94%] flex-1 sm:max-w-[88%]"
+                          ? "max-w-[85%] sm:max-w-[75%]"
+                          : "min-w-0 max-w-full flex-1"
                       }
                     >
 
@@ -1842,16 +1819,16 @@ ${diagnosis.solution}
                       <div
                         className={
                           m.role === "user"
-                            ? "rounded-2xl rounded-br-md border border-indigo-600 px-5 py-3.5 text-sm leading-7 text-white shadow-md sm:px-6"
-                            : "rounded-2xl rounded-tl-md border border-slate-200 bg-white px-5 py-5 shadow-sm sm:px-7 sm:py-6"
+                            ? "rounded-3xl rounded-br-lg bg-slate-100 px-4 py-3 text-sm leading-7 text-slate-800 sm:px-5"
+                            : "border-0 bg-transparent px-0 py-1 shadow-none"
                         }
                         style={
                           m.role === "user"
                             ? {
                                 backgroundColor:
-                                  "var(--brand-primary)",
+                                  "#f1f5f9",
                                 color:
-                                  "#ffffff",
+                                  "#1e293b",
                               }
                             : undefined
                         }
