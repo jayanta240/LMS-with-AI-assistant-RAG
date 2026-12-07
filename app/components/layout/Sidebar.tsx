@@ -65,11 +65,6 @@ const superAdminMenu: MenuItem[] = [
     icon: FolderOpen,
   },
   {
-    name: "Issue Images",
-    href: "/dashboard/issues",
-    icon: ImagePlus,
-  },
-  {
     name: "AI Assistant",
     href: "/assistant",
     icon: Bot,
@@ -137,6 +132,11 @@ const companyMenu: MenuItem[] = [
     name: "Files & Documents",
     href: "/dashboard/files",
     icon: FolderOpen,
+  },
+  {
+    name: "Issue Images",
+    href: "/dashboard/issues",
+    icon: ImagePlus,
   },
   {
     name: "AI Assistant",
