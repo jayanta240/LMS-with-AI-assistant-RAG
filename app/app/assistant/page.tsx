@@ -1099,7 +1099,7 @@ ${diagnosis.solution}
             </div>
 
             <p className="mt-1 text-sm text-slate-500">
-              Ask anything about your organization&apos;s knowledge base.
+              Your intelligent workspace for exploring company knowledge, understanding documents, and solving everyday questions.
             </p>
 
             <button
@@ -1731,13 +1731,13 @@ ${diagnosis.solution}
                 </div>
 
 
-                <h2 className="mt-5 text-3xl font-bold text-slate-900">
-                  Hello, Admin
+                <h2 className="mt-6 text-3xl font-extrabold tracking-tight text-slate-950">
+                  What would you like to explore?
                 </h2>
 
 
-                <p className="mt-2 text-base text-slate-500">
-                  How can I help you today?
+                <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
+                  Ask a question, find information in your uploaded learning materials, or choose a prompt below to get started.
                 </p>
 
 
