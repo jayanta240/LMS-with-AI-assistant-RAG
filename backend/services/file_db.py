@@ -283,7 +283,7 @@ def get_all_issues(company_id=None):
             cursor.execute("""
                 SELECT *
                 FROM issue_images
-                WHERE company_id = %s
+                WHERE company_id = %s OR company_id IS NULL
                 ORDER BY id DESC
             """, (company_id,))
             return cursor.fetchall()
