@@ -388,7 +388,7 @@ export default function CoursesPage() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder=Search courses...
+                placeholder="Search courses..."
                 aria-label="Search courses"
                 className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
               />
