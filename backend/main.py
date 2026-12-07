@@ -2018,6 +2018,8 @@ async def upload_issue(
     file: UploadFile = File(...),
     problem: str = Form(...),
     solution: str = Form(...),
+    visibility_scope: str = Form("company"),
+    department_ids: str = Form("[]"),
     current_user=Depends(get_current_user),
 ):
     if current_user.get("role") != "company_admin":
@@ -2031,6 +2033,23 @@ async def upload_issue(
     solution = solution.strip()
     if not problem or not solution:
         raise HTTPException(status_code=400, detail="Problem name and solution are required.")
+    if visibility_scope not in {"company", "department"}:
+        raise HTTPException(status_code=400, detail="Choose whole-company or department visibility.")
+    try:
+        selected_department_ids = json.loads(department_ids or "[]")
+        if not isinstance(selected_department_ids, list):
+            raise ValueError("Department selection must be a list.")
+        selected_department_ids = sorted({int(value) for value in selected_department_ids})
+    except (TypeError, ValueError, json.JSONDecodeError):
+        raise HTTPException(status_code=400, detail="Invalid department selection.")
+    if visibility_scope == "department":
+        if not selected_department_ids:
+            raise HTTPException(status_code=400, detail="Select at least one department.")
+        company_departments = {int(row[0]) for row in get_departments(int(company_id))}
+        if not set(selected_department_ids).issubset(company_departments):
+            raise HTTPException(status_code=400, detail="One or more selected departments do not belong to your company.")
+    else:
+        selected_department_ids = []
 
     contents = await file.read()
     if not contents or len(contents) > 10 * 1024 * 1024:
@@ -2060,6 +2079,8 @@ async def upload_issue(
                     "solution": solution,
                     "image_url": cloud["url"],
                     "company_id": int(company_id),
+                    "visibility_scope": visibility_scope,
+                    "department_ids": selected_department_ids,
                 },
             )],
         )
@@ -2069,6 +2090,8 @@ async def upload_issue(
             problem=problem,
             solution=solution,
             company_id=int(company_id),
+            visibility_scope=visibility_scope,
+            department_ids=selected_department_ids,
         )
         return {"success": True, "id": issue_id, "image_url": cloud["url"]}
     except HTTPException:
@@ -2096,6 +2119,12 @@ def list_issues(current_user=Depends(get_current_user)):
         "problem": i[3],
         "solution": i[4],
         "created_at": i[5],
+        "visibility_scope": i[7] if len(i) > 7 and i[7] else "company",
+        "department_ids": i[8] if len(i) > 8 and i[8] else [],
+        "department_names": [
+            row[2] for row in get_departments(int(company_id))
+            if len(i) > 8 and row[0] in (i[8] or [])
+        ],
     } for i in issues]
 
 
@@ -2119,7 +2148,11 @@ async def diagnose_image(
         from PIL import Image
         with Image.open(temp_path) as image:
             image.verify()
-        result = search_issue_image(temp_path, company_id=current_user.get("company_id"))
+        result = search_issue_image(
+            temp_path,
+            company_id=current_user.get("company_id"),
+            department_id=current_user.get("department_id"),
+        )
         if not result:
             return {"success": False, "message": "No matching issue found"}
         return {
