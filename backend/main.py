@@ -12,7 +12,6 @@ from bookmark_routes import router as bookmark_router, init_bookmark_db
 from learner_notes_routes import router as learner_notes_router, init_learner_notes_db
 from learning_delivery_routes import router as learning_delivery_router, init_learning_delivery_db
 from assistant_upload_approval_routes import router as assistant_upload_approval_router, init_assistant_upload_approval_db, stage_assistant_upload
-from user_preferences_routes import router as user_preferences_router, init_user_preferences_db
 from config import settings
 from services.certificate_expiry_reminder_service import process_due_certificate_expiry_reminders
 import asyncio
@@ -147,7 +146,6 @@ from services.course_db import (
 
 from services.video_generator import generate_video
 from models.schemas import ChatRequest, ChatResponse, SourceItem,CourseCreate,LessonCreate,LessonProgressRequest, RewriteRequest
-from services.translation_service import detect_lang, to_english, translate_back
 from services.storage_service import upload_video
 from services.rag_engine import (
     init_qdrant,
@@ -193,7 +191,6 @@ app.include_router(bookmark_router)
 app.include_router(learner_notes_router)
 app.include_router(learning_delivery_router)
 app.include_router(assistant_upload_approval_router)
-app.include_router(user_preferences_router)
 
 # Lightweight diagnostics: log only slow API requests. Never log query
 # strings, request bodies, authorization headers, or personal data.
@@ -302,7 +299,6 @@ def startup():
     init_learner_notes_db()
     init_learning_delivery_db()
     init_assistant_upload_approval_db()
-    init_user_preferences_db()
     init_password_reset_db()
     print("🚀 Initializing Qdrant...")
     init_qdrant()
@@ -604,50 +600,7 @@ def chat(
         current_user.get("role")
     )
 
-    # ============================================================
-    # MULTILINGUAL LANGUAGE HANDLING
-    # Supports English, Hindi and Bengali.
-    # User question is translated to English for retrieval, then
-    # the final answer is translated back to the user's language.
-    # ============================================================
-
-    try:
-        lang = detect_lang(req.message) or "en"
-    except Exception as language_error:
-        print("⚠️ Language detection failed:", language_error)
-        lang = "en"
-
-    # Keep this demo explicitly limited to the languages we are
-    # activating for the client meeting. Unknown detections fall
-    # back to English instead of breaking the request.
-    if lang not in {"en", "hi", "bn"}:
-        print("⚠️ Unsupported detected language:", lang, "→ using English")
-        lang = "en"
-
-    print("🌐 DETECTED LANGUAGE:", lang)
-
-    # ------------------------------------------------------------
-    # Translate question to English for Qdrant retrieval.
-    # This is important because the indexed PDF/DOCX/video content
-    # is being searched through one stable retrieval language.
-    # ------------------------------------------------------------
-
-    if lang == "en":
-        english_query = req.message
-    else:
-        try:
-            english_query = to_english(req.message)
-        except Exception as translation_error:
-            print("⚠️ Query translation failed:", translation_error)
-            # Do not crash the chat. We can still attempt retrieval
-            # using the original user text.
-            english_query = req.message
-
-    language_instruction = {
-        "en": "IMPORTANT: Answer in English.",
-        "hi": "IMPORTANT: Answer in Hindi (हिंदी). Do not answer in English or Bengali.",
-        "bn": "IMPORTANT: Answer in Bengali (বাংলা). Do not answer in English or Hindi.",
-    }[lang]
+    english_query = req.message
 
     # ============================================================
     # INTENT DETECTION
@@ -671,12 +624,6 @@ def chat(
         # Generate one canonical greeting and translate it back
         # so greeting behavior remains consistent for all three languages.
         answer = "Hello 👋 How can I help you with your learning today?"
-
-        if lang != "en":
-            try:
-                answer = translate_back(answer, lang)
-            except Exception as translation_error:
-                print("⚠️ Greeting translation failed:", translation_error)
 
         
 
@@ -758,12 +705,6 @@ def chat(
             "No relevant information was found in the uploaded files "
             "available to your company."
         )
-
-        if lang != "en":
-            try:
-                answer = translate_back(answer, lang)
-            except Exception as translation_error:
-                print("⚠️ No-results translation failed:", translation_error)
 
         
 
@@ -1019,12 +960,6 @@ def chat(
             "available to your company."
         )
 
-        if lang != "en":
-            try:
-                answer = translate_back(answer, lang)
-            except Exception as translation_error:
-                print("⚠️ No-results translation failed:", translation_error)
-
         session_data["messages"].append({
             "role": "user",
             "content": req.message
@@ -1106,7 +1041,6 @@ def chat(
         prompt = f"""
 You are an intelligent AI learning assistant.
 
-{language_instruction}
 
 IMPORTANT RULES:
 
@@ -1194,19 +1128,6 @@ QUESTION:
     answer = ask_llm(
         prompt
     )
-
-    # ============================================================
-    # FINAL LANGUAGE OUTPUT
-    # Translate the model's answer back to the language used
-    # by the user. Retrieval still happens in English.
-    # ============================================================
-
-    if lang != "en":
-        try:
-            answer = translate_back(answer, lang)
-        except Exception as translation_error:
-            print("⚠️ Answer translation failed:", translation_error)
-            # Keep the English answer rather than returning a 500.
 
     # ============================================================
     # SOURCES
