@@ -17,6 +17,7 @@ import {
   LogOut,
   FolderOpen,
   ClipboardList,
+  ImagePlus,
   Workflow,
   X,
 } from "lucide-react";
@@ -62,6 +63,11 @@ const superAdminMenu: MenuItem[] = [
     name: "Files & Documents",
     href: "/dashboard/files",
     icon: FolderOpen,
+  },
+  {
+    name: "Issue Images",
+    href: "/dashboard/issues",
+    icon: ImagePlus,
   },
   {
     name: "AI Assistant",
