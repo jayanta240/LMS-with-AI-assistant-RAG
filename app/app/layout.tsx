@@ -31,7 +31,7 @@ export default function RootLayout({
 }) {
 
   return (
-    <html lang="en">
+    <html lang="en" data-ui-version="language-controls-removed">
 
       <body>
 
