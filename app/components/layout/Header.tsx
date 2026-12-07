@@ -273,7 +273,7 @@ export default function Header({
             hover:bg-slate-50
             hover:text-slate-900
           "
-          title=Calendar
+          title="Calendar"
         >
           <CalendarDays size={20} />
         </button>
@@ -298,7 +298,7 @@ export default function Header({
               hover:bg-slate-50
               hover:text-slate-900
             "
-            title=Notifications
+            title="Notifications"
             aria-expanded={notificationsOpen}
           >
             <Bell size={21} />
@@ -553,7 +553,7 @@ export default function Header({
           <button
             type="button"
             className="ml-1 hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-slate-700 sm:block"
-            title=Account menu
+            title="Account menu"
           >
             <span className="text-xs">
               ⌄
