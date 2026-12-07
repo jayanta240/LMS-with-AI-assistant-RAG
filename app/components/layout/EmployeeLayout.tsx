@@ -464,7 +464,7 @@ export default function EmployeeLayout({
             <button
               type="button"
               onClick={logout}
-              title=Logout
+              title="Logout"
               className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
             >
               <LogOut size={17} />
