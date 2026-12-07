@@ -332,6 +332,11 @@ This removes the file record from the database and its associated stored knowled
                   </div>
                   <p className="mt-3 text-xs text-slate-400">Submitted {file.uploaded_at ? new Date(file.uploaded_at).toLocaleString() : "-"}</p>
                   <button type="button" onClick={async () => {
+                    const previewWindow = window.open("about:blank", "_blank");
+                    if (!previewWindow) {
+                      alert("Please allow pop-ups to view rejected material.");
+                      return;
+                    }
                     try {
                       const token = localStorage.getItem("token") || "";
                       const api = process.env.NEXT_PUBLIC_API_URL || window.location.origin;
