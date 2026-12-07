@@ -32,6 +32,8 @@ import {
   Plus,
   Upload,
   Paperclip,
+  Mic,
+  MicOff,
   Send,
   X,
   FileText,
@@ -146,6 +148,9 @@ export default function Home() {
 
   const bottomRef =
     useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
 
 
   // =========================================================
@@ -423,6 +428,84 @@ ${diagnosis.solution}
     }
   }
 
+
+  // =========================================================
+  // VOICE DICTATION
+  // =========================================================
+
+  function toggleVoiceInput() {
+    setVoiceError("");
+    const SpeechRecognition =
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setVoiceError("Voice input is not supported in this browser. Please use Chrome or Edge.");
+      return;
+    }
+
+    if (recognitionRef.current && isListening) {
+      recognitionRef.current.stop();
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognitionRef.current = recognition;
+    recognition.lang = navigator.language || "en-IN";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    let finalTranscript = "";
+    const existingText = message.trim();
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      setVoiceError("");
+    };
+
+    recognition.onresult = (event: any) => {
+      let interimTranscript = "";
+      for (let index = event.resultIndex; index < event.results.length; index++) {
+        const transcript = event.results[index][0]?.transcript || "";
+        if (event.results[index].isFinal) finalTranscript += transcript;
+        else interimTranscript += transcript;
+      }
+      const spokenText = [existingText, finalTranscript, interimTranscript]
+        .filter(Boolean)
+        .join(" ")
+        .replace(/\\s+/g, " ")
+        .trim();
+      setMessage(spokenText);
+    };
+
+    recognition.onerror = (event: any) => {
+      if (event.error !== "no-speech" && event.error !== "aborted") {
+        setVoiceError("Could not access voice input. Check microphone permission and try again.");
+      }
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+      recognitionRef.current = null;
+    };
+
+    try {
+      recognition.start();
+    } catch {
+      setIsListening(false);
+      setVoiceError("Voice input could not start. Please try again.");
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.onend = null;
+        recognitionRef.current.stop();
+        recognitionRef.current = null;
+      }
+    };
+  }, []);
 
   // =========================================================
   // ENTER TO SEND
@@ -2397,11 +2480,23 @@ ${diagnosis.solution}
               onKeyDown={
                 handleKeyDown
               }
-              placeholder="Ask anything..."
+              placeholder={isListening ? "Listening... speak now" : "Ask anything..."}
               disabled={loading}
               className="flex-1 bg-transparent px-1 text-sm text-slate-800 outline-none placeholder:text-slate-400 disabled:opacity-60"
             />
 
+
+            <button
+              type="button"
+              onClick={toggleVoiceInput}
+              disabled={loading}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-40 ${isListening ? "bg-red-50 text-red-600 ring-2 ring-red-200" : "text-slate-500 hover:bg-slate-100"}`}
+              title={isListening ? "Stop voice input" : "Start voice input"}
+              aria-label={isListening ? "Stop voice input" : "Start voice input"}
+              aria-pressed={isListening}
+            >
+              {isListening ? <MicOff size={18} /> : <Mic size={18} />}
+            </button>
 
             <button
               type="button"
@@ -2445,6 +2540,8 @@ ${diagnosis.solution}
           </div>
 
 
+          {voiceError && <p role="alert" className="mt-2 text-center text-xs text-rose-600">{voiceError}</p>}
+          {isListening && <p className="mt-2 text-center text-xs text-rose-600">Listening — your words will appear in the message field. Press the microphone again to stop.</p>}
           <p className="mt-3 text-center text-[11px] text-slate-400">
             AI responses may not always be 100% accurate.
             Please verify important information.
