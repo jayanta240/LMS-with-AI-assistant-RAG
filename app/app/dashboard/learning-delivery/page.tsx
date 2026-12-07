@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { getCurrentUser } from "@/lib/current-user";
-import { ArrowRight, FileUp, GraduationCap, RefreshCw, Search, ShieldCheck, UploadCloud, Workflow, X } from "lucide-react";
+import { Activity, ArrowRight, FileUp, GraduationCap, RefreshCw, Search, ShieldCheck, UploadCloud, Workflow, X } from "lucide-react";
 
 const API = process.env.NEXT_PUBLIC_API_URL || (typeof window !== "undefined" ? window.location.origin : "http://localhost:8000");
 const statusLabels: Record<string,string> = {
