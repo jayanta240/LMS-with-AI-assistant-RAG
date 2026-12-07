@@ -393,7 +393,7 @@ export default function LoginPage() {
                           handleLogin();
                         }
                       }}
-                      placeholder=Enter your password
+                      placeholder="Enter your password"
                       autoComplete="current-password"
                       className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
                     />
