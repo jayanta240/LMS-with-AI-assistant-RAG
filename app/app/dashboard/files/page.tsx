@@ -25,10 +25,21 @@ type FileItem = {
   uploaded_at: string;
   company_id?: number;
 };
+type RejectedFile = {
+  id: number;
+  filename: string;
+  size_mb: number;
+  uploaded_at: string | null;
+  department: string | null;
+  uploaded_by: string;
+  rejection_reason: string;
+  rejected_by: string;
+};
 
 export default function FilesPage() {
 
   const [files, setFiles] = useState<FileItem[]>([]);
+  const [rejectedFiles, setRejectedFiles] = useState<RejectedFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [role, setRole] = useState("");
@@ -41,11 +52,23 @@ export default function FilesPage() {
 
       const data = await getFiles();
 
-      setFiles(
-        Array.isArray(data)
-          ? data
-          : []
-      );
+      setFiles(Array.isArray(data) ? data : []);
+
+      if ((localStorage.getItem("role") || "") === "company_admin") {
+        const token = localStorage.getItem("token") || "";
+        const api = process.env.NEXT_PUBLIC_API_URL || window.location.origin;
+        const rejectedResponse = await fetch(api + "/api/assistant-uploads/rejected", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!rejectedResponse.ok) {
+          const errorData = await rejectedResponse.json();
+          throw new Error(errorData?.detail || "Unable to load rejected documents.");
+        }
+        const rejectedData = await rejectedResponse.json();
+        setRejectedFiles(Array.isArray(rejectedData) ? rejectedData : []);
+      } else {
+        setRejectedFiles([]);
+      }
 
     } catch (error) {
 
@@ -55,6 +78,7 @@ export default function FilesPage() {
       );
 
       setFiles([]);
+      setRejectedFiles([]);
 
     } finally {
 
@@ -282,6 +306,51 @@ This removes the file record from the database and its associated stored knowled
 
         )}
 
+
+        {role === "company_admin" && rejectedFiles.length > 0 && (
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">Rejected documents</h2>
+                <p className="mt-1 text-sm text-slate-500">Materials rejected during the approval process, with the approver's reason.</p>
+              </div>
+              <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">{rejectedFiles.length} rejected</span>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {rejectedFiles.map((file) => (
+                <div key={file.id} className="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-slate-900">{file.filename}</p>
+                      <p className="mt-1 text-xs text-slate-500">{file.department || "Company-wide"} · Uploaded by {file.uploaded_by}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-700">Rejected</span>
+                  </div>
+                  <div className="mt-4 rounded-xl bg-rose-50 p-3">
+                    <p className="text-xs font-semibold text-rose-800">Rejected by {file.rejected_by}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-rose-900">{file.rejection_reason || "No reason was recorded."}</p>
+                  </div>
+                  <p className="mt-3 text-xs text-slate-400">Submitted {file.uploaded_at ? new Date(file.uploaded_at).toLocaleString() : "-"}</p>
+                  <button type="button" onClick={async () => {
+                    try {
+                      const token = localStorage.getItem("token") || "";
+                      const api = process.env.NEXT_PUBLIC_API_URL || window.location.origin;
+                      const response = await fetch(api + `/api/assistant-uploads/${file.id}/file`, { headers: { Authorization: `Bearer ${token}` } });
+                      if (!response.ok) { const data = await response.json(); throw new Error(data?.detail || "Unable to open rejected material."); }
+                      const url = URL.createObjectURL(await response.blob());
+                      window.open(url, "_blank", "noopener,noreferrer");
+                      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+                    } catch (error: any) {
+                      alert(error?.message || "Unable to open rejected material.");
+                    }
+                  }} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-50">
+                    <ExternalLink size={16} /> View rejected material
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
     </DashboardLayout>
