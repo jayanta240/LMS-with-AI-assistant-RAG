@@ -567,7 +567,11 @@ def chat(
     except Exception as ai_tracking_error:
         print("⚠️ Failed to record AI activity:", ai_tracking_error)
 
-    from services.llm_service import (\n        ask_llm,\n        normalize_query_for_retrieval,\n        localize_fixed_response,\n    )
+    from services.llm_service import (
+    ask_llm,
+    normalize_query_for_retrieval,
+    localize_fixed_response,
+)
 
     # ============================================================
     # AUTHENTICATED USER / COMPANY
