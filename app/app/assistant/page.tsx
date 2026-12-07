@@ -264,6 +264,12 @@ export default function Home() {
       },
     ]);
 
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+      setIsListening(false);
+    }
+
     setLoading(true);
 
     try {
