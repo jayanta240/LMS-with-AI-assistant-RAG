@@ -1860,7 +1860,6 @@ ${diagnosis.solution}
 
                         <div
                           className={m.role === "user" ? "whitespace-pre-wrap break-words text-sm leading-7 text-white [&_*]:text-white" : "prose prose-sm max-w-none break-words text-slate-700 prose-headings:mb-3 prose-headings:mt-6 prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-slate-900 prose-h1:text-xl prose-h2:text-lg prose-h3:text-base prose-p:my-3 prose-p:leading-7 prose-strong:font-semibold prose-strong:text-slate-900 prose-li:my-1.5 prose-li:leading-7 prose-ul:my-3 prose-ol:my-3 prose-a:font-medium prose-a:text-indigo-600 prose-a:underline-offset-2 prose-blockquote:border-l-2 prose-blockquote:border-indigo-300 prose-blockquote:bg-indigo-50/60 prose-blockquote:px-4 prose-blockquote:py-1 prose-code:rounded-md prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-pre:overflow-x-auto prose-pre:rounded-xl prose-pre:bg-slate-950 prose-pre:p-4 prose-pre:text-slate-100 prose-table:w-full prose-table:border-collapse prose-th:border prose-th:border-slate-200 prose-th:bg-slate-50 prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:text-xs prose-th:font-semibold prose-th:text-slate-600 prose-td:border prose-td:border-slate-200 prose-td:px-3 prose-td:py-2 prose-td:text-sm prose-td:text-slate-700"}>
-                        >
 
                           <ReactMarkdown
                             remarkPlugins={[
