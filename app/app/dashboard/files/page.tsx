@@ -338,9 +338,10 @@ This removes the file record from the database and its associated stored knowled
                       const response = await fetch(api + `/api/assistant-uploads/${file.id}/file`, { headers: { Authorization: `Bearer ${token}` } });
                       if (!response.ok) { const data = await response.json(); throw new Error(data?.detail || "Unable to open rejected material."); }
                       const url = URL.createObjectURL(await response.blob());
-                      window.open(url, "_blank", "noopener,noreferrer");
+                      previewWindow.location.href = url;
                       window.setTimeout(() => URL.revokeObjectURL(url), 60000);
                     } catch (error: any) {
+                      previewWindow.close();
                       alert(error?.message || "Unable to open rejected material.");
                     }
                   }} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-50">
