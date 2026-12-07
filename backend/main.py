@@ -2017,106 +2017,125 @@ async def upload_image(
 async def upload_issue(
     file: UploadFile = File(...),
     problem: str = Form(...),
-    solution: str = Form(...)
+    solution: str = Form(...),
+    current_user=Depends(get_current_user),
 ):
+    if current_user.get("role") != "company_admin":
+        raise HTTPException(status_code=403, detail="Only Company Admin can manage issue images.")
+    company_id = current_user.get("company_id")
+    if not company_id:
+        raise HTTPException(status_code=400, detail="Your account is not linked to a company.")
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="Please upload a valid image.")
+    problem = problem.strip()
+    solution = solution.strip()
+    if not problem or not solution:
+        raise HTTPException(status_code=400, detail="Problem name and solution are required.")
 
-    temp_path = f"temp/{file.filename}"
-
-    with open(temp_path, "wb") as buffer:
-        shutil.copyfileobj(
-            file.file,
-            buffer
-        )
-
-    cloud = upload_issue_image(temp_path)
-    embedding = get_image_embedding(
-         temp_path
-    )
-
-    client = get_client()
-
-    client.upsert(
-        collection_name=ISSUE_COLLECTION,
-        points=[
-            PointStruct(
-                id=str(uuid4()),
+    contents = await file.read()
+    if not contents or len(contents) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Image must be non-empty and no larger than 10 MB.")
+    import tempfile
+    suffix = os.path.splitext(file.filename or "")[1].lower() or ".jpg"
+    temp_path = None
+    cloud = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix, dir="temp") as temp_file:
+            temp_file.write(contents)
+            temp_path = temp_file.name
+        # Validate that the file is a readable image before storing it.
+        from PIL import Image
+        with Image.open(temp_path) as image:
+            image.verify()
+        cloud = upload_issue_image(temp_path)
+        embedding = get_image_embedding(temp_path)
+        point_id = str(uuid4())
+        get_client().upsert(
+            collection_name=ISSUE_COLLECTION,
+            points=[PointStruct(
+                id=point_id,
                 vector=embedding,
                 payload={
                     "problem": problem,
                     "solution": solution,
-                    "image_url": cloud["url"]
-                }
-            )
-        ]
-    )
+                    "image_url": cloud["url"],
+                    "company_id": int(company_id),
+                },
+            )],
+        )
+        issue_id = add_issue(
+            image_url=cloud["url"],
+            public_id=cloud["public_id"],
+            problem=problem,
+            solution=solution,
+            company_id=int(company_id),
+        )
+        return {"success": True, "id": issue_id, "image_url": cloud["url"]}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logging.getLogger(__name__).exception("Issue image upload failed")
+        raise HTTPException(status_code=500, detail="Unable to save this issue image. Please try again.")
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)
 
-    print("✅ Issue image stored in Qdrant")
 
-    add_issue(
-        image_url=cloud["url"],
-        public_id=cloud["public_id"],
-        problem=problem,
-        solution=solution
-    )
-
-    if os.path.exists(temp_path):
-        os.remove(temp_path)
-
-    return {
-        "success": True,
-        "image_url": cloud["url"]
-    }
 @app.get("/api/issues")
-def list_issues():
+def list_issues(current_user=Depends(get_current_user)):
+    if current_user.get("role") != "company_admin":
+        raise HTTPException(status_code=403, detail="Only Company Admin can view issue images.")
+    company_id = current_user.get("company_id")
+    if not company_id:
+        raise HTTPException(status_code=400, detail="Your account is not linked to a company.")
+    issues = get_all_issues(company_id=int(company_id))
+    return [{
+        "id": i[0],
+        "image_url": i[1],
+        "public_id": i[2],
+        "problem": i[3],
+        "solution": i[4],
+        "created_at": i[5],
+    } for i in issues]
 
-    issues = get_all_issues()
 
-    result = []
-
-    for i in issues:
-
-        result.append({
-            "id": i[0],
-            "image_url": i[1],
-            "public_id": i[2],
-            "problem": i[3],
-            "solution": i[4],
-            "created_at": i[5]
-        })
-
-    return result
 @app.post("/api/diagnose-image")
 async def diagnose_image(
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
+    current_user=Depends(get_current_user),
 ):
-
-    temp_path = f"temp/{file.filename}"
-
-    with open(temp_path, "wb") as buffer:
-        shutil.copyfileobj(
-            file.file,
-            buffer
-        )
-
-    result = search_issue_image(
-        temp_path
-    )
-
-    if os.path.exists(temp_path):
-        os.remove(temp_path)
-
-    if not result:
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="Please attach a valid image.")
+    contents = await file.read()
+    if not contents or len(contents) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Image must be non-empty and no larger than 10 MB.")
+    import tempfile
+    suffix = os.path.splitext(file.filename or "")[1].lower() or ".jpg"
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix, dir="temp") as temp_file:
+            temp_file.write(contents)
+            temp_path = temp_file.name
+        from PIL import Image
+        with Image.open(temp_path) as image:
+            image.verify()
+        result = search_issue_image(temp_path, company_id=current_user.get("company_id"))
+        if not result:
+            return {"success": False, "message": "No matching issue found"}
         return {
-            "success": False,
-            "message": "No matching issue found"
+            "success": True,
+            "similarity": result["score"],
+            "problem": result["problem"],
+            "solution": result["solution"],
         }
-
-    return {
-        "success": True,
-        "similarity": result["score"],
-        "problem": result["problem"],
-        "solution": result["solution"]
-    }
+    except HTTPException:
+        raise
+    except Exception:
+        logging.getLogger(__name__).exception("Image diagnosis failed")
+        raise HTTPException(status_code=500, detail="Image diagnosis is temporarily unavailable.")
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)
 @app.post("/api/generate-video")
 def generate_video_api(req: ChatRequest):
     from services.rag_engine import search
