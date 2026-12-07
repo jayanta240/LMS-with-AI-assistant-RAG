@@ -6,7 +6,7 @@ from services.rag_engine import (
     get_client,
     ISSUE_COLLECTION
 )
-from qdrant_client.models import Filter, FieldCondition, MatchValue
+from qdrant_client.models import Filter, FieldCondition, MatchValue, IsEmptyCondition, PayloadField
 
 
 def search_issue_image(image_path, company_id=None):
@@ -21,7 +21,10 @@ def search_issue_image(image_path, company_id=None):
         collection_name=ISSUE_COLLECTION,
         query=embedding,
         query_filter=Filter(
-            must=[FieldCondition(key="company_id", match=MatchValue(value=int(company_id)))]
+            should=[
+                FieldCondition(key="company_id", match=MatchValue(value=int(company_id))),
+                IsEmptyCondition(is_empty=PayloadField(key="company_id")),
+            ]
         ),
         limit=1
     )
