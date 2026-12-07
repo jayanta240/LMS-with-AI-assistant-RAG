@@ -1098,10 +1098,6 @@ ${diagnosis.solution}
 
             </div>
 
-            <p className="mt-1 text-sm text-slate-500">
-              
-            </p>
-
             <button
               type="button"
               onClick={() => {
