@@ -1,7 +1,4 @@
 "use client";
-
-import { useLanguage } from "@/components/providers/LanguageProvider";
-
 type SkeletonVariant = "dashboard" | "cards" | "table";
 
 export default function PageLoadingSkeleton({
@@ -13,7 +10,6 @@ export default function PageLoadingSkeleton({
   variant?: SkeletonVariant;
   rows?: number;
 }) {
-  const { t } = useLanguage();
   return (
     <section
       role="status"
@@ -27,8 +23,8 @@ export default function PageLoadingSkeleton({
           <span className="relative h-3 w-3 animate-pulse rounded-full bg-amber-500" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-slate-800">{t(title)}</p>
-          <p className="mt-1 text-xs text-slate-500">{t("Fetching the latest information…")}</p>
+          <p className="text-sm font-semibold text-slate-800">{title}</p>
+          <p className="mt-1 text-xs text-slate-500">{"Fetching the latest information…"}</p>
         </div>
         <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-amber-400 [animation-delay:-0.2s]" />
