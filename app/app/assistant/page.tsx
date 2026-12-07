@@ -44,6 +44,8 @@ import {
   ChevronUp,
   Loader2,
   Image as ImageIcon,
+  Mic,
+  MicOff,
 } from "lucide-react";
 
 import {
@@ -146,6 +148,11 @@ export default function Home() {
 
   const bottomRef =
     useRef<HTMLDivElement>(null);
+
+  const [isListening, setIsListening] = useState(false);
+  const [speechError, setSpeechError] = useState("");
+  const [speechLanguage, setSpeechLanguage] = useState("en-IN");
+  const recognitionRef = useRef<any>(null);
 
 
   // =========================================================
@@ -439,6 +446,102 @@ ${diagnosis.solution}
       handleSend();
     }
   }
+
+
+  // =========================================================
+  // VOICE INPUT (BROWSER SPEECH RECOGNITION)
+  // =========================================================
+
+  function toggleVoiceInput() {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+
+    if (typeof window === "undefined") return;
+
+    const browserWindow = window as any;
+    const SpeechRecognition =
+      browserWindow.SpeechRecognition ||
+      browserWindow.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setSpeechError(
+        "Voice input is not supported by this browser. Please use the latest Chrome or Edge."
+      );
+      return;
+    }
+
+    try {
+      setSpeechError("");
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = speechLanguage;
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        setIsListening(true);
+        setSpeechError("");
+      };
+
+      recognition.onresult = (event: any) => {
+        const transcript = Array.from(event.results || [])
+          .map((result: any) => result[0]?.transcript || "")
+          .join(" ")
+          .trim();
+
+        if (transcript) {
+          setMessage((previous) =>
+            previous.trim()
+              ? `${previous.trimEnd()} ${transcript}`
+              : transcript
+          );
+        }
+      };
+
+      recognition.onerror = (event: any) => {
+        const errors: Record<string, string> = {
+          "not-allowed": "Microphone access was denied. Allow microphone access in your browser settings and try again.",
+          "service-not-allowed": "Your browser blocked speech recognition. Check your browser permissions.",
+          "audio-capture": "No microphone was detected. Connect or enable a microphone and try again.",
+          "no-speech": "No speech was detected. Please try speaking again.",
+          "network": "Speech recognition could not connect. Check your internet connection and try again.",
+          "language-not-supported": "This browser does not support speech recognition for the selected language.",
+        };
+
+        setSpeechError(
+          errors[event.error] ||
+          "Voice input stopped unexpectedly. Please try again."
+        );
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+        if (recognitionRef.current === recognition) {
+          recognitionRef.current = null;
+        }
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch (error) {
+      console.error("Could not start voice input:", error);
+      setIsListening(false);
+      setSpeechError(
+        "Could not start the microphone. Check browser microphone permissions and try again."
+      );
+      recognitionRef.current = null;
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
+    };
+  }, []);
 
 
   // =========================================================
@@ -2389,18 +2492,52 @@ ${diagnosis.solution}
 
             <input
               value={message}
-              onChange={(e) =>
-                setMessage(
-                  e.target.value
-                )
-              }
-              onKeyDown={
-                handleKeyDown
-              }
+              onChange={(e) => {
+                setMessage(e.target.value);
+                if (speechError) setSpeechError("");
+              }}
+              onKeyDown={handleKeyDown}
               placeholder="Ask anything..."
               disabled={loading}
-              className="flex-1 bg-transparent px-1 text-sm text-slate-800 outline-none placeholder:text-slate-400 disabled:opacity-60"
+              className="min-w-0 flex-1 bg-transparent px-1 text-sm text-slate-800 outline-none placeholder:text-slate-400 disabled:opacity-60"
             />
+
+            <select
+              value={speechLanguage}
+              onChange={(event) => setSpeechLanguage(event.target.value)}
+              disabled={isListening || loading}
+              aria-label="Voice input language"
+              title="Voice input language"
+              className="max-w-[76px] cursor-pointer rounded-lg border-0 bg-transparent px-1 py-2 text-xs font-medium text-slate-500 outline-none disabled:opacity-50"
+            >
+              <option value="en-IN">EN</option>
+              <option value="hi-IN">हिंदी</option>
+              <option value="bn-IN">বাংলা</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={toggleVoiceInput}
+              disabled={loading}
+              aria-label={isListening ? "Stop voice input" : "Start voice input"}
+              aria-pressed={isListening}
+              title={
+                isListening
+                  ? "Stop listening"
+                  : "Speak your question"
+              }
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                isListening
+                  ? "bg-red-100 text-red-600 hover:bg-red-200"
+                  : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              }`}
+            >
+              {isListening ? (
+                <MicOff size={19} />
+              ) : (
+                <Mic size={19} />
+              )}
+            </button>
 
 
             <button
@@ -2444,6 +2581,18 @@ ${diagnosis.solution}
 
           </div>
 
+
+          {isListening && (
+            <p className="mt-2 text-center text-xs font-medium text-red-600" role="status">
+              Listening… Speak your question, then tap the microphone to stop if needed.
+            </p>
+          )}
+
+          {speechError && (
+            <p className="mt-2 text-center text-xs text-red-600" role="alert">
+              {speechError}
+            </p>
+          )}
 
           <p className="mt-3 text-center text-[11px] text-slate-400">
             AI responses may not always be 100% accurate.
