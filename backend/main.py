@@ -1097,7 +1097,6 @@ GUIDELINES:
         # provide general knowledge when database context is absent.
         prompt = f"""
 You are a database-grounded learning assistant.
-{language_instruction}
 Answer only from uploaded content. If the context is insufficient,
 say that no relevant information was found. Do not use general knowledge.
 CONTEXT:
