@@ -1,5 +1,6 @@
 from pathlib import Path
 from uuid import uuid4
+import mimetypes
 import os
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -156,8 +157,9 @@ def rejected_uploads(user=Depends(get_current_user)):
                 SELECT a.id, a.filename, a.visibility, a.size_mb, a.created_at,
                        d.department_name, u.name, a.department_review_note,
                        a.learning_delivery_review_note,
-                       CASE WHEN a.department_review_by IS NOT NULL THEN 'Department Head'
-                            ELSE 'Learning & Delivery' END AS rejected_by
+                       CASE WHEN a.learning_delivery_review_by IS NOT NULL THEN 'Learning & Delivery'
+                            WHEN a.department_review_by IS NOT NULL THEN 'Department Head'
+                            ELSE 'Unknown' END AS rejected_by
                 FROM assistant_upload_approvals a
                 LEFT JOIN departments d ON d.id=a.department_id
                 JOIN users u ON u.id=a.uploaded_by
@@ -199,7 +201,7 @@ def view_upload_file(upload_id: int, user=Depends(get_current_user)):
     path = Path(file_path)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="The uploaded source file is no longer available.")
-    return FileResponse(path, filename=filename, media_type="application/octet-stream", content_disposition_type="inline")
+    return FileResponse(path, filename=filename, media_type=mimetypes.guess_type(filename)[0] or "application/octet-stream", content_disposition_type="inline")
 
 
 @router.post("/{upload_id}/decision")
