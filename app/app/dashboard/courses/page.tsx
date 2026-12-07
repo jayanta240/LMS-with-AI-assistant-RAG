@@ -25,7 +25,6 @@ import {
 } from "@/lib/course-api";
 
 import CreateCourseDialog from "@/components/courses/CreateCourseDialog";
-import { useLanguage } from "@/components/providers/LanguageProvider";
 import PageLoadingSkeleton from "@/components/common/PageLoadingSkeleton";
 
 
@@ -44,8 +43,6 @@ type Course = {
 
 
 export default function CoursesPage() {
-  const { t } = useLanguage();
-
   const [courses, setCourses] =
     useState<Course[]>([]);
 
@@ -227,11 +224,11 @@ export default function CoursesPage() {
 
           <div>
 
-            <p className="text-sm font-semibold text-amber-600">{t("Learning Management")}</p>
+            <p className="text-sm font-semibold text-amber-600">{"Learning Management"}</p>
 
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{t("Course Library")}</h1>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{"Course Library"}</h1>
 
-            <p className="mt-1 text-sm text-slate-500">{t("Create, manage, and organize training courses.")}</p>
+            <p className="mt-1 text-sm text-slate-500">{"Create, manage, and organize training courses."}</p>
 
           </div>
 
@@ -284,7 +281,7 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">{t("Total Courses")}</p>
+                <p className="text-sm text-slate-500">{"Total Courses"}</p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   {courses.length}
@@ -309,7 +306,7 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">{t("Published")}</p>
+                <p className="text-sm text-slate-500">{"Published"}</p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   {courses.filter((course) => (course.status || "published") === "published").length}
@@ -334,7 +331,7 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">{t("Learning Content")}</p>
+                <p className="text-sm text-slate-500">{"Learning Content"}</p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   —
@@ -359,7 +356,7 @@ export default function CoursesPage() {
 
               <div>
 
-                <p className="text-sm text-slate-500">{t("Total Lessons")}</p>
+                <p className="text-sm text-slate-500">{"Total Lessons"}</p>
 
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   —
@@ -391,34 +388,34 @@ export default function CoursesPage() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder={t("Search courses...")}
+                placeholder={"Search courses..."}
                 aria-label="Search courses"
                 className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
               />
             </div>
             <select aria-label="Filter by category" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
-              <option value="all">{t("All categories")}</option>
+              <option value="all">{"All categories"}</option>
               {categories.map((category) => <option key={category} value={category}>{category}</option>)}
             </select>
             <select aria-label="Filter by level" value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
-              <option value="all">{t("All levels")}</option>
+              <option value="all">{"All levels"}</option>
               {levels.map((level) => <option key={level} value={level}>{level}</option>)}
             </select>
             <select aria-label="Filter by course type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
-              <option value="all">{t("All course types")}</option>
-              <option value="online">{t("Online")}</option>
-              <option value="instructor_led">{t("Instructor led")}</option>
-              <option value="blended">{t("Blended")}</option>
+              <option value="all">{"All course types"}</option>
+              <option value="online">{"Online"}</option>
+              <option value="instructor_led">{"Instructor led"}</option>
+              <option value="blended">{"Blended"}</option>
             </select>
             <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-amber-400">
-              <option value="all">{t("All statuses")}</option>
-              <option value="published">{t("Published")}</option>
-              <option value="draft">{t("Draft")}</option>
-              <option value="archived">{t("Archived")}</option>
+              <option value="all">{"All statuses"}</option>
+              <option value="published">{"Published"}</option>
+              <option value="draft">{"Draft"}</option>
+              <option value="archived">{"Archived"}</option>
             </select>
             <div className="flex items-center justify-between gap-2 md:col-span-2 xl:col-span-1">
               <span className="whitespace-nowrap text-sm text-slate-500">{filteredCourses.length} courses</span>
-              <button type="button" onClick={() => { setSearch(""); setCategoryFilter("all"); setLevelFilter("all"); setTypeFilter("all"); setStatusFilter("all"); }} className="rounded-lg px-2 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50">{t("Reset")}</button>
+              <button type="button" onClick={() => { setSearch(""); setCategoryFilter("all"); setLevelFilter("all"); setTypeFilter("all"); setStatusFilter("all"); }} className="rounded-lg px-2 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50">{"Reset"}</button>
             </div>
           </div>
         </div>
@@ -441,7 +438,7 @@ export default function CoursesPage() {
               className="mx-auto text-slate-300"
             />
 
-            <h3 className="mt-4 text-base font-semibold text-slate-800">{t("No courses found")}</h3>
+            <h3 className="mt-4 text-base font-semibold text-slate-800">{"No courses found"}</h3>
 
             <p className="mt-1 text-sm text-slate-500">
               {search
