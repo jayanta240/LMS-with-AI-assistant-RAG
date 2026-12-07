@@ -6,9 +6,10 @@ from services.rag_engine import (
     get_client,
     ISSUE_COLLECTION
 )
+from qdrant_client.models import Filter, FieldCondition, MatchValue
 
 
-def search_issue_image(image_path):
+def search_issue_image(image_path, company_id=None):
 
     client = get_client()
 
@@ -19,6 +20,9 @@ def search_issue_image(image_path):
     results = client.query_points(
         collection_name=ISSUE_COLLECTION,
         query=embedding,
+        query_filter=Filter(
+            must=[FieldCondition(key="company_id", match=MatchValue(value=int(company_id)))]
+        ),
         limit=1
     )
 
