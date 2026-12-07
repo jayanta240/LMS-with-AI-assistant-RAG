@@ -1099,7 +1099,7 @@ ${diagnosis.solution}
             </div>
 
             <p className="mt-1 text-sm text-slate-500">
-              Your intelligent workspace for exploring company knowledge, understanding documents, and solving everyday questions.
+              
             </p>
 
             <button
