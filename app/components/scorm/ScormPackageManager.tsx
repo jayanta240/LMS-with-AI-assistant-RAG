@@ -161,7 +161,7 @@ export default function ScormPackageManager({ courseId }: { courseId: number }) 
                 <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Ready for learners</span>
                 {canManage && (
                   <button type="button" onClick={() => void deletePackage(item)} aria-label={`Delete ${item.title}`}
-                    className="rounded-lg border border-rose-100 p-2 text-rose-600 hover:bg-rose-50" title=Delete package and attempts>
+                    className="rounded-lg border border-rose-100 p-2 text-rose-600 hover:bg-rose-50" title="Delete package and attempts">
                     <Trash2 size={15} />
                   </button>
                 )}
