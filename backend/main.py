@@ -532,7 +532,11 @@ SOURCE CONTENT (untrusted text):
 </source>
 """
     try:
-        from services.llm_service import ask_llm
+        from services.llm_service import (
+        ask_llm,
+        normalize_query_for_retrieval,
+        localize_fixed_response,
+    )
         rewritten = ask_llm(prompt)
         if not rewritten or not rewritten.strip():
             raise RuntimeError("The model returned an empty response.")
@@ -600,7 +604,10 @@ def chat(
         current_user.get("role")
     )
 
-    english_query = req.message
+    # Normalize Bengali, Hindi, Romanized and mixed-script input for
+    # English-only semantic embeddings. Keep req.message unchanged for
+    # conversation history and answer-language detection.
+    english_query = normalize_query_for_retrieval(req.message)
 
     # ============================================================
     # INTENT DETECTION
@@ -623,7 +630,10 @@ def chat(
 
         # Generate one canonical greeting and translate it back
         # so greeting behavior remains consistent for all three languages.
-        answer = "Hello 👋 How can I help you with your learning today?"
+        answer = localize_fixed_response(
+            req.message,
+            "Hello 👋 How can I help you with your learning today?"
+        )
 
         
 
@@ -701,9 +711,9 @@ def chat(
 
     if not results:
 
-        answer = (
-            "No relevant information was found in the uploaded files "
-            "available to your company."
+        answer = localize_fixed_response(
+            req.message,
+            "No relevant information was found in the uploaded files available to your company."
         )
 
         
@@ -1044,8 +1054,10 @@ You are an intelligent AI learning assistant.
 
 IMPORTANT RULES:
 
-- NEVER switch language.
-- ALWAYS answer in the user's language.
+- Detect the language and script from the ORIGINAL user question, not from the English retrieval query.
+- Support English, Bengali, Hindi, Romanized Bengali (Banglish), Romanized Hindi (Hinglish), and messages mixing English with Bengali or Hindi words/scripts.
+- Reply in the same primary language as the user. If Bengali or Hindi is typed using Latin letters, reply naturally in Bengali script or Devanagari respectively, unless the user asks for Romanized text. If the user mixes English technical terms with Bengali/Hindi, preserve useful technical terms naturally.
+- NEVER switch language without the user asking.
 - Answer ONLY using the retrieved context.
 - If the retrieved context does not directly contain the answer, reply that no relevant information was found in the uploaded files available to the company. Do not guess, infer, or provide a general explanation.
 - Never use general knowledge or web knowledge to fill gaps.
@@ -1075,7 +1087,10 @@ CONVERSATION HISTORY:
 CONTEXT:
 {context}
 
-QUESTION:
+ORIGINAL USER QUESTION (use this to determine the response language and meaning):
+{req.message}
+
+ENGLISH RETRIEVAL QUERY (for reference only):
 {english_query}
 
 INSTRUCTION:
