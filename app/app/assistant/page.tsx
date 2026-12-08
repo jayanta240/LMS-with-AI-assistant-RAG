@@ -1278,7 +1278,8 @@ ${diagnosis.solution}
 
         {showUploadSettings && (
 
-          <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-3 sm:p-6">
+            <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:max-h-[calc(100dvh-3rem)]">
 
             {/* -------------------------------------------------
                 TITLE
@@ -1685,7 +1686,7 @@ ${diagnosis.solution}
               </label>
 
             </div>
-
+            </div>
           </div>
         )}
 
