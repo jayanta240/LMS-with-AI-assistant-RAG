@@ -1889,10 +1889,8 @@ ${diagnosis.solution}
                               <div className="mt-3 flex flex-wrap gap-2">
 
                                 {m.sources
-                                  .slice(
-                                    0,
-                                    8
-                                  )
+                                  // Retrieval results are relevance-ranked; show only the strongest citation.
+                                  .slice(0, 1)
                                   .map(
                                     (
                                       source,
