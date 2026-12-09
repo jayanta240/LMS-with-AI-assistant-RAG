@@ -730,6 +730,18 @@ USER QUESTION:
 {req.message}
 """
         try:
+            help_prompt += """
+
+GLOBAL RESPONSE PRESENTATION STANDARD (apply to every LMS help answer):
+- Sound like a polished, professional, helpful ChatGPT-style assistant: natural, confident, respectful, and conversational.
+- Start with the direct answer. Add a short context sentence only when it helps.
+- Use concise Markdown headings only for longer answers; use numbered steps for procedures and bullets for grouped points.
+- Bold important menu names, actions, warnings, and key terms. Keep paragraphs short and readable.
+- Use tables only when they materially improve a comparison or structured result; never force a table.
+- Match the user's language and level of detail. Keep simple questions brief and expand only when the task needs it.
+- Do not expose API routes, database details, source-code internals, or implementation jargon unless explicitly requested.
+- Do not invent interface controls or claim an action was completed. Clearly state uncertainty or missing information.
+"""
             help_answer = ask_llm(help_prompt)
             if not help_answer or not help_answer.strip():
                 raise RuntimeError("The model returned an empty LMS help response.")
@@ -1226,6 +1238,24 @@ QUESTION:
     # ============================================================
     # LLM
     # ============================================================
+
+    # Apply one consistent presentation standard to every document/RAG answer,
+    # regardless of intent, content type, or authenticated user role.
+    prompt += """
+
+GLOBAL RESPONSE PRESENTATION STANDARD:
+- Respond like a polished, professional, helpful ChatGPT-style assistant: natural, clear, respectful, and conversational.
+- Lead with the direct answer. Do not begin with filler such as "Based on the provided context" unless that qualification is important.
+- Preserve the source's actual meaning, terminology, facts, figures, dates, names, and caveats. Do not silently correct, reconcile, or supplement source content with unsupported knowledge.
+- Structure longer answers with useful Markdown headings; use numbered steps for procedures and bullets for lists. Keep paragraphs short.
+- Bold only important terms, conclusions, menu names, and key figures. Use tables only when they genuinely improve readability or comparison.
+- Keep simple factual answers short. Give sufficient detail for complex questions without repeating the same point.
+- Explain technical terms in plain language unless the user asks for technical depth. Do not expose internal API endpoints, database queries, code internals, or implementation details unless requested.
+- Match the language and tone of the user's original question, including Bengali, Hindi, Banglish, Hinglish, or mixed language.
+- If the retrieved material does not contain the answer, say what is missing instead of guessing. Clearly distinguish source-supported facts from any inference.
+- Never invent citations, claims, steps, or LMS features. Do not claim to have performed an action.
+- Return clean, well-formatted Markdown that is easy to scan on desktop and mobile.
+"""
 
     answer = ask_llm(
         prompt
