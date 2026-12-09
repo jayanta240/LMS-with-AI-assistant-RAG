@@ -17,6 +17,7 @@ import {
   LogOut,
   FolderOpen,
   ClipboardList,
+  CalendarClock,
   ImagePlus,
   Workflow,
   X,
@@ -86,6 +87,11 @@ const companyMenu: MenuItem[] = [
     name: "Certificate Approvals",
     href: "/dashboard/certificate-approvals",
     icon: ClipboardList,
+  },
+  {
+    name: "Certificate Management",
+    href: "/dashboard/certificate-management",
+    icon: CalendarClock,
   },
   {
     name: "Audit Logs",
