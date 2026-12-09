@@ -179,7 +179,8 @@ from services.file_db import (
     get_all_issues,
     update_course,
     delete_course,
-    get_file_url_by_company_and_filename
+    get_file_url_by_company_and_filename,
+    get_file_uploaded_at_by_company_and_filename
 )
 app = FastAPI()
 app.middleware("http")(audit_request_middleware)
@@ -796,9 +797,25 @@ GLOBAL RESPONSE PRESENTATION STANDARD (apply to every LMS help answer):
         department_id=user_department_id,
         course_ids=user_course_ids,
 
-        limit=10
+        # Retrieve a wider relevance-ranked candidate set so newer,
+        # semantically relevant uploads are less likely to be omitted.
+        limit=30
 
     )
+
+    # Add authoritative upload timestamps. New Qdrant points carry this
+    # metadata; older indexed points fall back to the company's file record.
+    for result in results:
+        metadata = result.get("metadata", {})
+        if not metadata.get("uploaded_at"):
+            source_name = metadata.get("source") or metadata.get("video")
+            if source_name:
+                try:
+                    metadata["uploaded_at"] = get_file_uploaded_at_by_company_and_filename(
+                        user_company_id, source_name
+                    )
+                except Exception:
+                    _perf_logger.exception("Could not resolve RAG source upload timestamp")
 
     print(
         "🔐 SECURE SEARCH COMPANY:",
@@ -893,7 +910,7 @@ GLOBAL RESPONSE PRESENTATION STANDARD (apply to every LMS help answer):
 
         )
 
-        top = ranked[:10]
+        top = ranked[:20]
 
     # ============================================================
     # SIMILARITY
@@ -938,6 +955,13 @@ GLOBAL RESPONSE PRESENTATION STANDARD (apply to every LMS help answer):
 
         if not text:
             continue
+
+        source_label = metadata.get("source") or metadata.get("video") or "Uploaded content"
+        uploaded_at = metadata.get("uploaded_at") or "Upload date unavailable"
+        text = (
+            f"[SOURCE: {source_label} | UPLOADED_AT: {uploaded_at}]\n"
+            + text
+        )
 
         # --------------------------------------------------------
         # SPREADSHEET
@@ -1253,6 +1277,11 @@ GLOBAL RESPONSE PRESENTATION STANDARD:
 - Explain technical terms in plain language unless the user asks for technical depth. Do not expose internal API endpoints, database queries, code internals, or implementation details unless requested.
 - Match the language and tone of the user's original question, including Bengali, Hindi, Banglish, Hinglish, or mixed language.
 - If the retrieved material does not contain the answer, say what is missing instead of guessing. Clearly distinguish source-supported facts from any inference.
+- Each context segment may include SOURCE and UPLOADED_AT metadata. Treat UPLOADED_AT as the document's upload timestamp, not as the date the described event happened.
+- When the question asks for the latest, current, most recent, or present state, compare all relevant retrieved evidence about the same subject/fact and prefer the newest applicable upload. Explicitly mention when newer material supersedes older conflicting material.
+- When two retrieved sources make conflicting claims about the same fact, prefer the source with the later UPLOADED_AT timestamp, provided it directly addresses that fact and is within the user's permitted content scope.
+- Do not let recency override relevance: a newer document about a different subject or an unrelated fact must not replace the best matching source. If timestamps are unavailable or conflict cannot be resolved, state that limitation rather than guessing.
+- Use the content and upload date of the newest relevant source when selecting the citation. Never cite a newer but irrelevant document.
 - Never invent citations, claims, steps, or LMS features. Do not claim to have performed an action.
 - Return clean, well-formatted Markdown that is easy to scan on desktop and mobile.
 """
