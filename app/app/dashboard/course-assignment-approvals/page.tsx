@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Eye } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import PageHeader from "@/components/common/PageHeader";
 import PageLoadingSkeleton from "@/components/common/PageLoadingSkeleton";
@@ -8,6 +10,7 @@ import { decideCourseAssignmentRequest, getCourseAssignmentRequests } from "@/li
 
 type AssignmentRequest = {
   id: number;
+  course_id: number;
   department: string;
   course_title: string;
   employees: { id: number; name: string }[];
@@ -83,6 +86,10 @@ export default function CourseAssignmentApprovalsPage() {
                     {request.employees.map((employee) => <span key={employee.id} className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-700">{employee.name}</span>)}
                   </div>
                   <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+                    <Link href={`/dashboard/courses/${request.course_id}`} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
+                      <Eye size={16} />
+                      View Course
+                    </Link>
                     <button type="button" disabled={busyId === request.id} onClick={() => decide(request.id, "reject")} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">Reject</button>
                     <button type="button" disabled={busyId === request.id} onClick={() => decide(request.id, "approve")} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">{busyId === request.id ? "Processing..." : "Approve and enroll"}</button>
                   </div>
