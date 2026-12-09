@@ -167,6 +167,21 @@ def add_file(
 
             return cursor.fetchone()[0]
 
+def get_file_uploaded_at_by_company_and_filename(company_id, filename):
+    """Return the latest upload timestamp for a company-owned file."""
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT uploaded_at
+                FROM uploaded_files
+                WHERE company_id = %s AND filename = %s
+                ORDER BY uploaded_at DESC, id DESC
+                LIMIT 1
+            """, (company_id, filename))
+            row = cursor.fetchone()
+    return row[0].isoformat() if row and row[0] else None
+
+
 def get_file_url_by_company_and_filename(
     company_id,
     filename
