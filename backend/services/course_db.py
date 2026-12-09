@@ -1462,6 +1462,7 @@ def get_company_certificates(company_id):
                 "expiring_soon" if (row[16].date() - datetime.now().date()).days <= 30 else
                 "active"
             ),
+            "employee_id": row[17],
         })
 
     return certificates
