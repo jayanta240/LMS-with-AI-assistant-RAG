@@ -1,3 +1,4 @@
+from datetime import datetime
 import os
 import subprocess
 from uuid import uuid4
@@ -225,6 +226,8 @@ def process_video(
                 "course_id": course_id,
 
                 "uploaded_by": uploaded_by,
+
+                "uploaded_at": datetime.now().isoformat(),
 
                 "visibility": visibility,
 
