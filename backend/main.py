@@ -2453,9 +2453,32 @@ async def get_course_api(
             raise HTTPException(status_code=403, detail="Company information is missing.")
         if role == "department_head":
             department_id = current_user.get("department_id")
-            if department_id is None:
+            department_head_id = current_user.get("user_id")
+            if department_id is None or department_head_id is None:
                 raise HTTPException(status_code=403, detail="Department information is missing.")
-            row = get_course(course_id, company_id=company_id, department_id=department_id)
+
+            # A Department Head may preview a company course when it is
+            # explicitly included in an assignment request routed to them.
+            with get_db_connection() as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute(
+                        """
+                        SELECT 1
+                        FROM course_assignment_requests
+                        WHERE course_id = %s
+                          AND company_id = %s
+                          AND department_head_id = %s
+                        LIMIT 1
+                        """,
+                        (course_id, company_id, department_head_id),
+                    )
+                    has_assignment_request = cursor.fetchone() is not None
+
+            row = (
+                get_course(course_id, company_id=company_id)
+                if has_assignment_request
+                else get_course(course_id, company_id=company_id, department_id=department_id)
+            )
         else:
             row = get_course(course_id, company_id=company_id)
 
@@ -2590,9 +2613,32 @@ async def get_course_lessons_api(
             raise HTTPException(status_code=403, detail="Company information is missing.")
         course = get_course(course_id, company_id=company_id)
     elif role == "department_head":
-        if company_id is None or department_id is None:
+        department_head_id = user_id
+        if company_id is None or department_id is None or department_head_id is None:
             raise HTTPException(status_code=403, detail="Department information is missing.")
-        course = get_course(course_id, company_id=company_id, department_id=department_id)
+
+        # Match the authorization used by the course details endpoint:
+        # allow preview only when this course has been routed to this head.
+        with get_db_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT 1
+                    FROM course_assignment_requests
+                    WHERE course_id = %s
+                      AND company_id = %s
+                      AND department_head_id = %s
+                    LIMIT 1
+                    """,
+                    (course_id, company_id, department_head_id),
+                )
+                has_assignment_request = cursor.fetchone() is not None
+
+        course = (
+            get_course(course_id, company_id=company_id)
+            if has_assignment_request
+            else get_course(course_id, company_id=company_id, department_id=department_id)
+        )
     else:
         raise HTTPException(status_code=403, detail="Permission denied.")
 
