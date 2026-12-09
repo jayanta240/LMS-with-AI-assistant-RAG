@@ -1323,6 +1323,7 @@ def get_user_certificates(user_id):
                 "expiring_soon" if (row[16].date() - datetime.now().date()).days <= 30 else
                 "active"
             ),
+            "employee_id": row[17],
         })
 
     return certificates
@@ -1421,10 +1422,12 @@ def get_company_certificates(company_id):
                     issued_at,
                     pdf_url,
                     status,
-                    expires_at
-                FROM certificates
-                WHERE company_id = %s
-                ORDER BY issued_at DESC
+                    expires_at,
+                    u.employee_id
+                FROM certificates c
+                LEFT JOIN users u ON u.id = c.user_id
+                WHERE c.company_id = %s
+                ORDER BY c.issued_at DESC
             """, (
                 company_id,
             ))
