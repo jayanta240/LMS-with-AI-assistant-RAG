@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import uuid4
 
 from pypdf import PdfReader
@@ -135,6 +136,8 @@ def process_document(
                 "course_id": course_id,
 
                 "uploaded_by": uploaded_by,
+
+                "uploaded_at": datetime.now().isoformat(),
 
                 "visibility": visibility,
 
