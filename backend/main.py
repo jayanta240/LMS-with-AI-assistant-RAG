@@ -661,6 +661,90 @@ def chat(
         )
 
     # ============================================================
+    # COMPANY ADMIN LMS HELP / NAVIGATION ASSISTANT
+    # Integrated into the existing assistant. This handles questions
+    # about using LMS modules; document questions continue through RAG.
+    # ============================================================
+
+    normalized_help_text = english_query.lower()
+    lms_help_terms = (
+        "how do i", "how can i", "how to", "where can i", "where do i",
+        "where is", "how can we", "how do we", "navigate", "navigation",
+        "add employee", "create employee", "new employee", "bulk employee",
+        "total users", "active users", "user count", "assign course",
+        "course assignment", "department head", "create department",
+        "add department", "certificate validity", "certificate expiry",
+        "renew certificate", "renewal date", "certificate management",
+        "upload file", "upload document", "company admin", "dashboard",
+        "employee progress", "learning progress", "audit log", "settings",
+        "manage employees", "view employees", "manage courses",
+        "how to see", "how to check", "how to view", "where to find",
+        "কিভাবে", "কোথায়", "কোথায়", "কীভাবে", "कैसे", "कहाँ",
+    )
+    is_company_admin_help = (
+        current_user.get("role") == "company_admin"
+        and any(term in normalized_help_text for term in lms_help_terms)
+    )
+
+    if is_company_admin_help:
+        help_prompt = f"""
+You are the built-in LMS product guide inside the company's existing AI Assistant.
+The authenticated user's role is Company Admin. Answer questions about how to use
+this LMS, where to find features, and the steps to complete routine administration.
+
+LANGUAGE:
+- Detect language from the original question and answer in the same primary language.
+- Support English, Bengali, Hindi, Banglish, Hinglish, and mixed-language questions.
+- Preserve English names of menu items exactly as shown in the LMS when useful.
+
+VERIFIED COMPANY ADMIN NAVIGATION:
+- Dashboard: /dashboard. Shows company overview and user/course metrics, including Total Users and Active Users.
+- Employees: /dashboard/employees. Use this to view/manage employees and access employee creation actions available on that page.
+- Assign Courses: /dashboard/users. Use this to select employees and submit course assignment requests for approval where required.
+- Departments: /dashboard/departments. Manage company departments.
+- Department Heads: /dashboard/department-heads. Manage department head records.
+- Courses: /dashboard/courses. Browse and manage company courses and course content.
+- Learning & Delivery: /dashboard/learning-delivery. Access learning and delivery workflows.
+- Certificate Approvals: /dashboard/certificate-approvals. Review certificate approval requests.
+- Certificate Management: /dashboard/certificate-management. View company employee certificates, issue dates, expiry/renewal due dates, validity status, and certificate PDFs.
+- Files & Documents: /dashboard/files. View company files and documents.
+- Audit Logs: /dashboard/audit-logs. Review recorded platform activity.
+- Issue Images: /dashboard/issues. Access issue images.
+- AI Assistant: /assistant.
+- Settings: /dashboard/settings.
+
+GUIDANCE RULES:
+- Give practical, numbered steps with the exact menu path, for example: Dashboard → Employees.
+- Explain what the admin should expect to see on each page.
+- Only describe actions and menu items listed in the verified navigation above. Do not invent buttons, form fields, permissions, or workflows that are not confirmed.
+- If the exact add/create action is not visible from the known information, direct the admin to the relevant module and say to use the available Add/Create action there; do not invent its exact label or steps.
+- For employee creation, direct to Employees; for bulk onboarding, direct to Employees and explain to use the LMS bulk registration/template option if available on that page.
+- For course assignments, explain that some requests may require Department Head approval before enrollment.
+- For certificate validity and renewals, direct to Certificate Management.
+- Do not claim to have performed an action. You are a guide only; never create, edit, delete, assign, approve, or renew records.
+- Do not expose other companies' data or suggest bypassing role permissions.
+- If a question is about the contents of an uploaded PDF/document rather than using LMS features, do not answer from this product guide; it belongs to the existing document-based assistant.
+- Be concise, friendly, and specific. Ask one short clarifying question only when necessary.
+
+USER QUESTION:
+{req.message}
+"""
+        try:
+            help_answer = ask_llm(help_prompt)
+            if not help_answer or not help_answer.strip():
+                raise RuntimeError("The model returned an empty LMS help response.")
+        except Exception:
+            _perf_logger.exception("Company Admin LMS help response failed")
+            raise HTTPException(
+                status_code=502,
+                detail="LMS help is temporarily unavailable. Please try again."
+            )
+
+        session_data["messages"].append({"role": "user", "content": req.message})
+        session_data["messages"].append({"role": "assistant", "content": help_answer.strip()})
+        return ChatResponse(answer=help_answer.strip(), sources=[])
+
+    # ============================================================
     # SUMMARIZATION
     # ============================================================
 
