@@ -913,6 +913,42 @@ GLOBAL RESPONSE PRESENTATION STANDARD (apply to every LMS help answer):
         top = ranked[:20]
 
     # ============================================================
+    # RECENCY-AWARE SOURCE ORDERING
+    # Keep semantic relevance primary. Among near-equal matches,
+    # prefer the newest uploaded source so it leads both the answer
+    # context and the single displayed citation.
+    # ============================================================
+
+    if top:
+        highest_score = max(item.get("score", 0) or 0 for item in top)
+        near_best = [
+            item for item in top
+            if (highest_score - (item.get("score", 0) or 0)) <= 0.12
+        ]
+        if near_best:
+            newest_candidate = max(
+                near_best,
+                key=lambda item: (
+                    str(item.get("metadata", {}).get("uploaded_at") or ""),
+                    item.get("score", 0) or 0,
+                ),
+            )
+            newest_source = (
+                newest_candidate.get("metadata", {}).get("source")
+                or newest_candidate.get("metadata", {}).get("video")
+            )
+            if newest_source:
+                top.sort(
+                    key=lambda item: (
+                        0 if (
+                            item.get("metadata", {}).get("source")
+                            or item.get("metadata", {}).get("video")
+                        ) == newest_source else 1,
+                        -(item.get("score", 0) or 0),
+                    )
+                )
+
+    # ============================================================
     # SIMILARITY
     # ============================================================
 
