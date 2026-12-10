@@ -1,5 +1,10 @@
 name: SCORM integration checks and deployment
 
+# Prevent overlapping VPS deployments from racing during Docker container recreation.
+concurrency:
+  group: lms-feature-scorm-integration-deploy
+  cancel-in-progress: false
+
 on:
   push:
     branches:
@@ -76,7 +81,9 @@ jobs:
           git switch feature/scorm-integration
           git pull --ff-only origin feature/scorm-integration
           docker compose build backend frontend
+          # Apply the already-versioned, idempotent course schema migration explicitly.
           docker compose up -d backend frontend
+          docker compose exec -T backend python -c "from services.course_db import init_course_db; init_course_db(); print('Course schema migration verified')"
           docker compose restart nginx
           docker compose ps
           REMOTE
