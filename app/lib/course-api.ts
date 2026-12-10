@@ -543,6 +543,7 @@ export async function createLesson(
     content_type: string;
     content_url: string;
     lesson_order: number;
+    parent_lesson_id?: number | null;
   }
 ) {
 
