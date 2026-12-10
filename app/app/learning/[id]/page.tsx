@@ -314,13 +314,13 @@ export default function CoursePage() {
 
           ) : (
 
-            <div className="grid gap-7 lg:grid-cols-[300px_minmax(0,1fr)]">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_370px]">
 
               {/* =================================================
                   LESSON NAVIGATION
                  ================================================= */}
 
-              <aside className="lg:sticky lg:top-6 lg:self-start">
+              <aside className="order-2 lg:sticky lg:top-6 lg:order-2 lg:self-start">
 
                 <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
 
@@ -334,7 +334,7 @@ export default function CoursePage() {
 
                       <div>
                         <p className="text-sm font-bold text-slate-900">
-                          Course Lessons
+                          Course Content
                         </p>
 
                         <p className="text-xs text-slate-400">
@@ -367,7 +367,7 @@ export default function CoursePage() {
                   LESSON CONTENT
                  ================================================= */}
 
-              <section className="min-w-0 space-y-7">
+              <section className="order-1 min-w-0 space-y-6 lg:order-1">
 
                 <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
 
