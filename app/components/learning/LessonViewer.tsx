@@ -173,6 +173,11 @@ export default function LessonViewer({ lesson, courseId, moduleTitle, lessonNumb
       {/* Lesson Header */}
 
       <div className="mb-6">
+        {moduleTitle && (
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-violet-600">
+            {moduleTitle}
+          </p>
+        )}
 
         <span
           className="rounded-full px-3 py-1 text-sm font-medium"
