@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, CheckCircle2, ChevronDown, Circle, PlayCircle } from "lucide-react";
 
 interface Props {
@@ -29,9 +29,11 @@ export default function LessonSidebar({
 
   const legacyLessons = roots.filter((lesson) => !modules.some((module) => module.id === lesson.id));
 
-  const [expandedModules, setExpandedModules] = useState<number[]>(() =>
-    modules.map((module) => module.id)
-  );
+  const [expandedModules, setExpandedModules] = useState<number[]>([]);
+
+  useEffect(() => {
+    setExpandedModules(modules.map((module) => Number(module.id)));
+  }, [lessons]);
 
   const toggleModule = (id: number) => {
     setExpandedModules((current) =>
