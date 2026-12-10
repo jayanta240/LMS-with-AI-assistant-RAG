@@ -166,6 +166,22 @@ export default function CoursePage() {
     Boolean(lesson.parent_lesson_id) ||
     (!lesson.parent_lesson_id && lesson.content_type !== "module" && !moduleParentIds.has(Number(lesson.id)))
   );
+  const selectedModule = lessons.find((item) =>
+    Number(item.id) === Number(selectedLesson?.parent_lesson_id)
+  );
+  const selectedModules = lessons.filter((item) => !item.parent_lesson_id && (
+    item.content_type === "module" ||
+    lessons.some((child) => Number(child.parent_lesson_id) === Number(item.id))
+  ));
+  const selectedModuleIndex = selectedModules.findIndex((item) => Number(item.id) === Number(selectedModule?.id));
+  const selectedSiblings = selectedModule
+    ? lessons.filter((item) => Number(item.parent_lesson_id) === Number(selectedModule.id))
+        .sort((a, b) => Number(a.lesson_order) - Number(b.lesson_order))
+    : [];
+  const selectedLessonIndex = selectedSiblings.findIndex((item) => Number(item.id) === Number(selectedLesson?.id));
+  const selectedLessonNumber = selectedModule
+    ? `${selectedModuleIndex + 1}.${selectedLessonIndex + 1}`
+    : String(selectedLesson?.lesson_order || "");
 
   return (
 
@@ -374,6 +390,8 @@ export default function CoursePage() {
                   <LessonViewer
                     lesson={selectedLesson}
                     courseId={courseId}
+                    moduleTitle={selectedModule?.title}
+                    lessonNumber={selectedLessonNumber}
                     onCompleted={() => {
 
                       loadProgress();
