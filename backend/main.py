@@ -2736,7 +2736,8 @@ async def create_lesson_api(
             content_type=data.content_type,
             content_url=data.content_url,
             lesson_order=data.lesson_order,
-            company_id=company_id
+            company_id=company_id,
+            parent_lesson_id=data.parent_lesson_id
         )
     except ValueError as exc:
         raise HTTPException(
@@ -2846,6 +2847,7 @@ async def get_course_lessons_api(
             "content_url": row[4],
             "lesson_order": row[5],
             "created_at": row[6],
+            "parent_lesson_id": row[7] if len(row) > 7 else None,
         }
         for row in rows
     ]
