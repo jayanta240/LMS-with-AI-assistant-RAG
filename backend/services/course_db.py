@@ -379,11 +379,33 @@ def get_course_prerequisite_status(user_id, course_id):
                 with conn.cursor() as cursor:
                     cursor.execute("""
                         SELECT
-                            (SELECT COUNT(*) FROM lessons WHERE course_id = %s)
+                            (SELECT COUNT(*) FROM lessons l
+                             WHERE l.course_id = %s
+                               AND (
+                                 l.parent_lesson_id IS NOT NULL
+                                 OR (
+                                   l.content_type <> 'module'
+                                   AND NOT EXISTS (
+                                     SELECT 1 FROM lessons child
+                                     WHERE child.parent_lesson_id = l.id
+                                   )
+                                 )
+                               ))
                             + (SELECT COUNT(*) FROM scorm_packages WHERE course_id = %s),
-                            (SELECT COUNT(DISTINCT lesson_id)
-                             FROM lesson_progress
-                             WHERE user_id = %s AND course_id = %s AND completed = 1)
+                            (SELECT COUNT(DISTINCT lp.lesson_id)
+                             FROM lesson_progress lp
+                             JOIN lessons l ON l.id = lp.lesson_id
+                             WHERE lp.user_id = %s AND lp.course_id = %s AND lp.completed = 1
+                               AND (
+                                 l.parent_lesson_id IS NOT NULL
+                                 OR (
+                                   l.content_type <> 'module'
+                                   AND NOT EXISTS (
+                                     SELECT 1 FROM lessons child
+                                     WHERE child.parent_lesson_id = l.id
+                                   )
+                                 )
+                               ))
                             + (SELECT COUNT(DISTINCT a.package_id)
                                FROM scorm_attempts a
                                JOIN scorm_packages p ON p.id = a.package_id
@@ -1577,8 +1599,18 @@ def get_admin_analytics(company_id=None):
 
                         (
                             SELECT COUNT(*)
-                            FROM lessons
-                            WHERE course_id = courses.id
+                            FROM lessons l
+                            WHERE l.course_id = courses.id
+                              AND (
+                                l.parent_lesson_id IS NOT NULL
+                                OR (
+                                  l.content_type <> 'module'
+                                  AND NOT EXISTS (
+                                    SELECT 1 FROM lessons child
+                                    WHERE child.parent_lesson_id = l.id
+                                  )
+                                )
+                              )
                         ) AS total_lessons,
 
                         (
@@ -1589,6 +1621,16 @@ def get_admin_analytics(company_id=None):
                             WHERE lp.user_id = users.id
                               AND l.course_id = courses.id
                               AND lp.completed = 1
+                              AND (
+                                l.parent_lesson_id IS NOT NULL
+                                OR (
+                                  l.content_type <> 'module'
+                                  AND NOT EXISTS (
+                                    SELECT 1 FROM lessons child
+                                    WHERE child.parent_lesson_id = l.id
+                                  )
+                                )
+                              )
                         ) AS completed_lessons
 
                     FROM enrollments
