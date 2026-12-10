@@ -141,6 +141,18 @@ def init_course_db():
                 )
             """)
 
+            # Parent lessons form sections; child lessons are the actual learning units.
+            # Existing lessons remain top-level because this column defaults to NULL.
+            cursor.execute("""
+                ALTER TABLE lessons
+                ADD COLUMN IF NOT EXISTS parent_lesson_id INTEGER NULL
+                REFERENCES lessons(id) ON DELETE CASCADE
+            """)
+            cursor.execute("""
+                CREATE INDEX IF NOT EXISTS idx_lessons_parent_order
+                ON lessons(course_id, parent_lesson_id, lesson_order)
+            """)
+
             # ========================================================
             # LESSON PROGRESS
             # ========================================================
@@ -592,7 +604,8 @@ def create_lesson(
     content_type,
     content_url,
     lesson_order,
-    company_id=None
+    company_id=None,
+    parent_lesson_id=None
 ):
     """
     Create a lesson only for an existing course.
@@ -628,24 +641,24 @@ def create_lesson(
             if not course:
                 raise ValueError("Course not found or not accessible")
 
+            if parent_lesson_id is not None:
+                cursor.execute("""
+                    SELECT id FROM lessons
+                    WHERE id = %s AND course_id = %s AND parent_lesson_id IS NULL
+                """, (parent_lesson_id, course_id))
+                if not cursor.fetchone():
+                    raise ValueError("Parent lesson must be a top-level lesson in this course.")
+
             cursor.execute("""
                 INSERT INTO lessons (
-                    course_id,
-                    title,
-                    content_type,
-                    content_url,
-                    lesson_order,
-                    created_at
+                    course_id, title, content_type, content_url,
+                    lesson_order, created_at, parent_lesson_id
                 )
-                VALUES (%s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
                 RETURNING id
             """, (
-                course_id,
-                title,
-                content_type,
-                content_url,
-                lesson_order,
-                datetime.now(),
+                course_id, title, content_type, content_url,
+                lesson_order, datetime.now(), parent_lesson_id,
             ))
 
             return cursor.fetchone()[0]
@@ -727,7 +740,8 @@ def get_lessons(
                         content_type,
                         content_url,
                         lesson_order,
-                        created_at
+                        created_at,
+                        parent_lesson_id
                     FROM lessons
                     WHERE course_id = %s
                     ORDER BY lesson_order ASC
@@ -743,7 +757,8 @@ def get_lessons(
                         l.content_type,
                         l.content_url,
                         l.lesson_order,
-                        l.created_at
+                        l.created_at,
+                        l.parent_lesson_id
                     FROM lessons l
                     JOIN courses c
                         ON c.id = l.course_id
