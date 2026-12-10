@@ -108,6 +108,9 @@ export default function CourseDetails() {
   const [order, setOrder] =
     useState(1);
 
+  const [parentLessonId, setParentLessonId] =
+    useState<number | null>(null);
+
 
   // ==========================================================
   // UI STATE
@@ -290,12 +293,15 @@ export default function CourseDetails() {
         lesson_order:
           order,
 
+        parent_lesson_id: parentLessonId,
+
       });
 
 
       setTitle("");
 
       setSelectedFile("");
+      setParentLessonId(null);
 
       setOrder(
         lessons.length + 2
