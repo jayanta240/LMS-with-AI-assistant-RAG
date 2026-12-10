@@ -10,10 +10,12 @@ import {
 interface Props {
   lesson: any;
   courseId: number;
+  moduleTitle?: string;
+  lessonNumber?: string;
   onCompleted: () => void;
 }
 
-export default function LessonViewer({ lesson, courseId, onCompleted }: Props) {
+export default function LessonViewer({ lesson, courseId, moduleTitle, lessonNumber, onCompleted }: Props) {
 
   const [completed, setCompleted] =
     useState(false);
@@ -181,7 +183,7 @@ export default function LessonViewer({ lesson, courseId, onCompleted }: Props) {
           }}
         >
 
-          Lesson {lesson.lesson_order}
+          Lesson {lessonNumber || lesson.lesson_order}
 
         </span>
 
