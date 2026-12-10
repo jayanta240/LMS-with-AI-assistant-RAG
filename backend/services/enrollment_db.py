@@ -52,7 +52,15 @@ def get_user_courses(user_id):
                 JOIN courses c ON c.id = e.course_id
                 LEFT JOIN (
                     SELECT course_id, COUNT(*) AS total_lessons
-                    FROM lessons
+                    FROM lessons l
+                    WHERE l.parent_lesson_id IS NOT NULL
+                       OR (
+                         l.content_type <> 'module'
+                         AND NOT EXISTS (
+                           SELECT 1 FROM lessons child
+                           WHERE child.parent_lesson_id = l.id
+                         )
+                       )
                     GROUP BY course_id
                 ) lesson_counts ON lesson_counts.course_id = c.id
                 LEFT JOIN (
@@ -61,10 +69,21 @@ def get_user_courses(user_id):
                     GROUP BY course_id
                 ) scorm_counts ON scorm_counts.course_id = c.id
                 LEFT JOIN (
-                    SELECT user_id, course_id, COUNT(DISTINCT lesson_id) AS completed_lessons
-                    FROM lesson_progress
-                    WHERE completed = 1
-                    GROUP BY user_id, course_id
+                    SELECT lp.user_id, lp.course_id, COUNT(DISTINCT lp.lesson_id) AS completed_lessons
+                    FROM lesson_progress lp
+                    JOIN lessons l ON l.id = lp.lesson_id
+                    WHERE lp.completed = 1
+                      AND (
+                        l.parent_lesson_id IS NOT NULL
+                        OR (
+                          l.content_type <> 'module'
+                          AND NOT EXISTS (
+                            SELECT 1 FROM lessons child
+                            WHERE child.parent_lesson_id = l.id
+                          )
+                        )
+                      )
+                    GROUP BY lp.user_id, lp.course_id
                 ) lesson_progress ON lesson_progress.user_id = e.user_id
                                   AND lesson_progress.course_id = c.id
                 LEFT JOIN (
