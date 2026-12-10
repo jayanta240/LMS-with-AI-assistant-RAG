@@ -84,7 +84,8 @@ class LessonCreate(BaseModel):
     content_type: str
     content_url: str
 
-    lesson_order: int    
+    lesson_order: int
+    parent_lesson_id: Optional[int] = None
 
 # ===================================
 # AUTH
