@@ -40,6 +40,7 @@ type Lesson = {
   title: string;
   content_type: string;
   content_url: string;
+  parent_lesson_id?: number | null;
 };
 
 
