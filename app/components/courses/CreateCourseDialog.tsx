@@ -135,7 +135,7 @@ export default function CreateCourseDialog({ onCreated }: Props) {
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">{"Course builder"}</p>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">{"Add New Course"}</h2>
-                <p className="mt-1 text-sm text-slate-500">{"Add course details and publishing settings. Lessons can be added after creation."}</p>
+                <p className="mt-1 text-sm text-slate-500">{"Add course details and publishing settings. After creating the course, organize its content into modules and lessons."}</p>
               </div>
               <button type="button" aria-label={"Close course builder"} disabled={creating} onClick={() => setOpen(false)} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50">
                 <X size={19} />
@@ -279,7 +279,7 @@ export default function CreateCourseDialog({ onCreated }: Props) {
             {error && <div role="alert" className="mx-5 mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-8">{error}</div>}
 
             <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-              <p className="text-xs text-slate-500">{"You can manage lessons and course content after creation."}</p>
+              <p className="text-xs text-slate-500">{"After creation, add modules and place lessons inside each module."}</p>
               <div className="flex justify-end gap-3">
                 <button type="button" onClick={() => { if (!creating) { setOpen(false); setError(""); } }} disabled={creating} className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60">{"Cancel"}</button>
                 <button type="button" onClick={handleCreate} disabled={creating || !title.trim() || !description.trim()} className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60" style={{ backgroundColor: "var(--brand-primary)", color: "var(--brand-primary-text)" }}>
