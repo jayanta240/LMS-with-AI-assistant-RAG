@@ -112,6 +112,9 @@ export default function CourseDetails() {
   const [parentLessonId, setParentLessonId] =
     useState<number | null>(null);
 
+  const [moduleTitle, setModuleTitle] = useState("");
+  const [showCreateModuleForm, setShowCreateModuleForm] = useState(false);
+
 
   // ==========================================================
   // UI STATE
@@ -249,6 +252,33 @@ export default function CourseDetails() {
   // ADD LESSON
   // ==========================================================
 
+  async function addModule() {
+    if (!moduleTitle.trim()) {
+      alert("Module name is required.");
+      return;
+    }
+    try {
+      setSaving(true);
+      const moduleOrder = lessons.filter((item) => !item.parent_lesson_id).length + 1;
+      await createLesson({
+        course_id: courseId,
+        title: moduleTitle.trim(),
+        content_type: "module",
+        content_url: "",
+        lesson_order: moduleOrder,
+        parent_lesson_id: null,
+      });
+      setModuleTitle("");
+      setShowCreateModuleForm(false);
+      await loadLessons();
+    } catch (error: any) {
+      console.error("Failed to create module:", error);
+      alert(error?.message || "Failed to create module.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function addLesson() {
 
     if (!title.trim()) {
@@ -262,14 +292,14 @@ export default function CourseDetails() {
     }
 
 
-    if (!selectedFile) {
-
-      alert(
-        "Please select an uploaded file."
-      );
-
+    if (!parentLessonId) {
+      alert("Please select a module for this lesson.");
       return;
+    }
 
+    if (!selectedFile) {
+      alert("Please select an uploaded file.");
+      return;
     }
 
 
@@ -612,24 +642,21 @@ export default function CourseDetails() {
             </p>
 
             <h2 className="mt-1 text-2xl font-bold text-slate-900">
-              Lessons
+              Modules & Lessons
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Organize the learning material for this course.
+              Create modules first, then add video, PDF or other learning lessons inside each module.
             </p>
 
           </div>
 
 
           {role === "company_admin" && (
+            <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() =>
-                setShowCreateForm(
-                  true
-                )
-              }
+              onClick={() => setShowCreateModuleForm(true)}
               className="
                 inline-flex
                 items-center
@@ -650,9 +677,21 @@ export default function CourseDetails() {
   
               <Plus size={18} />
   
-              Add Lesson
+              Add Module
   
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setParentLessonId(null);
+                setShowCreateForm(true);
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+            >
+              <Plus size={18} />
+              Add Lesson
+            </button>
+            </div>
           )}
 
         </div>
@@ -661,6 +700,22 @@ export default function CourseDetails() {
         {/* ==================================================
             ADD LESSON FORM
            ================================================== */}
+
+        {showCreateModuleForm && (
+          <div className="rounded-2xl border border-violet-200 bg-white p-6 shadow-sm">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="font-semibold text-slate-900">Create Module</h3>
+                <p className="mt-1 text-xs text-slate-500">A module is a section that contains multiple lessons.</p>
+              </div>
+              <button type="button" onClick={() => setShowCreateModuleForm(false)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100" aria-label="Close module form"><X size={18} /></button>
+            </div>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <input value={moduleTitle} onChange={(event) => setModuleTitle(event.target.value)} placeholder="e.g. Introduction" maxLength={150} className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-violet-400 focus:bg-white focus:ring-2 focus:ring-violet-100" />
+              <button type="button" disabled={saving || !moduleTitle.trim()} onClick={addModule} className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-800 disabled:opacity-50"><Plus size={16} /> {saving ? "Creating..." : "Create Module"}</button>
+            </div>
+          </div>
+        )}
 
         {showCreateForm && (
 
@@ -750,18 +805,12 @@ export default function CourseDetails() {
 
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-700">Parent Lesson</label>
-                  <select
-                    value={parentLessonId ?? ""}
-                    onChange={(event) => setParentLessonId(event.target.value ? Number(event.target.value) : null)}
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700"
-                  >
-                    <option value="">Main lesson (top level)</option>
-                    {lessons.filter((item) => !item.parent_lesson_id).map((item) => (
-                      <option key={item.id} value={item.id}>{item.title}</option>
-                    ))}
+                  <label className="mb-2 block text-sm font-medium text-slate-700">Module</label>
+                  <select value={parentLessonId ?? ""} onChange={(event) => setParentLessonId(event.target.value ? Number(event.target.value) : null)} className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700">
+                    <option value="">Select a module</option>
+                    {lessons.filter((item) => !item.parent_lesson_id).map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
                   </select>
-                  <p className="mt-1 text-xs text-slate-500">Select a main lesson to create a sub-lesson beneath it.</p>
+                  <p className="mt-1 text-xs text-slate-500">This lesson will appear inside the selected module.</p>
                 </div>
 
                                 {/* Content Type */}
@@ -1065,11 +1114,11 @@ export default function CourseDetails() {
             />
 
             <h3 className="mt-4 text-base font-semibold text-slate-800">
-              No lessons yet
+              No modules yet
             </h3>
 
             <p className="mt-1 text-sm text-slate-500">
-              Add the first lesson to start building this course.
+              Create your first module, then add lessons inside it.
             </p>
 
             <button
@@ -1097,7 +1146,7 @@ export default function CourseDetails() {
 
               <Plus size={16} />
 
-              Add First Lesson
+              Add First Module
 
             </button>
 
