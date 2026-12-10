@@ -24,7 +24,6 @@ import {
   CheckCircle2,
   FileText,
   Film,
-  GripVertical,
   Hash,
   Link as LinkIcon,
   Plus,
@@ -1136,11 +1135,7 @@ export default function CourseDetails() {
 
             <button
               type="button"
-              onClick={() =>
-                setShowCreateForm(
-                  true
-                )
-              }
+              onClick={() => setShowCreateModuleForm(true)}
               className="
                 mt-5
                 inline-flex
