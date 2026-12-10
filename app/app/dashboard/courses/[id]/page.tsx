@@ -815,9 +815,13 @@ export default function CourseDetails() {
 
                 <div>
                   <label className="mb-2 block text-sm font-medium text-slate-700">Module</label>
-                  <select value={parentLessonId ?? ""} onChange={(event) => setParentLessonId(event.target.value ? Number(event.target.value) : null)} className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700">
+                  <select value={parentLessonId ?? ""} onChange={(event) => {
+                    const nextModuleId = event.target.value ? Number(event.target.value) : null;
+                    setParentLessonId(nextModuleId);
+                    setOrder(lessons.filter((item) => Number(item.parent_lesson_id) === Number(nextModuleId)).length + 1);
+                  }} className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700">
                     <option value="">Select a module</option>
-                    {lessons.filter((item) => !item.parent_lesson_id).map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+                    {moduleItems.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
                   </select>
                   <p className="mt-1 text-xs text-slate-500">This lesson will appear inside the selected module.</p>
                 </div>
