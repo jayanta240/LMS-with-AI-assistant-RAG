@@ -748,7 +748,22 @@ export default function CourseDetails() {
                 </div>
 
 
-                {/* Content Type */}
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-slate-700">Parent Lesson</label>
+                  <select
+                    value={parentLessonId ?? ""}
+                    onChange={(event) => setParentLessonId(event.target.value ? Number(event.target.value) : null)}
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700"
+                  >
+                    <option value="">Main lesson (top level)</option>
+                    {lessons.filter((item) => !item.parent_lesson_id).map((item) => (
+                      <option key={item.id} value={item.id}>{item.title}</option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500">Select a main lesson to create a sub-lesson beneath it.</p>
+                </div>
+
+                                {/* Content Type */}
 
                 <div>
 
