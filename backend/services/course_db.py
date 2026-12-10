@@ -853,6 +853,11 @@ def mark_lesson_complete(
                 FROM lessons
                 WHERE id = %s
                   AND course_id = %s
+                  AND content_type <> 'module'
+                  AND NOT EXISTS (
+                    SELECT 1 FROM lessons child
+                    WHERE child.parent_lesson_id = lessons.id
+                  )
             """, (
                 lesson_id,
                 course_id,
@@ -989,10 +994,21 @@ def get_course_progress(
 
             cursor.execute("""
                 SELECT COUNT(*)
-                FROM lesson_progress
-                WHERE user_id = %s
-                  AND course_id = %s
-                  AND completed = 1
+                FROM lesson_progress lp
+                JOIN lessons l ON l.id = lp.lesson_id
+                WHERE lp.user_id = %s
+                  AND lp.course_id = %s
+                  AND lp.completed = 1
+                  AND (
+                    l.parent_lesson_id IS NOT NULL
+                    OR (
+                      l.content_type <> 'module'
+                      AND NOT EXISTS (
+                        SELECT 1 FROM lessons child
+                        WHERE child.parent_lesson_id = l.id
+                      )
+                    )
+                  )
             """, (
                 user_id,
                 course_id,
@@ -1017,7 +1033,21 @@ def get_course_progress(
 
             cursor.execute("""
                 SELECT
-                    (SELECT COUNT(*) FROM lessons WHERE course_id = %s)
+                    (
+                      SELECT COUNT(*)
+                      FROM lessons l
+                      WHERE l.course_id = %s
+                        AND (
+                          l.parent_lesson_id IS NOT NULL
+                          OR (
+                            l.content_type <> 'module'
+                            AND NOT EXISTS (
+                              SELECT 1 FROM lessons child
+                              WHERE child.parent_lesson_id = l.id
+                            )
+                          )
+                        )
+                    )
                     + (SELECT COUNT(*) FROM scorm_packages WHERE course_id = %s)
             """, (
                 course_id,
