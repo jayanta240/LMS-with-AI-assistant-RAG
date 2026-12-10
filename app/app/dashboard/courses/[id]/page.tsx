@@ -404,6 +404,17 @@ export default function CourseDetails() {
   }
 
 
+  const rootLessons = lessons.filter((lesson) => !lesson.parent_lesson_id);
+  const moduleItems = rootLessons.filter((module) =>
+    module.content_type === "module" ||
+    lessons.some((item) => Number(item.parent_lesson_id) === Number(module.id))
+  );
+  const playableLessonCount = lessons.filter((lesson) =>
+    Boolean(lesson.parent_lesson_id) ||
+    (!lesson.parent_lesson_id && lesson.content_type !== "module" &&
+      !lessons.some((child) => Number(child.parent_lesson_id) === Number(lesson.id)))
+  ).length;
+
   // ==========================================================
   // COURSE NOT FOUND
   // ==========================================================
@@ -569,11 +580,11 @@ export default function CourseDetails() {
                   <div>
 
                     <p className="text-xs text-slate-400">
-                      Lessons
+                      Modules
                     </p>
 
                     <p className="text-sm font-bold text-slate-900">
-                      {lessons.length}
+                      {moduleItems.length}
                     </p>
 
                   </div>
@@ -607,14 +618,12 @@ export default function CourseDetails() {
                 <div className="rounded-xl border border-slate-100 p-4">
 
                   <p className="text-xs text-slate-400">
-                    Content
+                    Learning Lessons
                   </p>
 
                   <p className="mt-1 text-sm font-semibold text-slate-800">
-                    {lessons.length} lesson
-                    {lessons.length === 1
-                      ? ""
-                      : "s"}
+                    {playableLessonCount} lesson
+                    {playableLessonCount === 1 ? "" : "s"}
                   </p>
 
                 </div>
@@ -1154,131 +1163,71 @@ export default function CourseDetails() {
 
         ) : (
 
-          <div className="space-y-3">
+          <div className="space-y-4">
+            {moduleItems.map((module, moduleIndex) => {
+              const childLessons = lessons
+                .filter((item) => Number(item.parent_lesson_id) === Number(module.id))
+                .sort((a, b) => Number(a.lesson_order) - Number(b.lesson_order));
 
-            {lessons.map(
-              (lesson, index) => (
-
-                <div
-                  key={lesson.id}
-                  className="
-                    rounded-2xl
-                    border
-                    border-slate-200
-                    bg-white
-                    p-5
-                    shadow-sm
-                    transition
-                    hover:border-amber-200
-                    hover:shadow-md
-                  "
-                >
-
-                  <div className="flex flex-col gap-4 md:flex-row md:items-center">
-
-                    {/* Drag / number */}
-
-                    <div className="flex items-center gap-3">
-
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
-
-                        <GripVertical
-                          size={18}
-                        />
-
-                      </div>
-
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-50 text-sm font-bold text-amber-700">
-
-                        {lesson.lesson_order ||
-                          index + 1}
-
-                      </div>
-
+              return (
+                <section key={module.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+                      <BookOpen size={19} />
                     </div>
-
-
-                    {/* Lesson */}
-
                     <div className="min-w-0 flex-1">
-
-                      <h3 className="truncate text-base font-semibold text-slate-900">
-
-                        {lesson.title}
-
-                      </h3>
-
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-
-                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-500">
-
-                          {getContentIcon(
-                            lesson.content_type
-                          )}
-
-                          {lesson.content_type}
-
-                        </span>
-
-
-                        {lesson.content_url && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setPreviewLesson(
-                                lesson
-                              )
-                            }
-                            className="inline-flex max-w-[320px] cursor-pointer items-center gap-1.5 truncate rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-amber-300 hover:bg-white hover:text-slate-900"
-                            title="View lesson content"
-                          >
-                            <LinkIcon
-                              size={12}
-                            />
-
-                            <span className="truncate">
-                              {lesson.content_type ===
-                              "video"
-                                ? "View Video"
-                                : lesson.content_type ===
-                                    "pdf"
-                                  ? "View PDF"
-                                  : lesson.content_type ===
-                                      "document"
-                                    ? "Open Document"
-                                    : "View Content"}
-                            </span>
-                          </button>
-                        )}
-
-                      </div>
-
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-600">Module {moduleIndex + 1}</p>
+                      <h3 className="truncate font-semibold text-slate-900">{module.title}</h3>
                     </div>
-
-
-                    {/* Status */}
-
-                    <div className="flex items-center gap-2">
-
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-600">
-
-                        <CheckCircle2
-                          size={13}
-                        />
-
-                        Ready
-
-                      </span>
-
-                    </div>
-
+                    <span className="text-xs font-medium text-slate-500">{childLessons.length} lessons</span>
                   </div>
 
+                  <div className="divide-y divide-slate-100">
+                    {childLessons.length ? childLessons.map((lesson, lessonIndex) => (
+                      <div key={lesson.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-xs font-semibold text-slate-500">
+                          {moduleIndex + 1}.{lessonIndex + 1}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-slate-900">{lesson.title}</p>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                            <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-50 px-2 py-1">
+                              {getContentIcon(lesson.content_type)}
+                              {lesson.content_type}
+                            </span>
+                            {lesson.content_url && (
+                              <button type="button" onClick={() => setPreviewLesson(lesson)} className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 hover:border-violet-300 hover:text-violet-700">
+                                <LinkIcon size={12} /> Preview content
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <span className="inline-flex items-center gap-1 self-start rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 sm:self-center">
+                          <CheckCircle2 size={13} /> Ready
+                        </span>
+                      </div>
+                    )) : (
+                      <p className="px-5 py-5 text-sm text-slate-400">No lessons in this module yet.</p>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
+
+            {rootLessons.filter((lesson) => !moduleItems.some((module) => module.id === lesson.id)).length > 0 && (
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="mb-3 text-sm font-semibold text-slate-800">Existing standalone lessons</h3>
+                <div className="space-y-2">
+                  {rootLessons.filter((lesson) => !moduleItems.some((module) => module.id === lesson.id)).map((lesson, index) => (
+                    <div key={lesson.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
+                      <span className="text-xs text-slate-400">Lesson {index + 1}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">{lesson.title}</span>
+                      {lesson.content_url && <button type="button" onClick={() => setPreviewLesson(lesson)} className="text-xs font-semibold text-violet-700">Preview</button>}
+                    </div>
+                  ))}
                 </div>
-
-              )
+              </section>
             )}
-
           </div>
 
         )}
