@@ -118,7 +118,15 @@ export default function CoursePage() {
       const lessonData = await getCourseLessons(courseId);
       const safeLessons = Array.isArray(lessonData) ? lessonData : [];
       setLessons(safeLessons);
-      setSelectedLesson(safeLessons.length > 0 ? safeLessons[0] : null);
+      const firstPlayableLesson =
+        safeLessons.find((lesson: any) => lesson.parent_lesson_id) ||
+        safeLessons.find((lesson: any) =>
+          !lesson.parent_lesson_id &&
+          lesson.content_type !== "module" &&
+          !safeLessons.some((child: any) => Number(child.parent_lesson_id) === Number(lesson.id))
+        ) ||
+        null;
+      setSelectedLesson(firstPlayableLesson);
     } catch (err) {
       console.error(err);
     } finally {
@@ -150,6 +158,14 @@ export default function CoursePage() {
 
   }
 
+
+  const moduleParentIds = new Set(
+    lessons.filter((lesson) => lesson.parent_lesson_id).map((lesson) => Number(lesson.parent_lesson_id))
+  );
+  const countableLessons = lessons.filter((lesson) =>
+    Boolean(lesson.parent_lesson_id) ||
+    (!lesson.parent_lesson_id && lesson.content_type !== "module" && !moduleParentIds.has(Number(lesson.id)))
+  );
 
   return (
 
@@ -322,8 +338,8 @@ export default function CoursePage() {
                         </p>
 
                         <p className="text-xs text-slate-400">
-                          {completedLessons.length} of{" "}
-                          {lessons.length} completed
+                          {countableLessons.filter((lesson) => completedLessons.includes(Number(lesson.id))).length} of{" "}
+                          {countableLessons.length} lessons completed
                         </p>
                       </div>
 
