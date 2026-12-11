@@ -1,0 +1,187 @@
+"""Read-only, company-scoped SQL answers for Admin Copilot.
+
+The LLM selects a constrained query plan; application code authors and executes
+all parameterized SQL. Model-generated SQL is never executed.
+"""
+import json
+import re
+from datetime import date, datetime
+
+from services.postgres_db import get_db_connection
+from services.llm_service import ask_llm
+
+TERMS = (
+    "employee", "employees", "staff", "workforce", "headcount", "department",
+    "department head", "manager", "reporting", "designation", "job title",
+    "employee id", "joined", "joining", "employment status", "active user",
+    "inactive user", "কর্মচারী", "কর্মী", "कर्मचारी", "कर्मचारियों",
+)
+ACTIONS = {
+    "employee_count", "employee_list", "employee_lookup", "department_summary",
+    "department_head_lookup", "employees_without_department", "employees_joined_after",
+}
+
+
+def _is_employee_question(question):
+    value = (question or "").lower()
+    return any(term in value for term in TERMS)
+
+
+def _make_plan(question):
+    prompt = f"""Convert the administrator's question into one JSON query plan. Do not write SQL.
+Return JSON only with keys: action, department, employee_id, employee_name,
+joined_after, status, limit.
+Allowed actions:
+employee_count (count employees, optional department/status filter),
+employee_list (list employees, optional department/status/name filter),
+employee_lookup (one employee by ID or name),
+department_summary (counts grouped by department),
+department_head_lookup (department heads, optional department),
+employees_without_department (employees with no department),
+employees_joined_after (employees with date_of_joining on/after joined_after).
+Use null for unknown values. joined_after must be YYYY-MM-DD or null.
+status only if explicitly requested. limit integer 1-50.
+Use action "unsupported" if the question cannot be answered by these actions.
+Never invent filters. Question: {question}
+JSON:"""
+    raw = ask_llm(prompt)
+    match = re.search(r"\{.*\}", raw or "", re.DOTALL)
+    if not match:
+        raise ValueError("Invalid query plan")
+    plan = json.loads(match.group(0))
+    if not isinstance(plan, dict):
+        raise ValueError("Invalid query plan")
+    return plan
+
+
+def _clean(value, max_length=120):
+    if value is None:
+        return None
+    value = str(value).strip()
+    return value[:max_length] or None
+
+
+def _fetch_rows(company_id, plan):
+    action = plan.get("action")
+    if action not in ACTIONS:
+        return None
+
+    department = _clean(plan.get("department"))
+    employee_id = _clean(plan.get("employee_id"), 80)
+    employee_name = _clean(plan.get("employee_name"))
+    joined_after = _clean(plan.get("joined_after"), 10)
+    status = _clean(plan.get("status"), 40)
+    try:
+        limit = max(1, min(int(plan.get("limit") or 20), 50))
+    except (TypeError, ValueError):
+        limit = 20
+
+    where = ["u.company_id = %s", "u.role = 'employee'"]
+    params = [company_id]
+    if department:
+        where.append("LOWER(d.department_name) = LOWER(%s)")
+        params.append(department)
+    if status:
+        where.append("LOWER(COALESCE(u.employment_status, '')) = LOWER(%s)")
+        params.append(status)
+    where_sql = " AND ".join(where)
+
+    if action == "employee_count":
+        sql = f"""SELECT COUNT(*) FROM users u
+                  LEFT JOIN departments d ON d.id = u.department_id
+                  WHERE {where_sql}"""
+    elif action == "department_summary":
+        sql = """SELECT COALESCE(d.department_name, 'Unassigned') AS department,
+                        COUNT(u.id) AS employee_count
+                 FROM users u LEFT JOIN departments d ON d.id = u.department_id
+                 WHERE u.company_id = %s AND u.role = 'employee'
+                 GROUP BY d.department_name ORDER BY employee_count DESC, department"""
+        params = [company_id]
+    elif action == "employees_without_department":
+        sql = """SELECT u.employee_id, u.name, u.email, u.designation,
+                        u.employment_status, u.date_of_joining
+                 FROM users u WHERE u.company_id = %s AND u.role = 'employee'
+                   AND u.department_id IS NULL
+                 ORDER BY u.name LIMIT %s"""
+        params = [company_id, limit]
+    elif action == "department_head_lookup":
+        head_where = ["u.company_id = %s", "u.role = 'department_head'"]
+        head_params = [company_id]
+        if department:
+            head_where.append("LOWER(d.department_name) = LOWER(%s)")
+            head_params.append(department)
+        sql = f"""SELECT u.name, u.email, u.designation, d.department_name
+                  FROM users u LEFT JOIN departments d ON d.id = u.department_id
+                  WHERE {' AND '.join(head_where)}
+                  ORDER BY d.department_name, u.name LIMIT %s"""
+        params = head_params + [limit]
+    elif action == "employees_joined_after":
+        if not joined_after or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", joined_after):
+            return {"error": "Please specify a joining date, for example 2025-01-01."}
+        sql = f"""SELECT u.employee_id, u.name, u.email, u.designation,
+                         u.employment_status, u.date_of_joining, d.department_name
+                  FROM users u LEFT JOIN departments d ON d.id = u.department_id
+                  WHERE {where_sql} AND u.date_of_joining >= %s
+                  ORDER BY u.date_of_joining DESC NULLS LAST, u.name LIMIT %s"""
+        params.extend([joined_after, limit])
+    else:
+        if action == "employee_lookup" and not employee_id and not employee_name:
+            return {"error": "Please provide an employee ID or name so I can find the correct record."}
+        if employee_id:
+            where.append("u.employee_id = %s")
+            params.append(employee_id)
+        if employee_name:
+            where.append("u.name ILIKE %s")
+            params.append(f"%{employee_name}%")
+        sql = f"""SELECT u.employee_id, u.name, u.email, u.designation,
+                         u.employment_status, u.employment_type,
+                         u.date_of_joining, u.date_of_confirmation,
+                         d.department_name, head.name AS department_head
+                  FROM users u LEFT JOIN departments d ON d.id = u.department_id
+                  LEFT JOIN users head ON head.id = u.department_head_id
+                  WHERE {' AND '.join(where)}
+                  ORDER BY u.name LIMIT %s"""
+        params.append(1 if action == "employee_lookup" else limit)
+
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(sql, tuple(params))
+            if action == "employee_count":
+                return {"employee_count": int((cursor.fetchone() or [0])[0] or 0)}
+            columns = [item[0] for item in cursor.description]
+            rows = cursor.fetchall()
+    return [
+        {key: value.isoformat() if isinstance(value, (date, datetime)) else value
+         for key, value in zip(columns, row)}
+        for row in rows
+    ]
+
+
+def answer_employee_data_question(question, normalized_question, company_id):
+    """Answer employee data questions from live SQL; return None for unrelated questions."""
+    if not _is_employee_question(normalized_question):
+        return None
+    try:
+        plan = _make_plan(normalized_question)
+        if plan.get("action") == "unsupported":
+            return None
+        if plan.get("action") not in ACTIONS:
+            return "I couldn't safely identify the employee information you're asking for. Please rephrase with an employee name, employee ID or department."
+        data = _fetch_rows(company_id, plan)
+        if isinstance(data, dict) and data.get("error"):
+            return data["error"]
+        prompt = f"""Answer the administrator using ONLY this live database result.
+Do not invent, estimate or extrapolate. If empty, say no matching records were found.
+Preserve exact names, IDs, dates and values. Reply in the same language as the
+original question (English, Bengali, Hindi, Banglish or Hinglish). Be concise.
+Use bullets or a readable table for multiple records. Do not mention SQL.
+Original question: {question}
+Database result: {json.dumps(data, ensure_ascii=False, default=str)}
+Answer:"""
+        answer = ask_llm(prompt)
+        if not answer or not answer.strip():
+            raise RuntimeError("Empty answer")
+        return answer.strip()
+    except Exception:
+        # Never fall back to document RAG for a live employee-data question.
+        return "I couldn't retrieve the employee records right now. Please try again in a moment."
