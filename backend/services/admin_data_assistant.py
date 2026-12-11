@@ -11,10 +11,15 @@ from services.postgres_db import get_db_connection
 from services.llm_service import ask_llm
 
 TERMS = (
-    "employee", "employees", "staff", "workforce", "headcount", "department",
+    "employee", "employees", "staff", "workforce", "headcount",
     "department head", "manager", "reporting", "designation", "job title",
-    "employee id", "joined", "joining", "employment status", "active user",
-    "inactive user", "কর্মচারী", "কর্মী", "कर्मचारी", "कर्मचारियों",
+    "employee id", "employment status", "active employee", "inactive employee",
+    "কর্মচারী", "কর্মী", "कर्मचारी", "कर्मचारियों",
+)
+DEPARTMENT_DATA_CUES = (
+    "department", "departments", "head of", "department head",
+    "how many", "count", "list", "show", "who is", "who are",
+    "summary", "employees in", "people in",
 )
 ACTIONS = {
     "employee_count", "employee_list", "employee_lookup", "department_summary",
@@ -24,7 +29,12 @@ ACTIONS = {
 
 def _is_employee_question(question):
     value = (question or "").lower()
-    return any(term in value for term in TERMS)
+    if any(term in value for term in TERMS):
+        return True
+    return (
+        any(term in value for term in ("department", "departments", "head of"))
+        and any(cue in value for cue in DEPARTMENT_DATA_CUES)
+    )
 
 
 def _make_plan(question):
@@ -164,7 +174,7 @@ def answer_employee_data_question(question, normalized_question, company_id):
     try:
         plan = _make_plan(normalized_question)
         if plan.get("action") == "unsupported":
-            return None
+            return "I can answer questions about employee records, departments, department heads and employee statistics. Please rephrase your question with the employee or department information you need."
         if plan.get("action") not in ACTIONS:
             return "I couldn't safely identify the employee information you're asking for. Please rephrase with an employee name, employee ID or department."
         data = _fetch_rows(company_id, plan)
