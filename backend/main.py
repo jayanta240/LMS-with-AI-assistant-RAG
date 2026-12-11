@@ -662,6 +662,21 @@ def chat(
         )
 
     # ============================================================
+    # COMPANY ADMIN LIVE EMPLOYEE DATA ASSISTANT (POSTGRESQL)
+    # ============================================================
+    if current_user.get("role") == "company_admin":
+        from services.admin_data_assistant import answer_employee_data_question
+        employee_data_answer = answer_employee_data_question(
+            question=req.message,
+            normalized_question=english_query,
+            company_id=user_company_id,
+        )
+        if employee_data_answer is not None:
+            session_data["messages"].append({"role": "user", "content": req.message})
+            session_data["messages"].append({"role": "assistant", "content": employee_data_answer})
+            return ChatResponse(answer=employee_data_answer, sources=[])
+
+    # ============================================================
     # COMPANY ADMIN LMS HELP / NAVIGATION ASSISTANT
     # Integrated into the existing assistant. This handles questions
     # about using LMS modules; document questions continue through RAG.
