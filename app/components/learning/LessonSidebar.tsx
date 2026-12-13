@@ -32,8 +32,9 @@ export default function LessonSidebar({
   const [expandedModules, setExpandedModules] = useState<number[]>([]);
 
   useEffect(() => {
-    setExpandedModules(modules.map((module) => Number(module.id)));
-  }, [lessons]);
+    const selectedParentId = Number(selectedLesson?.parent_lesson_id || 0);
+    setExpandedModules(selectedParentId ? [selectedParentId] : []);
+  }, [lessons, selectedLesson?.parent_lesson_id]);
 
   const toggleModule = (id: number) => {
     setExpandedModules((current) =>
@@ -120,7 +121,7 @@ export default function LessonSidebar({
                     )
                   ) : (
                     <p className="px-3 py-3 text-xs text-slate-400">
-                      No lessons have been added to this module yet.
+                      No sub modules have been added to this module yet.
                     </p>
                   )}
                 </div>
@@ -132,7 +133,7 @@ export default function LessonSidebar({
         {legacyLessons.length > 0 && (
           <section className="rounded-xl border border-slate-200 p-3">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Other lessons
+              Other sub modules
             </p>
             <div className="space-y-1">
               {legacyLessons.map((lesson, index) => renderLesson(lesson, `L${index + 1}`))}
