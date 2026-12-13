@@ -315,7 +315,8 @@ def search(
     Company isolation is ALWAYS enforced.
     """
 
-    init_qdrant()
+    # get_embed_model() initializes Qdrant and lazily loads the model
+    # after validating that this request has the required tenant context.
 
     # --------------------------------------------------------
     # COMPANY CONTEXT IS REQUIRED
