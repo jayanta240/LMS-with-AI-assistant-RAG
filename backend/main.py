@@ -4846,7 +4846,7 @@ async def upload_company_certificate_template(template_file: UploadFile = File(.
         raise HTTPException(status_code=413, detail="Certificate template must be 20 MB or smaller.")
     try:
         template = save_company_certificate_template(company_id, current_user.get('user_id'), filename, contents)
-        record_audit_event(actor=current_user, action='certificate_template_uploaded', resource='certificate_template', resource_id=str(company_id), metadata={'filename': filename, 'file_size': len(contents)})
+        record_audit_event(actor_user_id=current_user.get('user_id'), actor_email=current_user.get('email'), actor_role=current_user.get('role'), company_id=company_id, department_id=current_user.get('department_id'), action='certificate_template_uploaded', resource='certificate_template', resource_id=str(company_id), method='POST', endpoint='/api/company/certificate-template', status_code=200)
         return {"success": True, "template": template}
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
@@ -4862,7 +4862,7 @@ async def remove_company_certificate_template(current_user=Depends(get_current_u
     if company_id is None:
         raise HTTPException(status_code=400, detail="Company ID not available.")
     removed = delete_company_certificate_template(company_id)
-    record_audit_event(actor=current_user, action='certificate_template_removed', resource='certificate_template', resource_id=str(company_id), metadata={})
+    record_audit_event(actor_user_id=current_user.get('user_id'), actor_email=current_user.get('email'), actor_role=current_user.get('role'), company_id=company_id, department_id=current_user.get('department_id'), action='certificate_template_removed', resource='certificate_template', resource_id=str(company_id), method='DELETE', endpoint='/api/company/certificate-template', status_code=200)
     return {"success": True, "removed": removed}
 
 @app.get("/api/company/certificate-expiry-settings")
