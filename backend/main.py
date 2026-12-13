@@ -180,7 +180,8 @@ from services.file_db import (
     update_course,
     delete_course,
     get_file_url_by_company_and_filename,
-    get_file_uploaded_at_by_company_and_filename
+    get_file_uploaded_at_by_company_and_filename,
+    get_file_upload_timestamps_by_company_and_filenames
 )
 app = FastAPI()
 app.middleware("http")(audit_request_middleware)
@@ -818,19 +819,28 @@ GLOBAL RESPONSE PRESENTATION STANDARD (apply to every LMS help answer):
 
     )
 
-    # Add authoritative upload timestamps. New Qdrant points carry this
-    # metadata; older indexed points fall back to the company's file record.
-    for result in results:
-        metadata = result.get("metadata", {})
-        if not metadata.get("uploaded_at"):
-            source_name = metadata.get("source") or metadata.get("video")
-            if source_name:
-                try:
-                    metadata["uploaded_at"] = get_file_uploaded_at_by_company_and_filename(
-                        user_company_id, source_name
-                    )
-                except Exception:
-                    _perf_logger.exception("Could not resolve RAG source upload timestamp")
+    # Resolve legacy upload timestamps in one indexed query instead of one
+    # remote PostgreSQL round trip per RAG result.
+    missing_timestamp_names = {
+        metadata.get("source") or metadata.get("video")
+        for result in results
+        for metadata in [result.get("metadata", {})]
+        if not metadata.get("uploaded_at")
+        and (metadata.get("source") or metadata.get("video"))
+    }
+    if missing_timestamp_names:
+        try:
+            upload_timestamps = get_file_upload_timestamps_by_company_and_filenames(
+                user_company_id, missing_timestamp_names
+            )
+            for result in results:
+                metadata = result.get("metadata", {})
+                if not metadata.get("uploaded_at"):
+                    source_name = metadata.get("source") or metadata.get("video")
+                    if source_name:
+                        metadata["uploaded_at"] = upload_timestamps.get(source_name)
+        except Exception:
+            _perf_logger.exception("Could not resolve RAG source upload timestamps")
 
     print(
         "🔐 SECURE SEARCH COMPANY:",
