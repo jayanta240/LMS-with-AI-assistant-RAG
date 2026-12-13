@@ -22,6 +22,7 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   FileText,
   Film,
   Hash,
@@ -35,7 +36,7 @@ import {
 
 type Lesson = {
   id: number;
-  lesson_order: number;
+  sub module_order: number;
   title: string;
   content_type: string;
   content_url: string;
@@ -80,7 +81,7 @@ export default function CourseDetails() {
   // LESSONS
   // ==========================================================
 
-  const [lessons, setLessons] =
+  const [sub modules, setLessons] =
     useState<Lesson[]>([]);
 
 
@@ -113,6 +114,7 @@ export default function CourseDetails() {
 
   const [moduleTitle, setModuleTitle] = useState("");
   const [showCreateModuleForm, setShowCreateModuleForm] = useState(false);
+  const [expandedModules, setExpandedModules] = useState<number[]>([]);
 
 
   // ==========================================================
@@ -283,7 +285,7 @@ export default function CourseDetails() {
     if (!title.trim()) {
 
       alert(
-        "Lesson title is required."
+        "Sub module title is required."
       );
 
       return;
@@ -292,7 +294,7 @@ export default function CourseDetails() {
 
 
     if (!parentLessonId) {
-      alert("Please select a module for this lesson.");
+      alert("Please select a module for this sub module.");
       return;
     }
 
@@ -408,6 +410,13 @@ export default function CourseDetails() {
     module.content_type === "module" ||
     lessons.some((item) => Number(item.parent_lesson_id) === Number(module.id))
   );
+  const toggleModule = (moduleId: number) => {
+    setExpandedModules((current) => current.includes(moduleId)
+      ? current.filter((id) => id !== moduleId)
+      : [...current, moduleId]
+    );
+  };
+
   const playableLessonCount = lessons.filter((lesson) =>
     Boolean(lesson.parent_lesson_id) ||
     (!lesson.parent_lesson_id && lesson.content_type !== "module" &&
@@ -617,7 +626,7 @@ export default function CourseDetails() {
                 <div className="rounded-xl border border-slate-100 p-4">
 
                   <p className="text-xs text-slate-400">
-                    Learning Lessons
+                    Sub Modules
                   </p>
 
                   <p className="mt-1 text-sm font-semibold text-slate-800">
@@ -650,11 +659,11 @@ export default function CourseDetails() {
             </p>
 
             <h2 className="mt-1 text-2xl font-bold text-slate-900">
-              Modules & Lessons
+              Modules & Sub Modules
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Create modules first, then add video, PDF or other learning lessons inside each module.
+              Create modules first, then add video, PDF or other learning content as sub modules inside each module.
             </p>
 
           </div>
@@ -697,7 +706,7 @@ export default function CourseDetails() {
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
             >
               <Plus size={18} />
-              Add Lesson
+              Add Sub Module
             </button>
             </div>
           )}
@@ -714,7 +723,7 @@ export default function CourseDetails() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="font-semibold text-slate-900">Create Module</h3>
-                <p className="mt-1 text-xs text-slate-500">A module is a section that contains multiple lessons.</p>
+                <p className="mt-1 text-xs text-slate-500">A module is a section that contains multiple sub modules.</p>
               </div>
               <button type="button" onClick={() => setShowCreateModuleForm(false)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100" aria-label="Close module form"><X size={18} /></button>
             </div>
@@ -771,7 +780,7 @@ export default function CourseDetails() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    Lesson Title
+                    Sub Module Title
                   </label>
 
                   <div className="relative">
@@ -822,7 +831,7 @@ export default function CourseDetails() {
                     <option value="">Select a module</option>
                     {moduleItems.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
                   </select>
-                  <p className="mt-1 text-xs text-slate-500">This lesson will appear inside the selected module.</p>
+                  <p className="mt-1 text-xs text-slate-500">This sub module will appear inside the selected module.</p>
                 </div>
 
                                 {/* Content Type */}
@@ -974,7 +983,7 @@ export default function CourseDetails() {
                 <div>
 
                   <label className="mb-2 block text-sm font-medium text-slate-700">
-                    Lesson Order
+                    Sub Module Order
                   </label>
 
                   <div className="relative">
@@ -1206,20 +1215,20 @@ export default function CourseDetails() {
                         </span>
                       </div>
                     )) : (
-                      <p className="px-5 py-5 text-sm text-slate-400">No lessons in this module yet.</p>
+                      <p className="px-5 py-5 text-sm text-slate-400">No sub modules in this module yet.</p>
                     )}
-                  </div>
+                  </div>}
                 </section>
               );
             })}
 
             {rootLessons.filter((lesson) => !moduleItems.some((module) => module.id === lesson.id)).length > 0 && (
               <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h3 className="mb-3 text-sm font-semibold text-slate-800">Existing standalone lessons</h3>
+                <h3 className="mb-3 text-sm font-semibold text-slate-800">Existing standalone sub modules</h3>
                 <div className="space-y-2">
                   {rootLessons.filter((lesson) => !moduleItems.some((module) => module.id === lesson.id)).map((lesson, index) => (
                     <div key={lesson.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
-                      <span className="text-xs text-slate-400">Lesson {index + 1}</span>
+                      <span className="text-xs text-slate-400">Sub Module {index + 1}</span>
                       <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">{lesson.title}</span>
                       {lesson.content_url && <button type="button" onClick={() => setPreviewLesson(lesson)} className="text-xs font-semibold text-violet-700">Preview</button>}
                     </div>
