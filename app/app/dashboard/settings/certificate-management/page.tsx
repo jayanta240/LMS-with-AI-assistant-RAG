@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarClock, Save, FileImage, Check, Palette } from "lucide-react";
+import { ArrowLeft, CalendarClock, Save, FileImage, Check, Palette, UploadCloud, Trash2, FileText, RefreshCw } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || (typeof window !== "undefined" ? window.location.origin : "http://localhost:8000");
+const ACCEPTED = ".pdf,.png,.jpg,.jpeg,.webp,.svg,.doc,.docx,.odt,.rtf,.ppt,.pptx,.odp";
+const FORMAT_HELP = "PDF, PNG, JPG, JPEG, WEBP, SVG, DOC, DOCX, ODT, RTF, PPT, PPTX and ODP · Max 20 MB";
 
 type Tab = "template" | "expiry";
+type Template = { original_url: string; pdf_url: string; original_filename: string; file_extension: string; file_size: number; updated_at: string | null };
 
 export default function CertificateManagementSettingsPage() {
   const [tab, setTab] = useState<Tab>("template");
@@ -15,33 +18,89 @@ export default function CertificateManagementSettingsPage() {
   const [customDays, setCustomDays] = useState("365");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [template, setTemplate] = useState<Template | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const token = localStorage.getItem("token");
-        const response = await fetch(`${BASE}/api/company/certificate-expiry-settings`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data?.detail || "Could not load certificate settings.");
-        const days = data?.settings?.validity_days;
-        if (days == null) setValidity("none");
-        else if ([180, 365, 730].includes(days)) setValidity(String(days));
-        else { setValidity("custom"); setCustomDays(String(days)); }
-      } catch (err: any) { setError(err?.message || "Could not load settings."); }
-      finally { setLoading(false); }
+  async function apiHeaders() {
+    const token = localStorage.getItem("token");
+    return { Authorization: `Bearer ${token || ""}` };
+  }
+
+  async function loadSettings() {
+    setLoading(true);
+    setError("");
+    try {
+      const headers = await apiHeaders();
+      const [expiryResponse, templateResponse] = await Promise.all([
+        fetch(`${BASE}/api/company/certificate-expiry-settings`, { headers, cache: "no-store" }),
+        fetch(`${BASE}/api/company/certificate-template`, { headers, cache: "no-store" }),
+      ]);
+      const expiryData = await expiryResponse.json();
+      const templateData = await templateResponse.json();
+      if (!expiryResponse.ok) throw new Error(expiryData?.detail || "Could not load certificate expiry settings.");
+      if (!templateResponse.ok) throw new Error(templateData?.detail || "Could not load certificate template.");
+      const days = expiryData?.settings?.validity_days;
+      if (days == null) setValidity("none");
+      else if ([180, 365, 730].includes(days)) setValidity(String(days));
+      else { setValidity("custom"); setCustomDays(String(days)); }
+      setTemplate(templateData?.template || null);
+    } catch (err: any) {
+      setError(err?.message || "Could not load certificate settings.");
+    } finally {
+      setLoading(false);
     }
-    load();
-  }, []);
+  }
+
+  useEffect(() => { loadSettings(); }, []);
+
+  async function uploadTemplate(file?: File) {
+    if (!file) return;
+    setMessage(""); setError("");
+    if (file.size > 20 * 1024 * 1024) { setError("Choose a file smaller than 20 MB."); return; }
+    setUploading(true);
+    try {
+      const headers = await apiHeaders();
+      const body = new FormData();
+      body.append("template_file", file);
+      const response = await fetch(`${BASE}/api/company/certificate-template`, { method: "POST", headers, body });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.detail || "Template upload failed.");
+      setTemplate(data.template);
+      setMessage("Certificate template uploaded and activated. Newly issued certificates will use this design.");
+    } catch (err: any) {
+      setError(err?.message || "Could not upload certificate template.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function removeTemplate() {
+    if (!window.confirm("Remove the uploaded company certificate template? New certificates will use the LMS default design.")) return;
+    setRemoving(true); setMessage(""); setError("");
+    try {
+      const headers = await apiHeaders();
+      const response = await fetch(`${BASE}/api/company/certificate-template`, { method: "DELETE", headers });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.detail || "Could not remove template.");
+      setTemplate(null);
+      setMessage("Company template removed. The default LMS certificate design is active.");
+    } catch (err: any) { setError(err?.message || "Could not remove template."); }
+    finally { setRemoving(false); }
+  }
 
   async function saveExpiry() {
     setSaving(true); setMessage(""); setError("");
     try {
       const days = validity === "none" ? null : validity === "custom" ? Number(customDays) : Number(validity);
       if (days !== null && (!Number.isInteger(days) || days <= 0)) throw new Error("Enter a valid number of days.");
-      const token = localStorage.getItem("token");
-      const response = await fetch(`${BASE}/api/company/certificate-expiry-settings`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ validity_days: days }) });
+      const headers = await apiHeaders();
+      const response = await fetch(`${BASE}/api/company/certificate-expiry-settings`, {
+        method: "PUT", headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ validity_days: days }),
+      });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.detail || "Could not save settings.");
       setMessage("Certificate validity settings saved. They apply to newly issued certificates.");
@@ -56,81 +115,75 @@ export default function CertificateManagementSettingsPage() {
           <Link href="/dashboard/settings" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-800"><ArrowLeft size={16} /> Back to Settings</Link>
           <p className="mt-5 text-sm font-semibold" style={{ color: "var(--brand-accent)" }}>Configuration</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Certificate Management</h1>
-          <p className="mt-2 text-sm text-slate-500">Manage the certificate design used for course completion and the validity period for newly issued certificates.</p>
+          <p className="mt-2 text-sm text-slate-500">Upload your company's certificate design and manage certificate validity.</p>
         </div>
 
         <div className="flex flex-wrap gap-2 border-b border-slate-200">
-          <button type="button" onClick={() => { setTab("template"); setMessage(""); setError(""); }} className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${tab === "template" ? "border-[var(--brand-primary)] text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
-            <FileImage size={17} /> Template
-          </button>
-          <button type="button" onClick={() => { setTab("expiry"); setMessage(""); setError(""); }} className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${tab === "expiry" ? "border-[var(--brand-primary)] text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
-            <CalendarClock size={17} /> Expiry
-          </button>
+          <button type="button" onClick={() => { setTab("template"); setMessage(""); setError(""); }} className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${tab === "template" ? "border-[var(--brand-primary)] text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}><FileImage size={17} /> Template</button>
+          <button type="button" onClick={() => { setTab("expiry"); setMessage(""); setError(""); }} className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${tab === "expiry" ? "border-[var(--brand-primary)] text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}><CalendarClock size={17} /> Expiry</button>
         </div>
 
         {tab === "template" ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: "color-mix(in srgb, var(--brand-primary) 10%, white)", color: "var(--brand-primary)" }}><Palette size={21} /></div>
-              <div>
-                <h2 className="font-semibold text-slate-900">Certificate template</h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">Choose and customize the design used when the LMS generates employee course-completion certificates.</p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: "color-mix(in srgb, var(--brand-primary) 10%, white)", color: "var(--brand-primary)" }}><Palette size={21} /></div>
+                <div><h2 className="font-semibold text-slate-900">Company certificate template</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Upload your own certificate design. The LMS converts supported files into a print-ready PDF and places employee and course details on it when certificates are issued.</p></div>
               </div>
+              {template && <span className="inline-flex h-fit items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"><Check size={13} /> Active company template</span>}
             </div>
 
-            <div className="mt-6 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <div className="relative aspect-[1.414/1] overflow-hidden border-[7px] border-amber-400 bg-white p-5 shadow-sm">
-                  <div className="absolute inset-[7px] border border-amber-300" />
-                  <div className="relative flex h-full flex-col items-center justify-center text-center">
-                    <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-slate-500">Company name</p>
-                    <p className="mt-3 text-xl font-serif font-bold tracking-wide text-slate-800 sm:text-2xl">CERTIFICATE</p>
-                    <p className="mt-1 text-[9px] font-semibold tracking-[0.2em] text-amber-600">OF COMPLETION</p>
-                    <p className="mt-5 text-[9px] text-slate-500">This certificate is proudly presented to</p>
-                    <p className="mt-2 text-base font-semibold text-slate-800 sm:text-lg">Employee Name</p>
-                    <div className="mt-2 h-px w-2/3 bg-amber-400" />
-                    <p className="mt-3 text-[9px] text-slate-500">for successfully completing</p>
-                    <p className="mt-1 text-xs font-semibold text-slate-800">Course Name</p>
-                    <div className="mt-auto flex w-full justify-between pt-4 text-[8px] text-slate-500"><span>ISSUED DATE</span><span>CERTIFICATE ID</span><span>AUTHORIZED SIGNATURE</span></div>
+            <div className="mt-6 grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+              <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                {template ? (
+                  <iframe title="Certificate template preview" src={template.pdf_url} className="h-[360px] w-full bg-white" />
+                ) : (
+                  <div className="flex min-h-[300px] flex-col items-center justify-center p-8 text-center">
+                    <FileText size={42} className="text-slate-300" />
+                    <p className="mt-3 text-sm font-semibold text-slate-700">No custom template uploaded</p>
+                    <p className="mt-1 text-xs text-slate-500">The LMS default certificate design is currently being used.</p>
                   </div>
-                </div>
-                <p className="mt-3 text-center text-xs text-slate-500">Illustrative preview · Landscape A4</p>
+                )}
+                <div className="border-t border-slate-200 px-4 py-2 text-center text-xs text-slate-500">{template ? "Converted certificate background preview" : "Template preview will appear here after upload"}</div>
               </div>
 
               <div className="space-y-4">
-                <div className="rounded-xl border border-slate-200 p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-slate-900">Current default template</p>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"><Check size={13} /> Active</span>
-                  </div>
-                  <p className="mt-2 text-sm text-slate-600">Branded landscape certificate</p>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">The current certificate generator uses your company logo and configured brand colours, with employee name, course, issue date and certificate ID.</p>
-                </div>
-                <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
-                  <h3 className="text-sm font-semibold text-slate-800">Template customization</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">Custom template creation, multiple saved designs, signature uploads and per-course template assignment are not enabled yet. This section currently shows the existing generated certificate design; it does not save a new template.</p>
-                </div>
+                <label className="flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-7 text-center transition hover:border-slate-400 hover:bg-slate-100">
+                  <UploadCloud size={30} className="text-slate-500" />
+                  <span className="mt-3 text-sm font-semibold text-slate-800">{uploading ? "Uploading and converting…" : template ? "Replace certificate template" : "Upload certificate template"}</span>
+                  <span className="mt-1 text-xs text-slate-500">Select a file from your device</span>
+                  <input type="file" accept={ACCEPTED} disabled={uploading} className="sr-only" onChange={event => { const file = event.target.files?.[0]; void uploadTemplate(file); event.currentTarget.value = ""; }} />
+                </label>
+                <p className="text-xs leading-5 text-slate-500">{FORMAT_HELP}</p>
+                {template && <div className="rounded-xl border border-slate-200 p-4">
+                  <p className="text-sm font-semibold text-slate-800">Current uploaded file</p>
+                  <p className="mt-2 break-all text-sm text-slate-600">{template.original_filename}</p>
+                  <p className="mt-1 text-xs text-slate-500">{template.file_extension.toUpperCase()} · {(template.file_size / (1024 * 1024)).toFixed(2)} MB</p>
+                  <a href={template.original_url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs font-semibold underline" style={{ color: "var(--brand-primary)" }}>Download original file</a>
+                  <button type="button" disabled={removing || uploading} onClick={removeTemplate} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-red-600 disabled:opacity-50"><Trash2 size={15} />{removing ? "Removing…" : "Remove template"}</button>
+                </div>}
               </div>
+            </div>
+
+            <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <p className="text-sm font-semibold text-amber-900">Template design guidance</p>
+              <p className="mt-1 text-xs leading-5 text-amber-800">Leave clear blank spaces near the centre for the employee name and course title, and near the bottom for issue date and certificate ID. The LMS overlays these details on the uploaded design. Only the first page of a multi-page file is used.</p>
             </div>
           </section>
         ) : (
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl" style={{ backgroundColor: "color-mix(in srgb, var(--brand-primary) 10%, white)", color: "var(--brand-primary)" }}><CalendarClock size={21} /></div>
-              <div><h2 className="font-semibold text-slate-900">Default certificate validity</h2><p className="text-sm text-slate-500">Existing certificates remain unchanged.</p></div>
-            </div>
+            <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl" style={{ backgroundColor: "color-mix(in srgb, var(--brand-primary) 10%, white)", color: "var(--brand-primary)" }}><CalendarClock size={21} /></div><div><h2 className="font-semibold text-slate-900">Default certificate validity</h2><p className="text-sm text-slate-500">Existing certificates remain unchanged.</p></div></div>
             {loading ? <p className="mt-6 text-sm text-slate-500">Loading settings…</p> : <div className="mt-6 space-y-4">
               <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4"><input type="radio" name="validity" checked={validity === "none"} onChange={() => setValidity("none")} /><span><span className="block text-sm font-semibold text-slate-800">No expiry</span><span className="text-xs text-slate-500">Certificates remain valid indefinitely.</span></span></label>
               {[{ value: "180", label: "6 months" }, { value: "365", label: "1 year" }, { value: "730", label: "2 years" }].map(option => <label key={option.value} className="flex items-center gap-3 rounded-xl border border-slate-200 p-4"><input type="radio" name="validity" checked={validity === option.value} onChange={() => setValidity(option.value)} /><span className="text-sm font-semibold text-slate-800">{option.label}</span></label>)}
               <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4"><input type="radio" name="validity" checked={validity === "custom"} onChange={() => setValidity("custom")} /><span className="text-sm font-semibold text-slate-800">Custom duration</span></label>
               {validity === "custom" && <div className="ml-7 max-w-xs"><label htmlFor="custom-days" className="mb-1 block text-xs font-medium text-slate-600">Validity in days</label><input id="custom-days" type="number" min="1" value={customDays} onChange={event => setCustomDays(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500" /></div>}
             </div>}
-            {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-            {message && <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
             <div className="mt-6 flex justify-end"><button type="button" disabled={loading || saving} onClick={saveExpiry} className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50" style={{ backgroundColor: "var(--brand-primary)" }}><Save size={16} />{saving ? "Saving…" : "Save Settings"}</button></div>
           </section>
         )}
-        {tab === "expiry" && <p className="text-xs leading-5 text-slate-500">The selected validity period is applied when a new certificate is issued. Changing this setting does not recalculate or alter previously issued certificates.</p>}
+        {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
       </div>
     </DashboardLayout>
   );
