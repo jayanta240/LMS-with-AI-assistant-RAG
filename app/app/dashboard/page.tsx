@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import {
-  Building2,
   Users,
   UserCheck,
   GraduationCap,
@@ -14,18 +14,14 @@ import {
   Award,
   Bot,
   Activity,
-  Database,
-  HardDrive,
-  Server,
-  ShieldCheck,
   FileText,
-  FolderOpen,
-  ChevronRight,
+  UsersRound,
+  Building2 as BuildingIcon,
+  ClipboardList,
 } from "lucide-react";
 
 import { getDashboardStats } from "@/lib/course-api";
 import PageLoadingSkeleton from "@/components/common/PageLoadingSkeleton";
-import ReportSettings from "@/components/reports/ReportSettings";
 type DashboardStats = {
   companies?: number;
   users?: number;
@@ -97,48 +93,6 @@ function MetricCard({
       </div>
 
     </div>
-  );
-}
-
-
-function SectionCard({
-  title,
-  children,
-  action,
-  headerAction,
-}: {
-  title: string;
-  children: React.ReactNode;
-  action?: string;
-  headerAction?: React.ReactNode;
-}) {
-  return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.035)]">
-
-      <div className="flex items-center justify-between border-b border-slate-100/90 px-5 py-4.5">
-
-        <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">
-          {title}
-        </h2>
-
-        {headerAction}
-        {action && (
-          <button
-            type="button"
-            className="flex items-center gap-1 rounded-lg border border-amber-200 px-3 py-1.5 text-xs font-semibold text-amber-600 transition hover:bg-amber-50"
-          >
-            {action}
-            <ChevronRight size={14} />
-          </button>
-        )}
-
-      </div>
-
-      <div className="p-5">
-        {children}
-      </div>
-
-    </section>
   );
 }
 
@@ -456,548 +410,60 @@ export default function DashboardPage() {
         </div>
 
 
-        {/* =====================================================
-            ROLE-SPECIFIC INFORMATION
-           ===================================================== */}
-
-        <div className="grid gap-6 xl:grid-cols-3">
-
-
-          {/* =================================================
-              ORGANIZATION / DEPARTMENT
-             ================================================= */}
-
-          <SectionCard
-            title={
-              role === "super_admin"
-                ? "Company Overview"
-                : role === "company_admin"
-                  ? "Department Overview"
-                  : "My Learning"
-            }
-          >
-
-            <div className="space-y-3">
-
-              {role === "super_admin" && (
-                <>
-
-                  <div className="rounded-xl border border-slate-100 p-4">
-
-                    <p className="text-sm font-semibold text-slate-800">
-                      Company management
-                    </p>
-
-                  </div>
-
-                  <div className="rounded-xl border border-slate-100 p-4">
-
-                    <p className="text-sm font-semibold text-slate-800">
-                      Platform users
-                    </p>
-
-                    <p className="mt-1 text-xs text-slate-500">
-                      {users} registered users.
-                    </p>
-
-                  </div>
-
-                </>
-              )}
-
-
-              {role === "company_admin" && (
-                <>
-
-                  <div className="rounded-xl border border-slate-100 p-4">
-
-                    <p className="text-sm font-semibold text-slate-800">
-                      Departments
-                    </p>
-
-                  </div>
-
-                  <div className="rounded-xl border border-slate-100 p-4">
-
-                    <p className="text-sm font-semibold text-slate-800">
-                      Employees
-                    </p>
-
-                  </div>
-
-                </>
-              )}
-
-
-              {role === "department_head" && (
-                <>
-
-                  <div className="rounded-xl border border-slate-100 p-4">
-
-                    <p className="text-sm font-semibold text-slate-800">
-                      Department Employees
-                    </p>
-
-                  </div>
-
-                  <div className="rounded-xl border border-slate-100 p-4">
-
-                    <p className="text-sm font-semibold text-slate-800">
-                      Course Progress
-                    </p>
-
-                  </div>
-
-                </>
-              )}
-
-
-              {role === "employee" && (
-                <>
-
-                  <div className="rounded-xl border border-slate-100 p-4">
-
-                    <p className="text-sm font-semibold text-slate-800">
-                      My Courses
-                    </p>
-
-                  </div>
-
-                  <div className="rounded-xl border border-slate-100 p-4">
-
-                    <p className="text-sm font-semibold text-slate-800">
-                      My Progress
-                    </p>
-                  </div>
-
-                </>
-
-              )}
-
-            </div>
-
-          </SectionCard>
-
-
-          {/* =================================================
-              LEARNING ANALYTICS
-             ================================================= */}
-
-          <SectionCard
-            title="Learning Analytics"
-            headerAction={<ReportSettings role={role} />}
-          >
-
-            <div className="grid grid-cols-2 gap-3">
-
-              <div className="rounded-xl border border-slate-100 p-4">
-
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-500">
-
-                  <GraduationCap size={18} />
-
-                </div>
-
-                <p className="text-xs text-slate-500">
-                  Courses
-                </p>
-
-                <p className="mt-1 text-lg font-bold text-slate-900">
-                  {courses}
-                </p>
-
-              </div>
-
-
-              <div className="rounded-xl border border-slate-100 p-4">
-
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-500">
-
-                  <FileText size={18} />
-
-                </div>
-
-                <p className="text-xs text-slate-500">
-                  Lessons
-                </p>
-
-                <p className="mt-1 text-lg font-bold text-slate-900">
-                  {lessons}
-                </p>
-
-              </div>
-
-
-              <div className="rounded-xl border border-slate-100 p-4">
-
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-violet-500">
-
-                  <FolderOpen size={18} />
-
-                </div>
-
-                <p className="text-xs text-slate-500">
-                  Knowledge Files
-                </p>
-
-                <p className="mt-1 text-lg font-bold text-slate-900">
-                  {files}
-                </p>
-
-              </div>
-
-
-              <div className="rounded-xl border border-slate-100 p-4">
-
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-orange-500">
-
-                  <TrendingUp size={18} />
-
-                </div>
-
-                <p className="text-xs text-slate-500">
-                  Completion
-                </p>
-
-                <p className="mt-1 text-lg font-bold text-slate-900">
-                  {completionRate.toLocaleString(undefined, {
-                    maximumFractionDigits: 1,
-                  })}%
-                </p>
-
-              </div>
-
-            </div>
-
-          </SectionCard>
-
-
-          {/* =================================================
-              AI ANALYTICS
-             ================================================= */}
-
-          <SectionCard
-            title="AI Analytics"
-          >
-
-            <div className="space-y-3">
-
-              <div className="flex items-center justify-between rounded-xl border border-slate-100 p-3">
-
-                <div className="flex items-center gap-3">
-
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-500">
-
-                    <Bot size={17} />
-
-                  </div>
-
-                  <span className="text-sm text-slate-600">
-                    AI Queries
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.035)] sm:p-6">
+          <div className="mb-4">
+            <h2 className="text-base font-semibold text-slate-900">Quick access</h2>
+            <p className="mt-1 text-sm text-slate-500">Go directly to the areas you use most.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {(role === "super_admin"
+              ? [
+                  { label: "Companies", description: "Manage registered organizations", href: "/dashboard/companies", icon: BuildingIcon },
+                  { label: "Courses", description: "Manage learning content", href: "/dashboard/courses", icon: GraduationCap },
+                  { label: "Audit logs", description: "Review recorded system events", href: "/dashboard/audit-logs", icon: ClipboardList },
+                  { label: "Files & documents", description: "Manage knowledge resources", href: "/dashboard/files", icon: FolderOpen },
+                  { label: "AI Assistant", description: "Open the LMS assistant", href: "/assistant", icon: Bot },
+                ]
+              : role === "department_head"
+                ? [
+                    { label: "Employees", description: "View your team", href: "/dashboard/employees", icon: UsersRound },
+                    { label: "Courses", description: "Browse available learning", href: "/dashboard/courses", icon: GraduationCap },
+                    { label: "Assignment approvals", description: "Review pending assignments", href: "/dashboard/course-assignment-approvals", icon: ClipboardList },
+                    { label: "Learning & Delivery", description: "Review learning materials", href: "/dashboard/learning-delivery", icon: FolderOpen },
+                  ]
+                : role === "employee"
+                  ? [
+                      { label: "My learning", description: "Continue assigned learning", href: "/learning/dashboard", icon: GraduationCap },
+                      { label: "Certificate requests", description: "View certificate requests", href: "/dashboard/certificate-approvals", icon: Award },
+                    ]
+                  : [
+                      { label: "Employees", description: "Manage your workforce", href: "/dashboard/employees", icon: UsersRound },
+                      { label: "Departments", description: "Manage company departments", href: "/dashboard/departments", icon: BuildingIcon },
+                      { label: "Courses", description: "Manage learning content", href: "/dashboard/courses", icon: GraduationCap },
+                      { label: "Learning & Delivery", description: "Manage learning approvals", href: "/dashboard/learning-delivery", icon: ClipboardList },
+                      { label: "Files & documents", description: "Manage knowledge resources", href: "/dashboard/files", icon: FolderOpen },
+                      { label: "AI Assistant", description: "Open the LMS assistant", href: "/assistant", icon: Bot },
+                    ]
+            ).map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-colors group-hover:bg-white">
+                    <Icon size={19} />
                   </span>
-
-                </div>
-
-                <span className="text-sm font-bold text-slate-900">
-                  {aiMessages.toLocaleString()}
-                </span>
-
-              </div>
-
-
-              <div className="flex items-center justify-between rounded-xl border border-slate-100 p-3">
-
-                <div className="flex items-center gap-3">
-
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-500">
-
-                    <Clock3 size={17} />
-
-                  </div>
-
-                  <span className="text-sm text-slate-600">
-                    Response Time
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-slate-800">{item.label}</span>
+                    <span className="mt-0.5 block text-xs text-slate-500">{item.description}</span>
                   </span>
-
-                </div>
-
-                <span className="text-sm font-bold text-slate-900">
-                  —
-                </span>
-
-              </div>
-
-
-              <div className="flex items-center justify-between rounded-xl border border-slate-100 p-3">
-
-                <div className="flex items-center gap-3">
-
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-500">
-
-                    <ShieldCheck size={17} />
-
-                  </div>
-
-                  <span className="text-sm text-slate-600">
-                    Success Rate
-                  </span>
-
-                </div>
-
-                <span className="text-sm font-bold text-slate-900">
-                  —
-                </span>
-
-              </div>
-
-            </div>
-
-          </SectionCard>
-
-        </div>
-
-
-        {/* =====================================================
-            ANALYTICS
-           ===================================================== */}
-
-        <div className="grid gap-6 lg:grid-cols-2">
-
-          <SectionCard
-            title="User Growth"
-          >
-
-            <div className="flex h-64 items-end gap-6 rounded-xl bg-slate-50 px-6 pb-6 pt-10">
-
-              {[35, 48, 42, 60, 72, 84].map(
-                (height, index) => (
-
-                  <div
-                    key={index}
-                    className="flex flex-1 items-end justify-center"
-                  >
-
-                    <div
-                      className="w-full max-w-8 rounded-t-lg bg-slate-300"
-                      style={{
-                        height: `${height}%`,
-                      }}
-                    />
-
-                  </div>
-
-                )
-              )}
-
-            </div>
-
-            <div className="mt-3 flex justify-between text-xs text-slate-400">
-
-              <span>Jan</span>
-              <span>Feb</span>
-              <span>Mar</span>
-              <span>Apr</span>
-              <span>May</span>
-              <span>Jun</span>
-
-            </div>
-
-          </SectionCard>
-
-
-          <SectionCard
-            title="Course Completion Trend"
-          >
-
-            <div className="flex h-64 items-center justify-center rounded-xl bg-slate-50">
-
-              <div className="text-center">
-
-                <TrendingUp
-                  size={34}
-                  className="mx-auto text-emerald-500"
-                />
-
-                <p className="mt-3 text-sm font-semibold text-slate-700">
-                  Completion analytics will appear here
-                </p>
-
-                <p className="mt-1 text-xs text-slate-400">
-                  Backend trend data is not available yet.
-                </p>
-
-              </div>
-
-            </div>
-
-          </SectionCard>
-
-        </div>
-
-
-        {/* =====================================================
-            BOTTOM
-           ===================================================== */}
-
-        <div className="grid gap-6 xl:grid-cols-3">
-
-
-          {/* System Health */}
-
-          <SectionCard title="System Health">
-
-            <div className="space-y-4">
-
-              <div className="flex items-center justify-between">
-
-                <div className="flex items-center gap-3">
-
-                  <Server
-                    size={18}
-                    className="text-slate-500"
-                  />
-
-                  <span className="text-sm text-slate-600">
-                    Server Status
-                  </span>
-
-                </div>
-
-                <span className="text-sm font-semibold text-emerald-500">
-                  Healthy
-                </span>
-
-              </div>
-
-
-              <div className="flex items-center justify-between">
-
-                <div className="flex items-center gap-3">
-
-                  <Database
-                    size={18}
-                    className="text-slate-500"
-                  />
-
-                  <span className="text-sm text-slate-600">
-                    Database
-                  </span>
-
-                </div>
-
-                <span className="text-sm font-semibold text-emerald-500">
-                  Connected
-                </span>
-
-              </div>
-
-
-              <div className="flex items-center justify-between">
-
-                <div className="flex items-center gap-3">
-
-                  <HardDrive
-                    size={18}
-                    className="text-slate-500"
-                  />
-
-                  <span className="text-sm text-slate-600">
-                    Storage
-                  </span>
-
-                </div>
-
-                <span className="text-sm font-semibold text-slate-700">
-                  {files} files
-                </span>
-
-              </div>
-
-
-              <div className="flex items-center justify-between">
-
-                <div className="flex items-center gap-3">
-
-                  <ShieldCheck
-                    size={18}
-                    className="text-slate-500"
-                  />
-
-                  <span className="text-sm text-slate-600">
-                    Knowledge Base
-                  </span>
-
-                </div>
-
-                <span className="text-sm font-semibold text-emerald-500">
-                  Active
-                </span>
-
-              </div>
-
-            </div>
-
-          </SectionCard>
-
-
-          {/* Recent Activities */}
-
-          <SectionCard title="Recent Activities">
-
-            <div className="space-y-4">
-
-              <div className="flex gap-3">
-
-                <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-500">
-
-                  <Activity size={16} />
-
-                </div>
-
-                <div>
-
-                  <p className="text-sm font-medium text-slate-700">
-                    Dashboard loaded successfully
-                  </p>
-
-                  <p className="mt-1 text-xs text-slate-400">
-                    Just now
-                  </p>
-
-                </div>
-
-              </div>
-
-
-              <div className="flex gap-3">
-
-                <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-500">
-
-                  <Activity size={16} />
-
-                </div>
-
-                <div>
-
-                  <p className="text-sm font-medium text-slate-700">
-                    Statistics synchronized
-                  </p>
-
-                  <p className="mt-1 text-xs text-slate-400">
-                    Just now
-                  </p>
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </SectionCard>
-
-
-        </div>
-
+                </Link>
+              );
+            })}
+          </div>
+        </section>
 
         {/* =====================================================
             FOOTER
