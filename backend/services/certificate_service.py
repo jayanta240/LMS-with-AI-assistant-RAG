@@ -13,6 +13,7 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
+from pypdf import PdfReader, PdfWriter
 from reportlab.platypus import Paragraph
 
 from config import settings
@@ -615,6 +616,45 @@ def generate_certificate_pdf(
     pdf.save()
 
     pdf_buffer.seek(0)
+
+    # If the company uploaded a custom template, use it as the certificate
+    # background and overlay the employee/course-specific values.
+    template_pdf_url = certificate.get("template_pdf_url") or ""
+    if template_pdf_url:
+        try:
+            template_response = requests.get(template_pdf_url, timeout=20)
+            template_response.raise_for_status()
+            template_reader = PdfReader(BytesIO(template_response.content))
+            if not template_reader.pages:
+                raise ValueError("Uploaded certificate template has no pages.")
+            template_page = template_reader.pages[0]
+            page_width = float(template_page.mediabox.width)
+            page_height = float(template_page.mediabox.height)
+            overlay_buffer = BytesIO()
+            overlay = canvas.Canvas(overlay_buffer, pagesize=(page_width, page_height))
+            overlay.setFillColor(HexColor(_safe_hex(certificate.get("secondary_color"), "#0F172A")))
+            overlay.setFont("Helvetica-Bold", max(16, min(28, page_width * 0.035)))
+            overlay.drawCentredString(page_width / 2, page_height * 0.56, _truncate(user_name, 65))
+            overlay.setFillColor(HexColor("#334155"))
+            overlay.setFont("Helvetica-Bold", max(12, min(20, page_width * 0.025)))
+            overlay.drawCentredString(page_width / 2, page_height * 0.43, _truncate(course_title, 85))
+            overlay.setFillColor(HexColor("#475569"))
+            overlay.setFont("Helvetica", max(8, min(11, page_width * 0.014)))
+            overlay.drawString(page_width * 0.10, page_height * 0.08, f"Issued: {issued_at}")
+            overlay.drawCentredString(page_width / 2, page_height * 0.08, f"Certificate ID: {certificate_number}")
+            if expires_at:
+                overlay.drawRightString(page_width * 0.90, page_height * 0.08, f"Valid until: {expires_at}")
+            overlay.save()
+            overlay_buffer.seek(0)
+            template_page.merge_page(PdfReader(overlay_buffer).pages[0])
+            writer = PdfWriter()
+            writer.add_page(template_page)
+            custom_pdf_buffer = BytesIO()
+            writer.write(custom_pdf_buffer)
+            custom_pdf_buffer.seek(0)
+            pdf_buffer = custom_pdf_buffer
+        except Exception as exc:
+            raise RuntimeError(f"Could not apply the company's uploaded certificate template: {exc}") from exc
 
     # ========================================================
     # CLOUDINARY UPLOAD
