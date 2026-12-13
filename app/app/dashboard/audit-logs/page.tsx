@@ -25,6 +25,11 @@ type AuditEvent = {
   department_name: string;
   activity: string;
   created_at: string;
+  resource: string;
+  resource_id: string;
+  method: string;
+  endpoint: string;
+  status_code: number;
 };
 
 type AuditResponse = {
@@ -145,7 +150,7 @@ export default function AuditLogsPage() {
               Audit Logs
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              See who used the LMS, what they did, and when it happened.
+              Company-wide record of changes made by employees, Department Heads, Company Admins and Learning & Delivery teams.
             </p>
           </div>
 
@@ -165,7 +170,7 @@ export default function AuditLogsPage() {
             <div>
               <h2 className="font-semibold text-slate-900">Activity history</h2>
               <p className="mt-1 text-xs text-slate-500">
-                Login history and important actions performed in the LMS.
+                Successful changes across users, departments, courses, assignments, learning delivery and other LMS modules.
               </p>
             </div>
 
@@ -180,7 +185,7 @@ export default function AuditLogsPage() {
                   setSearch(event.target.value);
                   setOffset(0);
                 }}
-                placeholder="Search by name, email, activity or company..."
+                placeholder="Search people, actions, modules, IDs or endpoints..."
                 className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
               />
             </div>
@@ -193,7 +198,7 @@ export default function AuditLogsPage() {
           )}
 
           <div className="overflow-x-auto">
-            <table className="min-w-[1050px] w-full text-left text-sm">
+            <table className="min-w-[1250px] w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Activity</th>
@@ -201,13 +206,15 @@ export default function AuditLogsPage() {
                   <th className="px-5 py-3 font-semibold">Role</th>
                   <th className="px-5 py-3 font-semibold">Company</th>
                   <th className="px-5 py-3 font-semibold">Department</th>
+                  <th className="px-5 py-3 font-semibold">Change details</th>
+                  <th className="px-5 py-3 font-semibold">Result</th>
                   <th className="px-5 py-3 font-semibold">Date &amp; Time</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
+                    <td colSpan={8} className="px-5 py-12 text-center text-slate-500">
                       Loading activity history...
                     </td>
                   </tr>
@@ -246,6 +253,18 @@ export default function AuditLogsPage() {
                         <span className="inline-flex items-center gap-1.5">
                           <Users size={14} className="text-slate-400" />
                           {item.department_name || "Not assigned"}
+                        </span>
+                      </td>
+                      <td className="max-w-[300px] px-5 py-4 text-xs text-slate-600">
+                        <p className="font-medium text-slate-700">
+                          {humanize(item.resource || "platform")}{item.resource_id ? ` #${item.resource_id}` : ""}
+                          {item.method ? ` · ${item.method}` : ""}
+                        </p>
+                        <p className="mt-1 truncate text-slate-400" title={item.endpoint}>{item.endpoint || "Endpoint unavailable"}</p>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${item.status_code >= 200 && item.status_code < 300 ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                          {item.status_code || "—"}
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-5 py-4 text-xs text-slate-600">
