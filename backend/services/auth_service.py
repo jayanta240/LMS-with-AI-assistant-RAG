@@ -59,7 +59,7 @@ def create_access_token(
     # A remembered login remains valid across browser restarts.
     # The shorter default lifetime remains in place when unchecked.
     token_lifetime = (
-        timedelta(days=365)
+        timedelta(days=30)
         if remember_me
         else timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     )
