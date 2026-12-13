@@ -36,7 +36,7 @@ import {
 
 type Lesson = {
   id: number;
-  sub module_order: number;
+  lesson_order: number;
   title: string;
   content_type: string;
   content_url: string;
@@ -81,7 +81,7 @@ export default function CourseDetails() {
   // LESSONS
   // ==========================================================
 
-  const [sub modules, setLessons] =
+  const [lessons, setLessons] =
     useState<Lesson[]>([]);
 
 
@@ -411,10 +411,7 @@ export default function CourseDetails() {
     lessons.some((item) => Number(item.parent_lesson_id) === Number(module.id))
   );
   const toggleModule = (moduleId: number) => {
-    setExpandedModules((current) => current.includes(moduleId)
-      ? current.filter((id) => id !== moduleId)
-      : [...current, moduleId]
-    );
+    setExpandedModules((current) => current.includes(moduleId) ? current.filter((id) => id !== moduleId) : [...current, moduleId]);
   };
 
   const playableLessonCount = lessons.filter((lesson) =>
@@ -630,7 +627,7 @@ export default function CourseDetails() {
                   </p>
 
                   <p className="mt-1 text-sm font-semibold text-slate-800">
-                    {playableLessonCount} lesson
+                    {playableLessonCount} sub module
                     {playableLessonCount === 1 ? "" : "s"}
                   </p>
 
@@ -743,7 +740,7 @@ export default function CourseDetails() {
               <div>
 
                 <h3 className="text-base font-semibold text-slate-900">
-                  Add Lesson
+                  Add Sub Module
                 </h3>
 
                 <p className="mt-1 text-xs text-slate-500">
@@ -1096,7 +1093,7 @@ export default function CourseDetails() {
 
                   {saving
                     ? "Adding..."
-                    : "Add Lesson"}
+                    : "Add Sub Module"}
 
                 </button>
 
@@ -1139,7 +1136,7 @@ export default function CourseDetails() {
             </h3>
 
             <p className="mt-1 text-sm text-slate-500">
-              Create your first module, then add lessons inside it.
+              Create your first module, then add sub modules inside it.
             </p>
 
             <button
@@ -1179,18 +1176,17 @@ export default function CourseDetails() {
 
               return (
                 <section key={module.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                  <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
-                      <BookOpen size={19} />
-                    </div>
+                  <button type="button" onClick={() => toggleModule(module.id)} aria-expanded={expandedModules.includes(module.id)} className="flex w-full items-center gap-3 bg-slate-50/80 px-5 py-4 text-left transition hover:bg-violet-50/60">
+                    <ChevronDown size={18} className={`shrink-0 text-slate-500 transition-transform ${expandedModules.includes(module.id) ? "" : "-rotate-90"}`} />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700"><BookOpen size={19} /></div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-600">Module {moduleIndex + 1}</p>
                       <h3 className="truncate font-semibold text-slate-900">{module.title}</h3>
                     </div>
-                    <span className="text-xs font-medium text-slate-500">{childLessons.length} lessons</span>
-                  </div>
+                    <span className="text-xs font-medium text-slate-500">{childLessons.length} sub modules</span>
+                  </button>
 
-                  <div className="divide-y divide-slate-100">
+                  {expandedModules.includes(module.id) && <div className="divide-y divide-slate-100">
                     {childLessons.length ? childLessons.map((lesson, lessonIndex) => (
                       <div key={lesson.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-xs font-semibold text-slate-500">
