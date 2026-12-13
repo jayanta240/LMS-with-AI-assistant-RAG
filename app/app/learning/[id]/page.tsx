@@ -216,7 +216,7 @@ export default function CoursePage() {
                 title={course?.title || "Loading..."}
                 description={
                   course?.description ||
-                  "Complete each lesson to progress through this training."
+                  "Complete each sub module to progress through this training."
                 }
               />
 
@@ -311,11 +311,11 @@ export default function CoursePage() {
               </div>
 
               <h2 className="mt-5 text-2xl font-bold text-slate-900">
-                No Lessons Available
+                No Sub Modules Available
               </h2>
 
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-                Your administrator has not added lessons to this course yet.
+                Your administrator has not added sub modules to this course yet.
               </p>
 
               <Link
@@ -333,7 +333,7 @@ export default function CoursePage() {
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_370px]">
 
               {/* =================================================
-                  LESSON NAVIGATION
+                  SUB MODULE NAVIGATION
                  ================================================= */}
 
               <aside className="order-2 lg:sticky lg:top-6 lg:order-2 lg:self-start">
@@ -355,7 +355,7 @@ export default function CoursePage() {
 
                         <p className="text-xs text-slate-400">
                           {countableLessons.filter((lesson) => completedLessons.includes(Number(lesson.id))).length} of{" "}
-                          {countableLessons.length} lessons completed
+                          {countableLessons.length} sub modules completed
                         </p>
                       </div>
 
@@ -380,7 +380,7 @@ export default function CoursePage() {
               </aside>
 
               {/* =================================================
-                  LESSON CONTENT
+                  SUB MODULE CONTENT
                  ================================================= */}
 
               <section className="order-1 min-w-0 space-y-6 lg:order-1">
@@ -439,7 +439,7 @@ export default function CoursePage() {
                       </p>
 
                       <p className="mt-0.5 text-xs text-green-700">
-                        You have completed all lessons in this learning program.
+                        You have completed all sub modules in this learning program.
                       </p>
 
                     </div>
