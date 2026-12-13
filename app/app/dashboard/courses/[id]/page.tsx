@@ -772,7 +772,7 @@ export default function CourseDetails() {
               <div className="grid gap-5 md:grid-cols-2">
 
 
-                {/* Lesson title */}
+                {/* Sub module title */}
 
                 <div>
 
@@ -1117,7 +1117,7 @@ export default function CourseDetails() {
             <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-amber-500" />
 
             <p className="mt-4 text-sm text-slate-500">
-              Loading lessons...
+              Loading sub modules...
             </p>
 
           </div>
