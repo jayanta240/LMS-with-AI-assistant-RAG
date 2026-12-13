@@ -7,7 +7,7 @@ from qdrant_client.models import (
     MatchValue,
     MatchAny,
 )
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+import threading
 
 from config import settings
 
@@ -26,6 +26,7 @@ ISSUE_COLLECTION = "issue_images"
 
 client = None
 embed_model = None
+_embed_model_lock = threading.Lock()
 
 
 # ============================================================
@@ -222,15 +223,9 @@ def init_qdrant():
 
     print("✅ Qdrant payload indexes ready")
 
-    # ========================================================
-    # EMBEDDING MODEL
-    # ========================================================
-
-    if embed_model is None:
-        embed_model = HuggingFaceEmbedding(
-            model_name="BAAI/bge-base-en-v1.5"
-        )
-
+    # The text embedding model is loaded on demand by get_embed_model().
+    # Most LMS requests do not perform RAG retrieval and should not pay its
+    # model-loading time or memory cost during application startup.
     print("✅ Qdrant Ready")
 
 
@@ -248,7 +243,19 @@ def get_client():
 # ============================================================
 
 def get_embed_model():
+    global embed_model
+
     init_qdrant()
+    if embed_model is None:
+        with _embed_model_lock:
+            if embed_model is None:
+                # Import the ML integration only when a RAG query needs it.
+                from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+
+                embed_model = HuggingFaceEmbedding(
+                    model_name="BAAI/bge-base-en-v1.5"
+                )
+
     return embed_model
 
 
@@ -330,7 +337,7 @@ def search(
     # QUERY EMBEDDING
     # --------------------------------------------------------
 
-    query_vector = embed_model.get_text_embedding(query)
+    query_vector = get_embed_model().get_text_embedding(query)
 
     # ========================================================
     # ACCESS RULES
