@@ -282,7 +282,7 @@ app.add_middleware(
         "https://monorepo-ebon-eight.vercel.app",
         FRONTEND_URL,
     ],
-    allow_origin_regex=r"https://.*\.vercel\.app",
+    # Keep credentialed CORS restricted to exact trusted origins.
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -2128,24 +2128,43 @@ def delete_uploaded_file(
 
 @app.post("/api/upload-image")
 async def upload_image(
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
+    current_user=Depends(get_current_user),
 ):
+    # This legacy issue-image upload is restricted to administrators.
+    if current_user.get("role") not in {"super_admin", "company_admin"}:
+        raise HTTPException(status_code=403, detail="Only administrators can upload issue images.")
+    if file.content_type not in {"image/jpeg", "image/png", "image/webp"}:
+        raise HTTPException(status_code=400, detail="Please upload a JPG, PNG, or WebP image.")
 
-    temp_path = f"temp/{file.filename}"
+    import tempfile
+    from PIL import Image
 
-    with open(temp_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
+    temp_path = None
+    try:
+        contents = await file.read(5 * 1024 * 1024 + 1)
+        if not contents or len(contents) > 5 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Image must be non-empty and no larger than 5 MB.")
 
-    cloud = upload_issue_image(temp_path)
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".img", dir="temp") as temp_file:
+            temp_file.write(contents)
+            temp_path = temp_file.name
 
-    if os.path.exists(temp_path):
-        os.remove(temp_path)
+        try:
+            with Image.open(temp_path) as image:
+                image.verify()
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail="The uploaded file is not a valid image.") from exc
 
-    return {
-        "success": True,
-        "image_url": cloud["url"],
-        "public_id": cloud["public_id"]
-    }
+        cloud = upload_issue_image(temp_path)
+        return {
+            "success": True,
+            "image_url": cloud["url"],
+            "public_id": cloud["public_id"]
+        }
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)
 @app.post("/api/upload-issue")
 async def upload_issue(
     file: UploadFile = File(...),
@@ -2303,29 +2322,43 @@ async def diagnose_image(
         if temp_path and os.path.exists(temp_path):
             os.remove(temp_path)
 @app.post("/api/generate-video")
-def generate_video_api(req: ChatRequest):
+def generate_video_api(
+    req: ChatRequest,
+    current_user=Depends(get_current_user),
+):
     from services.rag_engine import search
     from services.llm_service import ask_llm
     import json
 
+    message = (req.message or "").strip()
+    if not message or len(message) > 2000:
+        raise HTTPException(status_code=400, detail="Enter a topic up to 2,000 characters.")
+
+    company_id = current_user.get("company_id")
+    user_id = current_user.get("user_id")
+    if company_id is None or user_id is None:
+        raise HTTPException(status_code=403, detail="Your account is not associated with a company.")
+
     try:
-        # ---------------- SEARCH ----------------
-        results = search(req.message)
+        # Retrieval must use the authenticated learner's tenant and access scope.
+        course_ids = get_user_course_ids(user_id)
+        results = search(
+            message,
+            company_id=int(company_id),
+            department_id=current_user.get("department_id"),
+            course_ids=course_ids,
+            limit=8,
+        )
 
         if not results:
             return {"error": "No relevant content"}
 
         top = sorted(results, key=lambda x: x["score"], reverse=True)[:8]
-
         context = "\n".join([r["text"] for r in top])
 
-        # ---------------- AI SCENE CREATION ----------------
         prompt = f"""
 You are an AI educational video creator.
-
-Create short explainer video scenes.
-
-Return ONLY valid JSON.
+Create short explainer video scenes and return ONLY valid JSON.
 
 Format:
 [
@@ -2347,29 +2380,23 @@ Context:
 {context}
 
 Topic:
-{req.message}
+{message}
 """
-
-        response = ask_llm(prompt)
-
-        response = response.strip()
-
+        response = ask_llm(prompt).strip()
         if response.startswith("```json"):
-            response = response.replace("```json", "").replace("```", "")
-
+            response = response.replace("```json", "").replace("```", "").strip()
         scenes = json.loads(response)
+        if not isinstance(scenes, list) or not scenes:
+            raise ValueError("The generated scene payload was invalid.")
 
-        # ---------------- VIDEO ----------------
         video_path = generate_video(scenes)
+        return {"video_path": video_path, "scenes": scenes}
 
-        return {
-            "video_path": video_path,
-            "scenes": scenes
-        }
-
-    except Exception as e:
-        print("❌ Video generation error:", e)
-        return {"error": str(e)}
+    except HTTPException:
+        raise
+    except Exception:
+        _perf_logger.exception("Video generation failed for an authenticated request.")
+        raise HTTPException(status_code=502, detail="Video generation is temporarily unavailable.")
 # ============================================================
 # CHAT SESSIONS
 # ============================================================
