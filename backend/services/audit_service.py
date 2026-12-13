@@ -121,6 +121,19 @@ def _describe_event(method, endpoint, path):
         return "scorm_attempt_submitted", "scorm_attempt", numeric_ids[-1] if numeric_ids else None
     if path == "/api/lesson-progress":
         return "lesson_progress_updated", "lesson_progress", None
+    if path.startswith("/api/learning-delivery/"):
+        numeric_id = numeric_ids[-1] if numeric_ids else None
+        if path.endswith("/requests"):
+            return "training_requirement_submitted", "training_requirement", numeric_id
+        if path.endswith("/material-notes"):
+            return "learning_material_prepared", "training_material", numeric_id
+        if path.endswith("/material"):
+            return "learning_material_uploaded", "training_material", numeric_id
+        if path.endswith("/decision"):
+            return "training_requirement_reviewed", "training_requirement", numeric_id
+        if path.endswith("/agent"):
+            return "learning_delivery_agent_created", "learning_delivery_agent", numeric_id
+        return "learning_delivery_updated", "learning_delivery", numeric_id
     if "progress" in endpoint_lower or "complete" in endpoint_lower:
         return "learning_progress_updated", "learning_progress", numeric_ids[-1] if numeric_ids else None
 
@@ -178,7 +191,14 @@ async def audit_request_middleware(request, call_next):
         return response
 
     role = str(payload.get("role") or "").lower()
-    if role not in {"super_admin", "company_admin", "department_head", "employee"}:
+    if role not in {
+        "super_admin",
+        "company_admin",
+        "department_head",
+        "employee",
+        "learning_delivery_head",
+        "learning_delivery_agent",
+    }:
         return response
 
     route = request.scope.get("route")
