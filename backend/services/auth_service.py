@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
-from jose import jwt, JWTError
+import jwt
+from jwt.exceptions import InvalidTokenError
 from passlib.context import CryptContext
 
 from config import settings
@@ -95,6 +96,6 @@ def decode_token(token: str):
 
         return payload
 
-    except JWTError:
+    except InvalidTokenError:
 
         return None
