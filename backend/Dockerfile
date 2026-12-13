@@ -15,7 +15,9 @@ RUN apt-get update && \
         libsm6 \
         libxext6 \
         libxrender1 \
-        ca-certificates \
+        ca-certificates \\
+        libreoffice-writer \\
+        libreoffice-impress \\
         gcc \
         g++ && \
     rm -rf /var/lib/apt/lists/*
