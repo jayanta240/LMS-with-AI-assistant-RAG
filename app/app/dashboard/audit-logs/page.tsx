@@ -220,7 +220,7 @@ export default function AuditLogsPage() {
                   </tr>
                 ) : items.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
+                    <td colSpan={8} className="px-5 py-12 text-center text-slate-500">
                       {error ? "Activity history could not be loaded." : "No activities found."}
                     </td>
                   </tr>
