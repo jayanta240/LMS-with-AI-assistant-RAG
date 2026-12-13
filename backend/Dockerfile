@@ -19,8 +19,6 @@ RUN apt-get update && \
         libreoffice-writer \
         libreoffice-impress \
         libreoffice-draw \
-        libreoffice-writer \\
-        libreoffice-impress \\
         gcc \
         g++ && \
     rm -rf /var/lib/apt/lists/*
