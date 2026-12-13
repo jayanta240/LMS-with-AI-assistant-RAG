@@ -229,6 +229,7 @@ async def log_slow_api_requests(request: Request, call_next):
             )
 init_db()
 init_course_db()
+ensure_certificate_template_table()
 init_notification_db()
 init_dashboard_db()
 
