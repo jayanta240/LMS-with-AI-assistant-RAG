@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile backend Python modules
-        run: python -m py_compile backend/main.py backend/scorm_routes.py
+        run: python -m py_compile backend/main.py backend/scorm_routes.py backend/services/rag_engine.py backend/services/image_embedding_service.py
 
   frontend-build:
     runs-on: ubuntu-latest
