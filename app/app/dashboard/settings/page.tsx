@@ -173,7 +173,7 @@ export default function SettingsPage() {
 
 
             <Link
-              href="/dashboard/settings/certificate-expiry"
+              href="/dashboard/settings/certificate-management"
               className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="flex items-start justify-between">
@@ -182,9 +182,9 @@ export default function SettingsPage() {
                 </div>
                 <ChevronRight size={19} className="text-slate-300 transition group-hover:text-slate-500" />
               </div>
-              <h2 className="mt-5 text-lg font-semibold text-slate-900">Certificate Expiry</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-500">Set the default validity period for certificates issued by your company.</p>
-              <div className="mt-5 text-sm font-semibold" style={{ color: "var(--brand-primary)" }}>Manage Validity →</div>
+              <h2 className="mt-5 text-lg font-semibold text-slate-900">Certificate Management</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-500">Manage certificate templates, company certificate design, and validity or expiry settings.</p>
+              <div className="mt-5 text-sm font-semibold" style={{ color: "var(--brand-primary)" }}>Manage Certificates →</div>
             </Link>
 
             {/* Security */}
