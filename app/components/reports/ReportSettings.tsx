@@ -149,10 +149,10 @@ export default function ReportSettings({ role }: { role: string }) {
         onClick={() => { setExpanded((value) => !value); setError(""); }}
         aria-expanded={expanded}
         aria-haspopup="dialog"
-        className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm font-semibold text-amber-700 shadow-sm transition hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-300"
+        className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 shadow-sm transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-300"
       >
         <FileSpreadsheet size={16} /> Report
-        {activeFilters > 0 && <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px]">{activeFilters}</span>}
+        {activeFilters > 0 && <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px]">{activeFilters}</span>}
         <ChevronDown size={15} className={expanded ? "rotate-180 transition-transform" : "transition-transform"} />
       </button>
 
@@ -161,7 +161,7 @@ export default function ReportSettings({ role }: { role: string }) {
           <button aria-label="Close report options" className="fixed inset-0 z-30 cursor-default" onClick={() => setExpanded(false)} />
           <div role="dialog" aria-label="Custom learning report filters" className="absolute right-0 top-full z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-slate-200 bg-white p-4 text-left shadow-xl">
             <div className="mb-4 flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><Filter size={16} /></span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600"><Filter size={16} /></span>
               <div>
                 <p className="text-sm font-semibold text-slate-900">Custom learning report</p>
                 <p className="text-xs text-slate-500">Choose filters or leave them as All</p>
@@ -234,7 +234,7 @@ export default function ReportSettings({ role }: { role: string }) {
 
             <div className="flex gap-2">
               <button type="button" onClick={resetFilters} disabled={downloading} className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"><RotateCcw size={14} /> Reset</button>
-              <button type="button" onClick={downloadReport} disabled={downloading || (role === "company_admin" && scope === "department" && (!departmentId || loadingOptions))} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60">
+              <button type="button" onClick={downloadReport} disabled={downloading || (role === "company_admin" && scope === "department" && (!departmentId || loadingOptions))} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
                 <Download size={16} /> {downloading ? "Preparing report..." : "Download CSV"}
               </button>
             </div>

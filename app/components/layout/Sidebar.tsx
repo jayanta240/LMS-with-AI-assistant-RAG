@@ -467,6 +467,7 @@ export default function Sidebar({
                 key={t(item.name)}
                 href={item.href}
                 onClick={onClose}
+                aria-current={active ? "page" : undefined}
                 style={
                   active
                     ? {
