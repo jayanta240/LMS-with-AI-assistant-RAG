@@ -105,6 +105,10 @@ def init_db():
                 CREATE INDEX IF NOT EXISTS idx_uploaded_files_company_id
                 ON uploaded_files(company_id)
             """)
+            cursor.execute("""
+                CREATE INDEX IF NOT EXISTS idx_uploaded_files_company_filename_uploaded
+                ON uploaded_files(company_id, filename, uploaded_at DESC, id DESC)
+            """)
 
             # ========================================================
             # ISSUE IMAGES
@@ -180,6 +184,29 @@ def get_file_uploaded_at_by_company_and_filename(company_id, filename):
             """, (company_id, filename))
             row = cursor.fetchone()
     return row[0].isoformat() if row and row[0] else None
+
+
+def get_file_upload_timestamps_by_company_and_filenames(company_id, filenames):
+    """Fetch latest upload timestamps for many company files in one DB round trip."""
+    names = list({str(name) for name in filenames if name})
+    if not names:
+        return {}
+
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT DISTINCT ON (filename) filename, uploaded_at
+                FROM uploaded_files
+                WHERE company_id = %s AND filename = ANY(%s)
+                ORDER BY filename, uploaded_at DESC NULLS LAST, id DESC
+            """, (company_id, names))
+            rows = cursor.fetchall()
+
+    return {
+        filename: uploaded_at.isoformat()
+        for filename, uploaded_at in rows
+        if uploaded_at is not None
+    }
 
 
 def get_file_url_by_company_and_filename(
