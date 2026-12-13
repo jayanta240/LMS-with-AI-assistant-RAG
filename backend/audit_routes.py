@@ -46,10 +46,13 @@ def get_audit_logs(
                 OR a.action ILIKE %s
                 OR COALESCE(c.company_name, '') ILIKE %s
                 OR COALESCE(d.department_name, '') ILIKE %s
+                OR COALESCE(a.resource, '') ILIKE %s
+                OR COALESCE(a.resource_id, '') ILIKE %s
+                OR COALESCE(a.endpoint, '') ILIKE %s
             )
         """)
         pattern = f"%{search_text}%"
-        params.extend([pattern, pattern, pattern, pattern, pattern])
+        params.extend([pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern])
 
     where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
 
@@ -78,7 +81,12 @@ def get_audit_logs(
                     COALESCE(c.company_name, 'Not assigned') AS company_name,
                     COALESCE(d.department_name, 'Not assigned') AS department_name,
                     a.action,
-                    a.created_at
+                    a.created_at,
+                    a.resource,
+                    a.resource_id,
+                    a.method,
+                    a.endpoint,
+                    a.status_code
                 FROM audit_logs a
                 LEFT JOIN users u ON u.id = a.actor_user_id
                 LEFT JOIN companies c ON c.id = a.company_id
@@ -123,6 +131,12 @@ def get_audit_logs(
         "note_created": "Added a note",
         "note_updated": "Updated a note",
         "note_deleted": "Deleted a note",
+        "training_requirement_submitted": "Submitted a training requirement",
+        "learning_material_prepared": "Prepared learning material",
+        "learning_material_uploaded": "Uploaded learning material",
+        "training_requirement_reviewed": "Reviewed / approved a training requirement",
+        "learning_delivery_agent_created": "Created a Learning & Delivery Agent",
+        "learning_delivery_updated": "Updated Learning & Delivery workflow",
     }
 
     items = []
@@ -139,6 +153,11 @@ def get_audit_logs(
             "department_name": row[5],
             "activity": action_labels.get(action, fallback_action),
             "created_at": created_at.isoformat() if hasattr(created_at, "isoformat") else str(created_at),
+            "resource": row[8] or "",
+            "resource_id": row[9] or "",
+            "method": row[10] or "",
+            "endpoint": row[11] or "",
+            "status_code": row[12],
         })
 
     return {"items": items, "total": total, "limit": limit, "offset": offset}
