@@ -1,5 +1,6 @@
 import io
 import re
+import zipfile
 from datetime import date, datetime
 from typing import Optional
 
@@ -62,9 +63,24 @@ async def _read_rows(file: UploadFile, allowed_roles):
     }:
         # Browsers and proxies vary the MIME type; extension and workbook parsing are authoritative.
         pass
-    contents = await file.read()
+    contents = await file.read(10 * 1024 * 1024 + 1)
     if not contents:
         raise HTTPException(status_code=400, detail="The uploaded Excel file is empty.")
+    if len(contents) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Excel uploads must be 10 MB or smaller.")
+
+    # XLSX files are ZIP archives; reject suspicious expansion before parsing XML.
+    try:
+        with zipfile.ZipFile(io.BytesIO(contents)) as archive:
+            entries = archive.infolist()
+            expanded_size = sum(item.file_size for item in entries)
+            if len(entries) > 2000 or expanded_size > 50 * 1024 * 1024:
+                raise HTTPException(status_code=413, detail="The Excel workbook is too large to process safely.")
+            if any(item.compress_size and item.file_size / item.compress_size > 200 for item in entries):
+                raise HTTPException(status_code=400, detail="The Excel workbook has an unsafe compression ratio.")
+    except zipfile.BadZipFile as exc:
+        raise HTTPException(status_code=400, detail="The uploaded file is not a valid .xlsx workbook.") from exc
+
     try:
         workbook = load_workbook(io.BytesIO(contents), read_only=True, data_only=True)
         sheet = workbook.active
