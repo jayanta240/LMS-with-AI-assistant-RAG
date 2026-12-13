@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import logging
 import secrets
 import smtplib
@@ -13,6 +14,16 @@ logger = logging.getLogger("lms.password_reset")
 OTP_TTL_MINUTES = 10
 OTP_RESEND_SECONDS = 60
 OTP_MAX_ATTEMPTS = 5
+
+
+def _otp_digest(otp: str) -> str:
+    # A keyed digest prevents a database-only leak from enabling offline
+    # brute-force of the six-digit OTP space.
+    return hmac.new(
+        settings.JWT_SECRET_KEY.encode("utf-8"),
+        otp.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
 
 
 def init_password_reset_db():
@@ -82,7 +93,7 @@ def request_password_reset(email: str):
                 return
 
             otp = f"{secrets.randbelow(1_000_000):06d}"
-            otp_hash = hashlib.sha256(otp.encode("utf-8")).hexdigest()
+            otp_hash = _otp_digest(otp)
             cursor.execute("""
                 INSERT INTO password_reset_otps (email, otp_hash, expires_at, attempts, last_sent_at, created_at)
                 VALUES (%s, %s, %s, 0, %s, %s)
@@ -108,7 +119,7 @@ def request_password_reset(email: str):
 def reset_password_with_otp(email: str, otp: str, new_password: str):
     normalized_email = email.strip().lower()
     now = datetime.now(timezone.utc)
-    supplied_hash = hashlib.sha256(otp.strip().encode("utf-8")).hexdigest()
+    supplied_hash = _otp_digest(otp.strip())
 
     with get_db_connection() as conn:
         with conn.cursor() as cursor:
