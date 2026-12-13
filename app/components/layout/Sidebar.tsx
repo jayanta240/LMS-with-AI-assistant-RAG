@@ -347,7 +347,7 @@ export default function Sidebar({
       <aside
         className={`
           fixed inset-y-0 z-[70]
-          flex h-dvh w-[264px] shrink-0 flex-col overflow-hidden
+          flex h-dvh w-[252px] shrink-0 flex-col overflow-hidden
           border-r border-slate-200/80 bg-white
           shadow-xl transition-[left] duration-200
           md:static md:shadow-none
@@ -355,7 +355,7 @@ export default function Sidebar({
         style={{
           zIndex: 70,
           pointerEvents: "auto",
-          left: mobileOpen ? 0 : "-264px",
+          left: mobileOpen ? 0 : "-252px",
         }}
       >
 
@@ -363,7 +363,7 @@ export default function Sidebar({
           LOGO
          ===================================================== */}
 
-      <div className="flex h-[76px] items-center justify-between border-b border-slate-100 px-5">
+      <div className="flex h-[82px] items-center justify-between border-b border-slate-100 px-6">
 
         <Link
           href={
@@ -431,7 +431,7 @@ export default function Sidebar({
           type="button"
           onClick={onClose}
           aria-label="Close navigation"
-          className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-800 md:hidden"
+          className="rounded-lg p-2 text-slate-500 hover:bg-slate-50 hover:text-slate-900 md:hidden"
         >
           <X size={20} />
         </button>
@@ -443,9 +443,9 @@ export default function Sidebar({
           NAVIGATION
          ===================================================== */}
 
-      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-5">
+      <nav className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
 
-        <div className="space-y-1">
+        <div className="space-y-1.5">
 
           {menu.map((item) => {
 
@@ -467,7 +467,6 @@ export default function Sidebar({
                 key={t(item.name)}
                 href={item.href}
                 onClick={onClose}
-                aria-current={active ? "page" : undefined}
                 style={
                   active
                     ? {
@@ -481,8 +480,8 @@ export default function Sidebar({
                 }
                 className={`
                   group relative flex items-center gap-3
-                  rounded-xl px-3.5 py-3
-                  text-[13px] font-medium tracking-[0.005em]
+                  rounded-xl px-4 py-3.5
+                  text-[13px] font-semibold tracking-[0.005em]
                   transition-all duration-200
                   ${
                     active
@@ -533,9 +532,9 @@ export default function Sidebar({
           USER / COMPANY CARD
          ===================================================== */}
 
-      <div className="shrink-0 border-t border-slate-100 p-3.5">
+      <div className="shrink-0 border-t border-slate-100 p-4">
 
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3">
 
           {/* Avatar */}
 

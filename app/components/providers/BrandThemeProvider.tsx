@@ -35,9 +35,9 @@ const DEFAULT_BRANDING: Branding = {
   company_name: "Learning Platform",
   logo_url: "",
   logo_public_id: "",
-  primary_color: "#2563EB",
+  primary_color: "#FBBF24",
   secondary_color: "#0F172A",
-  accent_color: "#60A5FA",
+  accent_color: "#F59E0B",
 };
 
 

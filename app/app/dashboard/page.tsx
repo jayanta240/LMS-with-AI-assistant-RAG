@@ -26,7 +26,6 @@ import {
 import { getDashboardStats } from "@/lib/course-api";
 import PageLoadingSkeleton from "@/components/common/PageLoadingSkeleton";
 import ReportSettings from "@/components/reports/ReportSettings";
-import CompanyAdminDashboard from "@/components/dashboard/CompanyAdminDashboard";
 type DashboardStats = {
   companies?: number;
   users?: number;
@@ -281,14 +280,6 @@ export default function DashboardPage() {
     return (
       <DashboardLayout>
         <PageLoadingSkeleton title={"Loading dashboard metrics"} variant="dashboard" />
-      </DashboardLayout>
-    );
-  }
-
-  if (role === "company_admin") {
-    return (
-      <DashboardLayout>
-        <CompanyAdminDashboard stats={stats} />
       </DashboardLayout>
     );
   }
