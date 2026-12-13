@@ -445,9 +445,30 @@ export default function Sidebar({
 
       <nav className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
 
-        <div className="space-y-1.5">
-
-          {menu.map((item) => {
+        <div className="space-y-5">
+          {Array.from(
+            menu.reduce((groups, item) => {
+              const group =
+                item.name === "Dashboard" ? "Overview" :
+                ["Employees", "Company Admins", "Departments", "Department Heads"].includes(item.name) ? "People" :
+                ["Courses", "Assign Courses", "Learning & Delivery", "Assignment Approvals", "Certificate Approvals", "Certificate Management", "Certificate Requests"].includes(item.name) ? "Learning" :
+                ["Audit Logs"].includes(item.name) ? "Governance" :
+                ["Files & Documents", "Issue Images"].includes(item.name) ? "Resources" :
+                "Workspace";
+              const entries = groups.get(group) || [];
+              entries.push(item);
+              groups.set(group, entries);
+              return groups;
+            }, new Map<string, MenuItem[]>())
+          ).map(([group, items]) => (
+            <section key={group} aria-label={group}>
+              {group !== "Overview" && (
+                <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                  {group}
+                </p>
+              )}
+              <div className="space-y-1">
+                {items.map((item) => {
 
             const Icon = item.icon;
 
@@ -521,8 +542,10 @@ export default function Sidebar({
               </Link>
             );
 
-          })}
-
+                })}
+              </div>
+            </section>
+          ))}
         </div>
 
       </nav>
