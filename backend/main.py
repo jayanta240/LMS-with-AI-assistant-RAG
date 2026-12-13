@@ -14,6 +14,12 @@ from learning_delivery_routes import router as learning_delivery_router, init_le
 from assistant_upload_approval_routes import router as assistant_upload_approval_router, init_assistant_upload_approval_db, stage_assistant_upload
 from config import settings
 from services.certificate_expiry_reminder_service import process_due_certificate_expiry_reminders
+from services.certificate_template_service import (
+    ensure_certificate_template_table,
+    get_company_certificate_template,
+    save_company_certificate_template,
+    delete_company_certificate_template,
+)
 import asyncio
 import json
 import os
@@ -4708,8 +4714,10 @@ async def review_certificate_approval_request(
                 accent_color=branding.get("accent_color") or "#F59E0B",
             )
             try:
+                active_certificate_template = get_company_certificate_template(company_id)
                 pdf_url = generate_certificate_pdf(certificate={
                     **certificate,
+                    "template_pdf_url": active_certificate_template.get("pdf_url") if active_certificate_template else "",
                     "user_name": user[1] or "Learner",
                     "course_title": course_title,
                     "company_name": company_name,
@@ -4814,6 +4822,47 @@ async def get_single_certificate(
         "certificate": certificate,
     }
 
+
+@app.get("/api/company/certificate-template")
+async def get_company_certificate_template_api(current_user=Depends(get_current_user)):
+    if current_user.get("role") != "company_admin":
+        raise HTTPException(status_code=403, detail="Only Company Admin can manage certificate templates.")
+    company_id = current_user.get("company_id")
+    if company_id is None:
+        raise HTTPException(status_code=400, detail="Company ID not available.")
+    return {"success": True, "template": get_company_certificate_template(company_id)}
+
+@app.post("/api/company/certificate-template")
+async def upload_company_certificate_template(template_file: UploadFile = File(...), current_user=Depends(get_current_user)):
+    if current_user.get("role") != "company_admin":
+        raise HTTPException(status_code=403, detail="Only Company Admin can upload certificate templates.")
+    company_id = current_user.get("company_id")
+    if company_id is None:
+        raise HTTPException(status_code=400, detail="Company ID not available.")
+    filename = os.path.basename(template_file.filename or "certificate-template")
+    contents = await template_file.read(20 * 1024 * 1024 + 1)
+    if len(contents) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Certificate template must be 20 MB or smaller.")
+    try:
+        template = save_company_certificate_template(company_id, current_user.get('user_id'), filename, contents)
+        record_audit_event(actor=current_user, action='certificate_template_uploaded', resource='certificate_template', resource_id=str(company_id), metadata={'filename': filename, 'file_size': len(contents)})
+        return {"success": True, "template": template}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except Exception:
+        logging.getLogger(__name__).exception("Company certificate template upload failed")
+        raise HTTPException(status_code=500, detail="Could not upload certificate template. Please try again.")
+
+@app.delete("/api/company/certificate-template")
+async def remove_company_certificate_template(current_user=Depends(get_current_user)):
+    if current_user.get("role") != "company_admin":
+        raise HTTPException(status_code=403, detail="Only Company Admin can remove certificate templates.")
+    company_id = current_user.get("company_id")
+    if company_id is None:
+        raise HTTPException(status_code=400, detail="Company ID not available.")
+    removed = delete_company_certificate_template(company_id)
+    record_audit_event(actor=current_user, action='certificate_template_removed', resource='certificate_template', resource_id=str(company_id), metadata={})
+    return {"success": True, "removed": removed}
 
 @app.get("/api/company/certificate-expiry-settings")
 async def company_certificate_expiry_settings(current_user=Depends(get_current_user)):
