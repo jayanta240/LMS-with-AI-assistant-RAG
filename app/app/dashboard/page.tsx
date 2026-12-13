@@ -18,6 +18,7 @@ import {
   UsersRound,
   Building2 as BuildingIcon,
   ClipboardList,
+  FolderOpen,
 } from "lucide-react";
 
 import { getDashboardStats } from "@/lib/course-api";
@@ -194,9 +195,6 @@ export default function DashboardPage() {
   const courses =
     stats.courses ?? 0;
 
-  const lessons =
-    stats.lessons ?? 0;
-
   const files =
     stats.files ?? 0;
 
@@ -214,9 +212,6 @@ export default function DashboardPage() {
 
   const aiConversations =
     stats.ai_conversations ?? 0;
-
-  const aiMessages =
-    stats.ai_messages ?? 0;
 
 
   if ((role === "learning_delivery_head" || role === "learning_delivery_agent")) {
@@ -286,7 +281,7 @@ export default function DashboardPage() {
               title="Total Companies"
               value={loading ? "..." : companies.toLocaleString()}
               subtitle="Registered companies"
-              icon={<Building2 size={22} />}
+              icon={<BuildingIcon size={22} />}
               iconClassName="bg-amber-50 text-amber-500"
             />
           )}
