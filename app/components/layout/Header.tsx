@@ -2,14 +2,12 @@
 
 import {
   Bell,
-  CalendarDays,
-  SlidersHorizontal,
   Menu,
   CheckCheck,
 } from "lucide-react";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { useBranding } from "@/components/providers/BrandThemeProvider";
 import {
@@ -26,6 +24,30 @@ export default function Header({
   const { branding } = useBranding();
   const t = (value: string) => value;
   const router = useRouter();
+  const pathname = usePathname();
+
+  const pageTitles: Record<string, string> = {
+    "/dashboard": "Overview",
+    "/dashboard/employees": "Employees",
+    "/dashboard/departments": "Departments",
+    "/dashboard/department-heads": "Department heads",
+    "/dashboard/courses": "Courses",
+    "/dashboard/users": "Course assignments",
+    "/dashboard/course-assignment-approvals": "Assignment approvals",
+    "/dashboard/learning-delivery": "Learning & Delivery",
+    "/dashboard/audit-logs": "Audit logs",
+    "/dashboard/files": "Files & documents",
+    "/dashboard/issues": "Issue images",
+    "/dashboard/certificate-approvals": "Certificate approvals",
+    "/dashboard/certificate-management": "Certificate management",
+    "/dashboard/company-admins": "Company administrators",
+    "/dashboard/companies": "Companies",
+    "/dashboard/settings": "Settings",
+    "/assistant": "AI Assistant",
+  };
+  const pageTitle = pageTitles[pathname] || Object.entries(pageTitles)
+    .filter(([path]) => path !== "/dashboard" && pathname.startsWith(path + "/"))
+    .sort(([a], [b]) => b.length - a.length)[0]?.[1] || "Workspace";
 
   const [notifications, setNotifications] =
     useState<AppNotification[]>([]);
@@ -215,9 +237,19 @@ export default function Header({
         setRole("Employee");
         break;
 
+      case "learning_delivery_head":
+        setRole("Learning & Delivery Head");
+        break;
+      case "learning_delivery_agent":
+        setRole("Learning & Delivery Agent");
+        break;
       default:
         setRole("User");
     }
+
+    return () => {
+      window.removeEventListener("lms-profile-photo-updated", syncProfilePhoto);
+    };
   }, []);
 
 
@@ -243,16 +275,25 @@ export default function Header({
          ===================================================== */}
 
       <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-5">
-
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Open navigation"
-          className="rounded-xl p-2 text-slate-600 hover:bg-slate-50 md:hidden"
+          className="rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] md:hidden"
         >
-          <Menu size={22} />
+          <Menu size={21} />
         </button>
-</div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 text-[11px] font-medium text-slate-400">
+            <span>Workspace</span>
+            <span aria-hidden="true">/</span>
+            <span className="truncate text-slate-500">{pageTitle}</span>
+          </div>
+          <h1 className="mt-0.5 truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
+            {pageTitle}
+          </h1>
+        </div>
+      </div>
 
 
       {/* =====================================================
@@ -260,25 +301,6 @@ export default function Header({
          ===================================================== */}
 
       <div className="ml-2 flex min-w-0 shrink-0 items-center gap-1 sm:gap-4">
-
-        {/* Calendar */}
-
-        <button
-          type="button"
-          className="
-            hidden
-            rounded-xl
-            p-2.5
-            text-slate-500
-            transition
-            hover:bg-slate-50
-            hover:text-slate-900
-          "
-          title={t("Calendar")}
-        >
-          <CalendarDays size={20} />
-        </button>
-
 
         {/* Notifications */}
 
@@ -456,35 +478,6 @@ export default function Header({
             </div>
           )}
         </div>
-
-
-        {/* Filters */}
-
-        <button
-          type="button"
-          className="
-            hidden
-            items-center
-            gap-2
-            rounded-xl
-            border
-            border-slate-200
-            px-4
-            py-2.5
-            text-sm
-            font-medium
-            text-slate-600
-            transition
-            hover:bg-slate-50
-            lg:flex
-          "
-        >
-
-          <SlidersHorizontal size={16} />
-
-          {t("Filters")}
-
-        </button>
 
 
         {/* User */}
