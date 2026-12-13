@@ -5,7 +5,7 @@ setuptools>=70.0.0
 wheel==0.46.2
 numpy==1.26.4
 python-multipart==0.0.31
-pydantic==2.9.2
+pydantic==2.11.5
 pydantic-settings==2.5.2
 python-dotenv==1.2.2
 requests==2.33.0
