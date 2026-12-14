@@ -327,59 +327,59 @@ export default function LearningDashboardPage() {
   return (
     <EmployeeLayout>
 
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-full space-y-5 bg-transparent">
 
         {/* ==================================================
             HERO
            ================================================== */}
 
-        <section className="border-b border-slate-200 bg-white">
-
-          <div className="mx-auto max-w-7xl px-6 py-9 lg:px-10">
-
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-
-              <div>
-
-                <div className="inline-flex items-center gap-2 rounded-full border border-yellow-200 bg-yellow-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
-
-                  <Sparkles
-                    size={14}
-                    className="text-yellow-600"
-                  />
-
-                  Learner Dashboard
-
-                </div>
-
-
-                <h1 className="mt-4 text-4xl font-bold tracking-tight text-slate-950">
-                  Welcome, {userName}
-                </h1>
-
+        <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-emerald-50/80 shadow-[0_12px_35px_rgba(15,23,42,0.055)]">
+          <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-emerald-200/25 blur-3xl" />
+          <div className="relative grid gap-6 px-5 py-6 sm:px-7 lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:px-9 lg:py-7">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-emerald-800 shadow-sm">
+                <Sparkles size={13} className="text-emerald-600" />
+                YOUR LEARNING SPACE
               </div>
-
-
-              <Link
-                href="/learning"
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
-              >
-                View My Courses
-                <ArrowRight size={17} />
-              </Link>
-
+              <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+                Welcome back, {userName}
+              </h1>
+              <p className="mt-1.5 max-w-xl text-sm leading-6 text-slate-600">
+                Keep your momentum going. Pick up a course where you left off or explore your assigned learning.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Link href="/learning" className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-md">
+                  Explore my courses <ArrowRight size={16} />
+                </Link>
+                <span className="text-xs font-medium text-slate-500">{stats.inProgress} courses in progress</span>
+              </div>
             </div>
-
+            <div className="rounded-2xl border border-white/90 bg-white/85 p-4 shadow-[0_8px_24px_rgba(15,23,42,0.045)] backdrop-blur-sm sm:p-5">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-emerald-700">Your learning progress</p>
+                  <p className="mt-1 text-sm text-slate-600">Across all assigned courses</p>
+                </div>
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[5px] border-emerald-100 bg-white text-sm font-bold text-emerald-800" style={{ background: `conic-gradient(#059669 ${stats.overallProgress * 3.6}deg, #e5e7eb 0deg)` }}>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white">{stats.overallProgress}%</span>
+                </div>
+              </div>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full rounded-full bg-emerald-600 transition-all duration-700" style={{ width: `${stats.overallProgress}%` }} />
+              </div>
+              <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
+                <span>{stats.completed} completed</span>
+                <span>{stats.total} assigned</span>
+              </div>
+            </div>
           </div>
-
         </section>
-
 
         {/* ==================================================
             CONTENT
            ================================================== */}
 
-        <main className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
+        <main className="mx-auto max-w-7xl px-0 py-0">
 
           {loading ? (
 
@@ -401,9 +401,9 @@ export default function LearningDashboardPage() {
                   STAT CARDS
                  ================================================= */}
 
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:shadow-md">
 
                   <div className="flex items-center justify-between">
 
@@ -418,12 +418,12 @@ export default function LearningDashboardPage() {
                   </div>
 
 
-                  <p className="mt-5 text-sm text-slate-500">
+                  <p className="mt-3 text-sm text-slate-500">
                     Total Courses
                   </p>
 
 
-                  <p className="mt-1 text-3xl font-bold text-slate-950">
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
                     {stats.total}
                   </p>
 
@@ -514,58 +514,10 @@ export default function LearningDashboardPage() {
 
 
               {/* =================================================
-                  PROGRESS
-                 ================================================= */}
-
-              <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-
-                  <div>
-
-                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-yellow-600">
-                      Your Progress
-                    </p>
-
-                    <h2 className="mt-1 text-2xl font-bold text-slate-950">
-                      Overall Learning Progress
-                    </h2>
-
-                  </div>
-
-
-                  <span className="text-2xl font-bold text-slate-950">
-                    {stats.overallProgress}%
-                  </span>
-
-                </div>
-
-
-                <div className="mt-5 h-3 overflow-hidden rounded-full bg-slate-100">
-
-                  <div
-                    className="h-full rounded-full bg-yellow-500 transition-all duration-500"
-                    style={{
-                      width: `${stats.overallProgress}%`,
-                    }}
-                  />
-
-                </div>
-
-
-                <p className="mt-3 text-sm text-slate-500">
-                  Keep progressing through your
-                  assigned learning programs.
-                </p>
-
-              </section>
-
-
-              {/* =================================================
                   ACTIVE COURSES
                  ================================================= */}
 
-              <section className="mt-10">
+              <section className="mt-7">
 
                 <div className="mb-5 flex items-end justify-between">
 
