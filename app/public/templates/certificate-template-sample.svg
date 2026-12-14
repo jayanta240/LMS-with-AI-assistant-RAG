@@ -9,13 +9,13 @@
   <text x="595" y="275" text-anchor="middle" font-family="Georgia,serif" font-size="58" font-weight="bold" letter-spacing="3" fill="#1f2937">CERTIFICATE</text>
   <text x="595" y="320" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" letter-spacing="9" fill="#b38a3c">OF COMPLETION</text>
   <text x="595" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" fill="#64748b">This certificate is proudly presented to</text>
-  <text x="595" y="475" text-anchor="middle" font-family="Georgia,serif" font-size="40" font-weight="bold" fill="#1f2937">EMPLOYEE NAME</text>
-  <path d="M300 495 H890" stroke="#c69a45" stroke-width="2"/>
-  <text x="595" y="545" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" fill="#64748b">for successfully completing</text>
-  <text x="595" y="595" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-weight="bold" fill="#26364a">COURSE NAME</text>
+  <text x="595" y="371" text-anchor="middle" font-family="Georgia,serif" font-size="40" font-weight="bold" fill="#1f2937">EMPLOYEE NAME</text>
+  <path d="M300 390 H890" stroke="#c69a45" stroke-width="2"/>
+  <text x="595" y="445" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" fill="#64748b">for successfully completing</text>
+  <text x="595" y="480" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-weight="bold" fill="#26364a">COURSE NAME</text>
   <path d="M125 700 H1066" stroke="#e8d8b8" stroke-width="2"/>
-  <text x="150" y="755" font-family="Arial,sans-serif" font-size="16" fill="#475569">ISSUED DATE</text>
+  <text x="150" y="774" font-family="Arial,sans-serif" font-size="16" fill="#475569">ISSUED DATE</text>
   <text x="595" y="755" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#475569">CERTIFICATE ID</text>
   <text x="1040" y="755" text-anchor="end" font-family="Arial,sans-serif" font-size="16" fill="#475569">VALID UNTIL</text>
-  <text x="595" y="785" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#94a3b8">SAMPLE LAYOUT — replace text placeholders with your company branding</text>
+  <text x="595" y="795" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#94a3b8">SAMPLE LAYOUT — replace text placeholders with your company branding</text>
 </svg>
