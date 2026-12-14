@@ -1230,6 +1230,8 @@ export async function registerEmployee(
     designation: string;
     department_id: number;
     department_head_id: number;
+    state?: string;
+    location?: string;
   }
 ) {
   const formData = new FormData();
@@ -1254,6 +1256,8 @@ export async function registerEmployee(
     designation: data.designation,
     department_id: String(data.department_id),
     department_head_id: String(data.department_head_id),
+    state: data.state || "",
+    location: data.location || "",
   };
 
   Object.entries(values).forEach(([key, value]) => {
