@@ -21,9 +21,9 @@ EMPLOYEE_HEADERS = [
     "employee_id", "first_name", "middle_name", "last_name", "gender",
     "date_of_birth", "email", "password", "mobile_number", "employment_type",
     "employment_status", "date_of_joining", "date_of_confirmation", "date_of_exit",
-    "designation", "department_name", "department_head_email",
+    "designation", "department_name", "department_head_email", "state", "location",
 ]
-DEPARTMENT_HEAD_HEADERS = ["name", "email", "password", "department_name"]
+DEPARTMENT_HEAD_HEADERS = ["name", "email", "password", "department_name", "state", "location"]
 COMPANY_HEADERS = [
     "company_name", "industry_type", "company_type", "gst_number", "cin_number",
     "company_description", "contact_person_name", "contact_designation", "contact_email",
@@ -240,6 +240,8 @@ async def bulk_register_employees(
                 designation=designation,
                 department_id=department_id,
                 department_head_id=head_id,
+                state=row.get("state", "").strip() or None,
+                location=row.get("location", "").strip() or None,
             )
             created.append({"row": number, "name": name, "email": email, "employee_id": result.get("employee_id", employee_id)})
         except Exception as exc:
@@ -271,6 +273,8 @@ async def _create_employee_from_bulk_row(**values):
         designation=values["designation"],
         department_id=values["department_id"],
         department_head_id=values["department_head_id"],
+        state=values.get("state"),
+        location=values.get("location"),
         profile_photo=None,
         current_user=values["current_user"],
     )
@@ -317,6 +321,8 @@ async def bulk_register_department_heads(
                 role="department_head",
                 company_id=company_id,
                 department_id=department_id,
+                state=row.get("state", "").strip() or None,
+                location=row.get("location", "").strip() or None,
             )
             created.append({"row": number, "name": name, "email": email, "user_id": user_id})
         except Exception as exc:
