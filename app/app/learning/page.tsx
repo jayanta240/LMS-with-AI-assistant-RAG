@@ -107,11 +107,11 @@ export default function LearningPage() {
 
         <div className="min-h-full space-y-5 bg-transparent">
           <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-emerald-50/80 shadow-[0_12px_35px_rgba(15,23,42,0.055)]">
-            <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-emerald-200/25 blur-3xl" />
+            <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full brand-glow blur-3xl" />
             <div className="relative flex flex-col gap-5 px-5 py-6 sm:px-7 lg:flex-row lg:items-center lg:justify-between lg:px-9 lg:py-7">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-emerald-800 shadow-sm">
-                  <Sparkles size={13} className="text-emerald-600" />
+                <div className="inline-flex items-center gap-2 rounded-full border brand-border bg-white/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide brand-text-strong shadow-sm">
+                  <Sparkles size={13} className="brand-text" />
                   YOUR LEARNING LIBRARY
                 </div>
                 <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
@@ -122,7 +122,7 @@ export default function LearningPage() {
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-white/90 bg-white/85 px-4 py-3 shadow-sm backdrop-blur-sm">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl brand-bg-soft brand-text">
                   <GraduationCap size={21} />
                 </div>
                 <div>
@@ -143,7 +143,7 @@ export default function LearningPage() {
 
             <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl brand-bg-soft brand-text">
                   <GraduationCap size={21} />
                 </div>
 
@@ -163,7 +163,7 @@ export default function LearningPage() {
 
             <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl brand-bg-soft brand-text">
                   <Clock3 size={21} />
                 </div>
 
@@ -183,7 +183,7 @@ export default function LearningPage() {
 
             <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-700">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl brand-bg-soft brand-text">
                   <CheckCircle2 size={21} />
                 </div>
 
@@ -232,7 +232,7 @@ export default function LearningPage() {
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] brand-text">
                   Learning Programs
                 </p>
 
@@ -248,7 +248,7 @@ export default function LearningPage() {
                   onClick={() => setShowBookmarksOnly((value) => !value)}
                   className={`mt-4 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
                     showBookmarksOnly
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                      ? "border-emerald-300 brand-bg-soft brand-text-strong"
                       : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
                   aria-pressed={showBookmarksOnly}
@@ -270,7 +270,7 @@ export default function LearningPage() {
             {loading ? (
 
               <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
-                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-yellow-500" />
+                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-brand" />
                 <p className="mt-4 text-sm text-slate-500">
                   Loading your courses...
                 </p>
@@ -310,7 +310,7 @@ export default function LearningPage() {
 
                   <article
                     key={course.id}
-                    className="group relative h-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg"
+                    className="group relative h-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition duration-200 hover:-translate-y-1 hover:brand-border hover:shadow-lg"
                   >
                     <button
                       type="button"
@@ -318,17 +318,17 @@ export default function LearningPage() {
                       disabled={bookmarkBusyId === Number(course.id)}
                       aria-label={bookmarkedIds.includes(Number(course.id)) ? "Remove bookmark" : "Bookmark course"}
                       aria-pressed={bookmarkedIds.includes(Number(course.id))}
-                      className="absolute right-4 top-5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-wait disabled:opacity-60"
+                      className="absolute right-4 top-5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:brand-border hover:brand-text disabled:cursor-wait disabled:opacity-60"
                     >
                       {bookmarkedIds.includes(Number(course.id))
-                        ? <BookmarkCheck size={19} className="text-emerald-700" />
+                        ? <BookmarkCheck size={19} className="brand-text" />
                         : <Bookmark size={19} />}
                     </button>
                     <Link href={`/learning/${course.id}`} className="block h-full">
 
                       <div className="relative h-2 bg-slate-100">
                         <div
-                          className="h-full bg-emerald-600"
+                          className="h-full brand-bg"
                           style={{
                             width: `${Math.min(
                               100,
@@ -342,7 +342,7 @@ export default function LearningPage() {
 
                         <div className="flex items-start justify-between gap-4">
 
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl brand-bg-soft brand-text">
                             <BookOpen size={22} />
                           </div>
 
@@ -378,7 +378,7 @@ export default function LearningPage() {
 
                           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
                             <div
-                              className="h-full rounded-full bg-emerald-600 transition-all"
+                              className="h-full rounded-full brand-bg transition-all"
                               style={{
                                 width: `${Math.min(
                                   100,
