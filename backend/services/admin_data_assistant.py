@@ -167,6 +167,66 @@ def _fetch_rows(company_id, plan):
     ]
 
 
+
+def _format_live_result(question, data, plan):
+    """Format verified SQL results without an additional model round trip."""
+    if isinstance(data, dict) and "employee_count" in data:
+        count = data["employee_count"]
+        scope = plan.get("department")
+        label = f" in {scope}" if scope else ""
+        return f"There are **{count} employees** in your company{label}."
+
+    if not data:
+        return "I couldn't find any matching records in your company."
+
+    action = plan.get("action")
+    if action == "department_summary":
+        lines = ["**Employee count by department**"]
+        for row in data:
+            lines.append(f"- **{row.get('department') or 'Unassigned'}:** {row.get('employee_count', 0)}")
+        return "\\n".join(lines)
+
+    if action == "department_head_lookup":
+        lines = ["**Department heads**"]
+        for row in data:
+            lines.append(
+                f"- **{row.get('department_name') or 'Department not assigned'}:** "
+                f"{row.get('name') or 'Name unavailable'}"
+                + (f" — {row['email']}" if row.get("email") else "")
+            )
+        return "\\n".join(lines)
+
+    if action == "employees_without_department":
+        lines = ["**Employees without a department**"]
+    elif action == "employees_joined_after":
+        lines = ["**Employees who joined in the requested period**"]
+    elif action == "employee_lookup":
+        lines = ["**Employee record**"]
+    else:
+        lines = ["**Employees**"]
+
+    for row in data:
+        name = row.get("name") or "Name unavailable"
+        employee_id = row.get("employee_id")
+        department = row.get("department_name")
+        details = [f"**{name}**"]
+        if employee_id:
+            details.append(f"ID: {employee_id}")
+        if department:
+            details.append(f"Department: {department}")
+        if row.get("designation"):
+            details.append(f"Designation: {row['designation']}")
+        if row.get("employment_status"):
+            details.append(f"Status: {row['employment_status']}")
+        if row.get("email"):
+            details.append(f"Email: {row['email']}")
+        if row.get("date_of_joining"):
+            details.append(f"Joined: {row['date_of_joining']}")
+        if row.get("department_head"):
+            details.append(f"Department head: {row['department_head']}")
+        lines.append("- " + " · ".join(details))
+    return "\\n".join(lines)
+
 def answer_employee_data_question(question, normalized_question, company_id):
     """Answer employee data questions from live SQL; return None for unrelated questions."""
     if not _is_employee_question(normalized_question):
@@ -180,18 +240,7 @@ def answer_employee_data_question(question, normalized_question, company_id):
         data = _fetch_rows(company_id, plan)
         if isinstance(data, dict) and data.get("error"):
             return data["error"]
-        prompt = f"""Answer the administrator using ONLY this live database result.
-Do not invent, estimate or extrapolate. If empty, say no matching records were found.
-Preserve exact names, IDs, dates and values. Reply in the same language as the
-original question (English, Bengali, Hindi, Banglish or Hinglish). Be concise.
-Use bullets or a readable table for multiple records. Do not mention SQL.
-Original question: {question}
-Database result: {json.dumps(data, ensure_ascii=False, default=str)}
-Answer:"""
-        answer = ask_llm(prompt)
-        if not answer or not answer.strip():
-            raise RuntimeError("Empty answer")
-        return answer.strip()
+        return _format_live_result(question, data, plan)
     except Exception:
         # Never fall back to document RAG for a live employee-data question.
         return "I couldn't retrieve the employee records right now. Please try again in a moment."
