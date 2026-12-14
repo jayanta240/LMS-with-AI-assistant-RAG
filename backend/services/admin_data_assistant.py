@@ -225,15 +225,15 @@ def _format_live_result(question, data, plan):
     if action in {"course_summary", "certificate_summary"}:
         key = "course_count" if action == "course_summary" else "certificate_count"
         heading = "Course count by status" if action == "course_summary" else "Certificate count by status"
-        return "\\n".join([f"**{heading}**"] + [f"- **{row.get('status')}:** {row.get(key, 0)}" for row in data])
+        return "\n".join([f"**{heading}**"] + [f"- **{row.get('status')}:** {row.get(key, 0)}" for row in data])
     if action == "course_list":
-        return "\\n".join(["**Company courses**"] + [f"- **{row.get('title')}** · {row.get('status') or 'Status unknown'}" for row in data])
+        return "\n".join(["**Company courses**"] + [f"- **{row.get('title')}** · {row.get('status') or 'Status unknown'}" for row in data])
     if action == "enrollment_summary":
-        return "\\n".join(["**Course enrolments**"] + [f"- **{row.get('title')}:** {row.get('enrollment_count', 0)}" for row in data])
+        return "\n".join(["**Course enrolments**"] + [f"- **{row.get('title')}:** {row.get('enrollment_count', 0)}" for row in data])
     if action == "learning_progress_summary":
-        return "\\n".join(["**Learning progress by course**"] + [f"- **{row.get('title')}:** {row.get('enrolled_employees', 0)} enrolled; {row.get('employees_with_completed_lessons', 0)} with completed lessons; {row.get('completed_lessons', 0)} completed lessons recorded" for row in data])
+        return "\n".join(["**Learning progress by course**"] + [f"- **{row.get('title')}:** {row.get('enrolled_employees', 0)} enrolled; {row.get('employees_with_completed_lessons', 0)} with completed lessons; {row.get('completed_lessons', 0)} completed lessons recorded" for row in data])
     if action == "recent_activity":
-        return "\\n".join(["**Recent company activity (last 30 days)**"] + [f"- {row.get('created_at')}: **{row.get('action')}** ({row.get('resource')}, {row.get('actor_role')})" for row in data])
+        return "\n".join(["**Recent company activity (last 30 days)**"] + [f"- {row.get('created_at')}: **{row.get('action')}** ({row.get('resource')}, {row.get('actor_role')})" for row in data])
     if action == "department_summary":
         lines = ["**Employee count by department**"]
         for row in data:
