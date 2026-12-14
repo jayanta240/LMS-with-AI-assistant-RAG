@@ -3158,6 +3158,8 @@ async def get_users_api(
             "profile_photo_url": row[10] if len(row) > 10 else None,
             "department_head_name": row[11] if len(row) > 11 else None,
             "progress": row[12] or 0 if len(row) > 12 else 0,
+            "state": row[13] if len(row) > 13 else None,
+            "location": row[14] if len(row) > 14 else None,
         }
         for row in rows
     ]
