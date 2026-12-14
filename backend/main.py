@@ -4017,6 +4017,8 @@ async def get_department_heads_api(
             "department_id": row[6],
             "department": row[7] or "No department",
             "profile_photo_url": row[10] if len(row) > 10 else None,
+            "state": row[11] if len(row) > 11 else None,
+            "location": row[12] if len(row) > 12 else None,
             "created_at": row[8],
         }
         for row in rows
