@@ -359,7 +359,9 @@ def get_employees_with_progress(company_id=None, department_head_id=None):
                             END)::numeric
                                 / COUNT(DISTINCT l.id) * 100
                             )::INTEGER
-                    END AS progress
+                    END AS progress,
+                    u.state,
+                    u.location
                 FROM users u
                 LEFT JOIN companies c
                     ON u.company_id = c.id
@@ -381,7 +383,7 @@ def get_employees_with_progress(company_id=None, department_head_id=None):
                     u.id, u.name, u.email, u.role, u.company_id,
                     c.company_name, u.department_id, d.department_name,
                     u.created_at, u.department_head_id, u.profile_photo_url,
-                    dh.name
+                    dh.name, u.state, u.location
                 ORDER BY u.id DESC
             """, tuple(params))
             return cursor.fetchall()
