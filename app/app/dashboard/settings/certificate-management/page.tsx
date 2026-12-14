@@ -165,9 +165,35 @@ export default function CertificateManagementSettingsPage() {
               </div>
             </div>
 
-            <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
-              <p className="text-sm font-semibold text-amber-900">Template design guidance</p>
-              <p className="mt-1 text-xs leading-5 text-amber-800">Leave clear blank spaces near the centre for the employee name and course title, and near the bottom for issue date and certificate ID. The LMS overlays these details on the uploaded design. Only the first page of a multi-page file is used.</p>
+            <div className="mt-6 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">Sample certificate format</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">Use this sample as a starting point for your company's design. It shows where the LMS places employee and course details.</p>
+                  </div>
+                  <a href="/templates/certificate-template-sample.svg" download="certificate-template-sample.svg" className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-white" style={{ backgroundColor: "var(--brand-primary)" }}>
+                    <FileText size={14} /> Download sample
+                  </a>
+                </div>
+                <div className="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+                  <img src="/templates/certificate-template-sample.svg" alt="Sample landscape certificate layout showing company branding, employee name, course name, issue date and certificate ID placement" className="block h-auto w-full" />
+                </div>
+                <p className="mt-2 text-xs text-slate-500">The sample is an editable SVG and can also be uploaded as a starting template.</p>
+              </div>
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <p className="text-sm font-semibold text-amber-900">How to prepare your template</p>
+                <ol className="mt-3 list-decimal space-y-2 pl-4 text-xs leading-5 text-amber-900">
+                  <li>Download the sample and open it in a design tool or vector editor.</li>
+                  <li>Replace the sample company name/logo and adjust colours, borders and decorative elements.</li>
+                  <li>Keep the centre area clear for the employee name and course title.</li>
+                  <li>Keep the bottom area clear for issue date, certificate ID and expiry date.</li>
+                  <li>Export or save the finished design in any supported format and upload it above.</li>
+                </ol>
+                <div className="mt-4 rounded-lg bg-white/70 p-3 text-xs leading-5 text-amber-900">
+                  <strong>Important:</strong> The LMS places the employee name around 56% of the page height from the bottom, the course name around 43%, and issue details near the bottom. Keep these positions free of logos or artwork. Only the first page is used.
+                </div>
+              </div>
             </div>
           </section>
         ) : (
