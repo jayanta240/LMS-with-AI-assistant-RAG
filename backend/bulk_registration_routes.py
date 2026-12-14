@@ -91,7 +91,8 @@ async def _read_rows(file: UploadFile, allowed_roles):
         headers = [_normalise_header(v) for v in headers_row]
         if len(headers) != len(set(headers)):
             raise HTTPException(status_code=400, detail="The Excel file contains duplicate column headings.")
-        missing = [h for h in allowed_roles if h not in headers]
+        # State and location were added after the original template; keep them optional for older workbooks.
+        missing = [h for h in allowed_roles if h not in headers and h not in {"state", "location"}]
         if missing:
             raise HTTPException(status_code=400, detail="Missing required columns: " + ", ".join(missing))
         rows = []
