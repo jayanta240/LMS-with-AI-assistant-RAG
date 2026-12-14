@@ -15,6 +15,9 @@ TERMS = (
     "department head", "manager", "reporting", "designation", "job title",
     "employee id", "employment status", "active employee", "inactive employee",
     "কর্মচারী", "কর্মী", "कर्मचारी", "कर्मचारियों",
+    "course", "courses", "training", "enrollment", "enrollments", "assigned course",
+    "learning progress", "course progress", "completion", "completed course",
+    "certificate", "certificates", "audit", "activity", "recent activity", "scorm",
 )
 DEPARTMENT_DATA_CUES = (
     "department", "departments", "head of", "department head",
@@ -24,6 +27,8 @@ DEPARTMENT_DATA_CUES = (
 ACTIONS = {
     "employee_count", "employee_list", "employee_lookup", "department_summary",
     "department_head_lookup", "employees_without_department", "employees_joined_after",
+    "course_summary", "course_list", "enrollment_summary", "learning_progress_summary",
+    "certificate_summary", "recent_activity",
 }
 
 
@@ -56,6 +61,12 @@ def _make_plan(question):
 Return JSON only with keys: action, department, employee_id, employee_name,
 joined_after, status, limit.
 Allowed actions:
+course_summary (count company courses grouped by status),
+course_list (list company courses),
+enrollment_summary (count enrollments for company courses),
+learning_progress_summary (summarize lesson completion for company courses),
+certificate_summary (count certificates for this company),
+recent_activity (show recent company audit events),
 employee_count (count employees, optional department/status filter),
 employee_list (list employees, optional department/status/name filter),
 employee_lookup (one employee by ID or name),
@@ -99,6 +110,23 @@ def _fetch_rows(company_id, plan):
         limit = max(1, min(int(plan.get("limit") or 20), 50))
     except (TypeError, ValueError):
         limit = 20
+
+    if action in {"course_summary", "course_list", "enrollment_summary", "learning_progress_summary", "certificate_summary", "recent_activity"}:
+        queries = {
+            "course_summary": ("""SELECT COALESCE(status, 'unknown') AS status, COUNT(*) AS course_count FROM courses WHERE company_id = %s GROUP BY status ORDER BY course_count DESC, status""", [company_id]),
+            "course_list": ("""SELECT title, status, category, course_type, created_at FROM courses WHERE company_id = %s ORDER BY created_at DESC NULLS LAST, title LIMIT %s""", [company_id, limit]),
+            "enrollment_summary": ("""SELECT c.title, COUNT(e.user_id) AS enrollment_count FROM courses c LEFT JOIN enrollments e ON e.course_id = c.id WHERE c.company_id = %s GROUP BY c.id, c.title ORDER BY enrollment_count DESC, c.title LIMIT %s""", [company_id, limit]),
+            "learning_progress_summary": ("""SELECT c.title, COUNT(DISTINCT e.user_id) AS enrolled_employees, COUNT(DISTINCT CASE WHEN lp.completed = 1 THEN lp.user_id END) AS employees_with_completed_lessons, COUNT(lp.id) FILTER (WHERE lp.completed = 1) AS completed_lessons FROM courses c LEFT JOIN enrollments e ON e.course_id = c.id LEFT JOIN lesson_progress lp ON lp.course_id = c.id AND lp.user_id = e.user_id WHERE c.company_id = %s GROUP BY c.id, c.title ORDER BY c.title LIMIT %s""", [company_id, limit]),
+            "certificate_summary": ("""SELECT COALESCE(status, 'unknown') AS status, COUNT(*) AS certificate_count FROM certificates WHERE company_id = %s GROUP BY status ORDER BY certificate_count DESC, status""", [company_id]),
+            "recent_activity": ("""SELECT action, resource, actor_role, created_at FROM audit_logs WHERE company_id = %s AND created_at >= NOW() - INTERVAL '30 days' ORDER BY created_at DESC LIMIT %s""", [company_id, limit]),
+        }
+        sql, params = queries[action]
+        with get_db_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(sql, tuple(params))
+                columns = [item[0] for item in cursor.description]
+                rows = cursor.fetchall()
+        return [{key: value.isoformat() if isinstance(value, (date, datetime)) else value for key, value in zip(columns, row)} for row in rows]
 
     where = ["u.company_id = %s", "u.role = 'employee'"]
     params = [company_id]
@@ -194,6 +222,18 @@ def _format_live_result(question, data, plan):
         return "I couldn't find any matching records in your company."
 
     action = plan.get("action")
+    if action in {"course_summary", "certificate_summary"}:
+        key = "course_count" if action == "course_summary" else "certificate_count"
+        heading = "Course count by status" if action == "course_summary" else "Certificate count by status"
+        return "\\n".join([f"**{heading}**"] + [f"- **{row.get('status')}:** {row.get(key, 0)}" for row in data])
+    if action == "course_list":
+        return "\\n".join(["**Company courses**"] + [f"- **{row.get('title')}** · {row.get('status') or 'Status unknown'}" for row in data])
+    if action == "enrollment_summary":
+        return "\\n".join(["**Course enrolments**"] + [f"- **{row.get('title')}:** {row.get('enrollment_count', 0)}" for row in data])
+    if action == "learning_progress_summary":
+        return "\\n".join(["**Learning progress by course**"] + [f"- **{row.get('title')}:** {row.get('enrolled_employees', 0)} enrolled; {row.get('employees_with_completed_lessons', 0)} with completed lessons; {row.get('completed_lessons', 0)} completed lessons recorded" for row in data])
+    if action == "recent_activity":
+        return "\\n".join(["**Recent company activity (last 30 days)**"] + [f"- {row.get('created_at')}: **{row.get('action')}** ({row.get('resource')}, {row.get('actor_role')})" for row in data])
     if action == "department_summary":
         lines = ["**Employee count by department**"]
         for row in data:
@@ -248,9 +288,9 @@ def answer_employee_data_question(question, normalized_question, company_id):
     try:
         plan = _make_plan(normalized_question)
         if plan.get("action") == "unsupported":
-            return "I can answer questions about employee records, departments, department heads and employee statistics. Please rephrase your question with the employee or department information you need."
+            return "I can answer questions about employees, departments, courses, enrolments, learning progress, certificates and recent company activity. Please rephrase with the information you need."
         if plan.get("action") not in ACTIONS:
-            return "I couldn't safely identify the employee information you're asking for. Please rephrase with an employee name, employee ID or department."
+            return "I couldn't safely identify the company information you're asking for. Please rephrase with a course, enrolment, certificate, activity or employee detail."
         data = _fetch_rows(company_id, plan)
         if isinstance(data, dict) and data.get("error"):
             return data["error"]
