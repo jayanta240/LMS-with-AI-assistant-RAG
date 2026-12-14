@@ -293,6 +293,23 @@ function applyBranding(
     "--brand-accent-text",
     getContrastColor(accent)
   );
+
+  // Keep shadcn/ui and Tailwind semantic theme tokens in sync with
+  // company branding so shared Button, focus rings and sidebar controls
+  // use the same palette instead of the platform's static defaults.
+  const primaryText = getContrastColor(primary);
+  const secondaryText = getContrastColor(secondary);
+  const accentTint = `color-mix(in srgb, ${accent} 14%, white)`;
+
+  root.style.setProperty("--primary", primary);
+  root.style.setProperty("--primary-foreground", primaryText);
+  root.style.setProperty("--ring", primary);
+  root.style.setProperty("--sidebar-primary", primary);
+  root.style.setProperty("--sidebar-primary-foreground", primaryText);
+  root.style.setProperty("--secondary", secondary);
+  root.style.setProperty("--secondary-foreground", secondaryText);
+  root.style.setProperty("--accent", accentTint);
+  root.style.setProperty("--accent-foreground", secondary);
 }
 
 
