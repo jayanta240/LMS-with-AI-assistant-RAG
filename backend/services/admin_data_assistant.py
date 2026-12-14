@@ -50,6 +50,15 @@ def _is_employee_question(question):
     value = (question or "").lower()
     if any(term in value for term in TERMS):
         return True
+    # Route natural-language person lookups (e.g. "give me details about Debdeep")
+    # to the authenticated company's employee directory instead of document RAG.
+    person_lookup_cues = (
+        "details about", "detail about", "information about", "tell me about",
+        "give me details", "show me details", "profile of", "who is",
+        "find employee", "look up",
+    )
+    if any(cue in value for cue in person_lookup_cues):
+        return True
     return (
         any(term in value for term in ("department", "departments", "head of"))
         and any(cue in value for cue in DEPARTMENT_DATA_CUES)
@@ -69,7 +78,7 @@ certificate_summary (count certificates for this company),
 recent_activity (show recent company audit events),
 employee_count (count employees, optional department/status filter),
 employee_list (list employees, optional department/status/name filter),
-employee_lookup (one employee by ID or name),
+employee_lookup (one employee by ID or name; use this for requests for details, information or a profile about a named person),
 department_summary (counts grouped by department),
 department_head_lookup (department heads, optional department),
 employees_without_department (employees with no department),
