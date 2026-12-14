@@ -106,14 +106,15 @@ export default function Header({
   useEffect(() => {
     loadNotifications();
 
-    const interval =
-      window.setInterval(
-        loadNotifications,
-        30000
-      );
-
-    return () =>
+    const refreshIfVisible = () => {
+      if (document.visibilityState === "visible") loadNotifications();
+    };
+    const interval = window.setInterval(refreshIfVisible, 60_000);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    return () => {
       window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
   }, []);
 
 
