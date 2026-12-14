@@ -21,7 +21,9 @@ def init_user_db():
         with conn.cursor() as cursor:
             cursor.execute("""
                 ALTER TABLE users
-                ADD COLUMN IF NOT EXISTS department_head_id INTEGER
+                ADD COLUMN IF NOT EXISTS department_head_id INTEGER,
+                ADD COLUMN IF NOT EXISTS state TEXT,
+                ADD COLUMN IF NOT EXISTS location TEXT
             """)
 
             cursor.execute("""
@@ -78,6 +80,8 @@ def create_user(
     date_of_confirmation=None,
     date_of_exit=None,
     designation=None,
+    state=None,
+    location=None,
 ):
 
     with get_db_connection() as conn:
@@ -107,12 +111,14 @@ def create_user(
                     date_of_joining,
                     date_of_confirmation,
                     date_of_exit,
-                    designation
+                    designation,
+                    state,
+                    location
                 )
                 VALUES (
                     %s, %s, %s, %s, %s, %s, %s, %s,
                     %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, %s, %s
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s
                 )
                 RETURNING id
             """, (
@@ -138,6 +144,8 @@ def create_user(
                 date_of_confirmation,
                 date_of_exit,
                 designation,
+                state,
+                location,
             ))
 
             user_id = cursor.fetchone()[0]
@@ -251,7 +259,9 @@ def get_all_users(company_id=None):
 
                         u.created_at,
                         u.department_head_id,
-                        u.profile_photo_url
+                        u.profile_photo_url,
+                        u.state,
+                        u.location
 
                     FROM users u
 
@@ -398,7 +408,9 @@ def get_department_heads_by_company(company_id, department_id=None):
             d.department_name,
             u.created_at,
             u.department_head_id,
-            u.profile_photo_url
+            u.profile_photo_url,
+            u.state,
+            u.location
         FROM users u
         LEFT JOIN companies c
             ON u.company_id = c.id
