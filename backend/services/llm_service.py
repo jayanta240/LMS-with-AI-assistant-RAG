@@ -42,6 +42,11 @@ def normalize_query_for_retrieval(user_message: str) -> str:
     questions into a concise English search query. The original user
     message is retained separately and is always used for the answer.
     """
+    # English/ASCII questions are already suitable for the English embedding model.
+    # Avoid an unnecessary paid/remote LLM call on the common path.
+    if user_message.isascii():
+        return user_message.strip()
+
     prompt = f"""Convert the user's question into a concise English search query for a company knowledge-base search engine.
 
 Rules:
