@@ -292,12 +292,12 @@ body * {
   box-shadow: 0 0 0 1px var(--brand-primary);
 }
 .active-tts {
-  background: #2563eb !important;
+  background: var(--brand-primary) !important;
 }
 
 .speaking-highlight {
-  border: 1px solid #60a5fa;
-  box-shadow: 0 0 0 1px #60a5fa;
+  border: 1px solid var(--brand-primary);
+  box-shadow: 0 0 0 1px var(--brand-primary);
 }
 .source-list {
   margin-top: 10px;
