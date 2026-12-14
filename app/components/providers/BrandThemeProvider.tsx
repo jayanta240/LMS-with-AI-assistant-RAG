@@ -831,7 +831,7 @@ export default function BrandThemeProvider({
 
 
   // ==========================================================
-  // REFRESH EVERY 30 SECONDS
+  // REFRESH PERIODICALLY (VISIBLE TABS ONLY)
   // ==========================================================
 
   useEffect(() => {
@@ -849,14 +849,9 @@ export default function BrandThemeProvider({
 
 
     const interval =
-      window.setInterval(
-        () => {
-
-          refreshBranding();
-
-        },
-        30_000
-      );
+      window.setInterval(() => {
+        if (document.visibilityState === "visible") refreshBranding();
+      }, 5 * 60_000);
 
 
     return () => {
