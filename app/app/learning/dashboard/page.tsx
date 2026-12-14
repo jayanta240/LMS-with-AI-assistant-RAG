@@ -334,11 +334,11 @@ export default function LearningDashboardPage() {
            ================================================== */}
 
         <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-emerald-50/80 shadow-[0_12px_35px_rgba(15,23,42,0.055)]">
-          <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-emerald-200/25 blur-3xl" />
+          <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full brand-glow blur-3xl" />
           <div className="relative grid gap-6 px-5 py-6 sm:px-7 lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:px-9 lg:py-7">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-emerald-800 shadow-sm">
-                <Sparkles size={13} className="text-emerald-600" />
+              <div className="inline-flex items-center gap-2 rounded-full border brand-border bg-white/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide brand-text-strong shadow-sm">
+                <Sparkles size={13} className="brand-text" />
                 YOUR LEARNING SPACE
               </div>
               <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
@@ -348,7 +348,7 @@ export default function LearningDashboardPage() {
                 Keep your momentum going. Pick up a course where you left off or explore your assigned learning.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-3">
-                <Link href="/learning" className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-md">
+                <Link href="/learning" className="inline-flex items-center gap-2 rounded-xl brand-bg px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:brand-bg-hover hover:shadow-md">
                   Explore my courses <ArrowRight size={16} />
                 </Link>
                 <span className="text-xs font-medium text-slate-500">{stats.inProgress} courses in progress</span>
@@ -357,15 +357,15 @@ export default function LearningDashboardPage() {
             <div className="rounded-2xl border border-white/90 bg-white/85 p-4 shadow-[0_8px_24px_rgba(15,23,42,0.045)] backdrop-blur-sm sm:p-5">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-emerald-700">Your learning progress</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] brand-text">Your learning progress</p>
                   <p className="mt-1 text-sm text-slate-600">Across all assigned courses</p>
                 </div>
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[5px] border-emerald-100 bg-white text-sm font-bold text-emerald-800" style={{ background: `conic-gradient(#059669 ${stats.overallProgress * 3.6}deg, #e5e7eb 0deg)` }}>
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[5px] brand-border-soft bg-white text-sm font-bold brand-text-strong" style={{ background: `conic-gradient(var(--brand-primary) ${stats.overallProgress * 3.6}deg, #e5e7eb 0deg)` }}>
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white">{stats.overallProgress}%</span>
                 </div>
               </div>
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full rounded-full bg-emerald-600 transition-all duration-700" style={{ width: `${stats.overallProgress}%` }} />
+                <div className="h-full rounded-full brand-bg transition-all duration-700" style={{ width: `${stats.overallProgress}%` }} />
               </div>
               <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
                 <span>{stats.completed} completed</span>
@@ -385,7 +385,7 @@ export default function LearningDashboardPage() {
 
             <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
 
-              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-yellow-500" />
+              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-brand" />
 
               <p className="mt-4 text-sm text-slate-500">
                 Loading your dashboard...
@@ -407,7 +407,7 @@ export default function LearningDashboardPage() {
 
                   <div className="flex items-center justify-between">
 
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-50 text-yellow-700">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl brand-bg-soft brand-text">
                       <GraduationCap size={21} />
                     </div>
 
@@ -434,7 +434,7 @@ export default function LearningDashboardPage() {
 
                   <div className="flex items-center justify-between">
 
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl brand-bg-soft brand-text">
                       <Clock3 size={21} />
                     </div>
 
@@ -461,7 +461,7 @@ export default function LearningDashboardPage() {
 
                   <div className="flex items-center justify-between">
 
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-700">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl brand-bg-soft brand-text">
                       <CheckCircle2 size={21} />
                     </div>
 
@@ -523,7 +523,7 @@ export default function LearningDashboardPage() {
 
                   <div>
 
-                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-yellow-600">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] brand-text">
                       Continue Learning
                     </p>
 
@@ -586,7 +586,7 @@ export default function LearningDashboardPage() {
 
                             <div className="flex items-start justify-between gap-4">
 
-                              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-50 text-yellow-700">
+                              <div className="flex h-11 w-11 items-center justify-center rounded-xl brand-bg-soft brand-text">
                                 <BookOpen size={21} />
                               </div>
 
@@ -611,7 +611,7 @@ export default function LearningDashboardPage() {
                             <div className="mt-5 h-2 rounded-full bg-slate-100">
 
                               <div
-                                className="h-full rounded-full bg-yellow-500"
+                                className="h-full rounded-full brand-bg-soft0"
                                 style={{
                                   width: `${course.progress}%`,
                                 }}
@@ -659,7 +659,7 @@ export default function LearningDashboardPage() {
 
                 <div className="mb-5">
 
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-yellow-600">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] brand-text">
                     Achievements
                   </p>
 
@@ -704,7 +704,7 @@ export default function LearningDashboardPage() {
 
                     <div className="flex items-center gap-3">
 
-                      <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-yellow-500" />
+                      <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-brand" />
 
                       <p className="text-sm text-slate-500">
                         Loading certificates...
@@ -724,7 +724,7 @@ export default function LearningDashboardPage() {
 
                     <div className="flex flex-col items-center justify-center text-center">
 
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-50 text-yellow-700">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl brand-bg-soft brand-text">
 
                         <Award size={27} />
 
@@ -790,9 +790,9 @@ export default function LearningDashboardPage() {
                               overflow-hidden
                               rounded-2xl
                               border
-                              border-yellow-200
+                              brand-border
                               bg-gradient-to-br
-                              from-yellow-50
+                              from-brand-soft
                               to-white
                               shadow-sm
                             "
@@ -806,7 +806,7 @@ export default function LearningDashboardPage() {
 
                               <div className="flex items-start justify-between gap-4">
 
-                                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-500 text-white">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-xl brand-bg-soft0 text-white">
 
                                   <Award size={21} />
 
@@ -848,7 +848,7 @@ export default function LearningDashboardPage() {
                                   CERTIFICATE DETAILS
                                  ================================== */}
 
-                              <div className="mt-5 border-t border-yellow-100 pt-4">
+                              <div className="mt-5 border-t brand-border-soft pt-4">
 
                                 {hasCertificate ? (
 
@@ -910,7 +910,7 @@ export default function LearningDashboardPage() {
                                             {certificate.expires_at ? new Date(certificate.expires_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "No expiry configured"}
                                           </p>
                                         </div>
-                                        <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${certificate.expiry_status === "expired" ? "bg-red-50 text-red-700" : certificate.expiry_status === "expiring_soon" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}>
+                                        <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${certificate.expiry_status === "expired" ? "bg-red-50 text-red-700" : certificate.expiry_status === "expiring_soon" ? "bg-amber-50 text-amber-700" : "brand-bg-soft brand-text"}`}>
                                           {certificate.expiry_status === "expired" ? "Expired" : certificate.expiry_status === "expiring_soon" ? "Expiring Soon" : certificate.expiry_status === "active" ? "Active" : "No Expiry"}
                                         </span>
                                       </div>
@@ -1036,7 +1036,7 @@ export default function LearningDashboardPage() {
 
                   <div>
 
-                    <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-yellow-300">
+                    <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold brand-text-inverse">
 
                       <Sparkles size={14} />
 
@@ -1060,7 +1060,7 @@ export default function LearningDashboardPage() {
 
                   <Link
                     href="/assistant"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-500 px-6 py-3.5 font-bold text-slate-950 transition hover:bg-yellow-400"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl brand-bg-soft0 px-6 py-3.5 font-bold text-slate-950 transition hover:bg-yellow-400"
                   >
                     Open AI Assistant
                     <ArrowRight size={18} />
