@@ -15,6 +15,7 @@ import {
 import { getCurrentUser } from "@/lib/current-user";
 import PageLoadingSkeleton from "@/components/common/PageLoadingSkeleton";
 import BulkRegistrationPanel from "@/components/users/BulkRegistrationPanel";
+import { INDIA_STATES_AND_UTS } from "@/lib/india-locations";
 
 import {
   BriefcaseBusiness,
@@ -163,6 +164,8 @@ export default function EmployeesPage() {
 
   const [dateOfBirth, setDateOfBirth] =
     useState("");
+  const [state, setState] = useState("");
+  const [location, setLocation] = useState("");
 
   const [profilePhoto, setProfilePhoto] =
     useState<File | null>(null);
@@ -419,6 +422,8 @@ export default function EmployeesPage() {
     setMiddleName("");
     setLastName("");
     setGender("");
+    setState("");
+    setLocation("");
 
     if (companyId) {
       try {
@@ -672,6 +677,8 @@ export default function EmployeesPage() {
           last_name: lastName.trim(),
           gender,
           date_of_birth: dateOfBirth,
+          state,
+          location,
           profile_photo: profilePhoto,
           email: email.trim(),
           password,
@@ -1163,6 +1170,20 @@ export default function EmployeesPage() {
                           onChange={(e) => setDateOfBirth(e.target.value)}
                           className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm outline-none focus:border-amber-400 focus:bg-white"
                         />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-2 block text-sm font-medium text-slate-700">State / Union Territory</label>
+                        <select value={state} onChange={(e) => { setState(e.target.value); setLocation(""); }} className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-amber-400 focus:bg-white">
+                          <option value="">Select state or Union Territory</option>
+                          {INDIA_STATES_AND_UTS.map((item) => <option key={item} value={item}>{item}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-2 block text-sm font-medium text-slate-700">City / Location</label>
+                        <input value={location} onChange={(e) => setLocation(e.target.value)} disabled={!state} placeholder={state ? "Enter city, town or locality" : "Select a state first"} className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-amber-400 focus:bg-white disabled:cursor-not-allowed disabled:opacity-60" />
                       </div>
                     </div>
 
