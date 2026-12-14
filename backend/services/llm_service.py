@@ -44,7 +44,7 @@ def normalize_query_for_retrieval(user_message: str) -> str:
     """
     # English/ASCII questions are already suitable for the English embedding model.
     # Avoid an unnecessary paid/remote LLM call on the common path.
-    if user_message.isascii():
+    if user_message.isascii() and not _contains_romanized_indic_query(user_message):
         return user_message.strip()
 
     prompt = f"""Convert the user's question into a concise English search query for a company knowledge-base search engine.
@@ -72,6 +72,19 @@ User message:
     except Exception:
         # Keep chat available if language normalization is temporarily down.
         return user_message
+
+
+_ROMANIZED_INDIC_MARKERS = {
+    "ami", "amar", "apni", "tumi", "tomar", "koto", "koyjon", "kothay",
+    "kivabe", "ki", "ache", "hobe", "chai", "dekhao", "bolo", "kemon",
+    "mujhe", "kitne", "kaun", "kahan", "hai", "hain", "kya", "dikhao",
+    "batao", "karna", "chahiye", "mera", "meri", "aap", "kaise", "karo",
+}
+
+
+def _contains_romanized_indic_query(message: str) -> bool:
+    words = set(__import__("re").findall(r"[a-z]+", (message or "").lower()))
+    return bool(words & _ROMANIZED_INDIC_MARKERS)
 
 
 def localize_fixed_response(user_message: str, response_text: str) -> str:
