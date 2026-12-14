@@ -333,7 +333,7 @@ export default function LearningDashboardPage() {
             HERO
            ================================================== */}
 
-        <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-emerald-50/80 shadow-[0_12px_35px_rgba(15,23,42,0.055)]">
+        <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-brand-soft shadow-[0_12px_35px_rgba(15,23,42,0.055)]">
           <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full brand-glow blur-3xl" />
           <div className="relative grid gap-6 px-5 py-6 sm:px-7 lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:px-9 lg:py-7">
             <div>
@@ -1060,7 +1060,7 @@ export default function LearningDashboardPage() {
 
                   <Link
                     href="/assistant"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl brand-bg-soft0 px-6 py-3.5 font-bold text-slate-950 transition hover:bg-yellow-400"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl brand-bg px-6 py-3.5 font-bold brand-text-inverse transition brand-bg-hover"
                   >
                     Open AI Assistant
                     <ArrowRight size={18} />
