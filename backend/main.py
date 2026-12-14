@@ -2912,7 +2912,9 @@ async def register_user(
         password_hash=password_hash,
         role=data.role,
         company_id=data.company_id,
-        department_id=data.department_id
+        department_id=data.department_id,
+        state=(data.state or "").strip() or None,
+        location=(data.location or "").strip() or None,
     )
 
     try:
@@ -3234,6 +3236,8 @@ async def create_employee_profile(
     designation: str = Form(...),
     department_id: int = Form(...),
     department_head_id: int = Form(...),
+    state: str = Form(""),
+    location: str = Form(""),
     profile_photo: Optional[UploadFile] = File(None),
     current_user=Depends(get_current_user),
 ):
@@ -3540,6 +3544,8 @@ async def create_employee_profile(
             date_of_confirmation=confirmation,
             date_of_exit=exit_date,
             designation=designation,
+            state=state.strip() or None,
+            location=location.strip() or None,
         )
 
     except HTTPException:
@@ -3595,6 +3601,8 @@ async def create_company_admin_profile(
     date_of_confirmation: str = Form(""),
     date_of_exit: str = Form(""),
     designation: str = Form(...),
+    state: str = Form(""),
+    location: str = Form(""),
     profile_photo: Optional[UploadFile] = File(None),
     current_user=Depends(get_current_user),
 ):
@@ -3843,6 +3851,8 @@ async def create_company_admin_profile(
             date_of_confirmation=confirmation,
             date_of_exit=exit_date,
             designation=designation,
+            state=state.strip() or None,
+            location=location.strip() or None,
         )
 
     except HTTPException:
