@@ -338,11 +338,11 @@ export default function LearningPage() {
                         />
                       </div>
 
-                      <div className="p-6">
+                      <div className="p-5">
 
                         <div className="flex items-start justify-between gap-4">
 
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-yellow-50 text-yellow-700">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
                             <BookOpen size={22} />
                           </div>
 
@@ -356,7 +356,7 @@ export default function LearningPage() {
 
                         </div>
 
-                        <h3 className="mt-5 line-clamp-2 text-xl font-bold text-slate-950">
+                        <h3 className="mt-4 line-clamp-2 text-lg font-bold text-slate-950">
                           {course.title}
                         </h3>
 
@@ -364,7 +364,7 @@ export default function LearningPage() {
                           {course.description}
                         </p>
 
-                        <div className="mt-6">
+                        <div className="mt-5">
 
                           <div className="flex items-center justify-between text-sm">
                             <span className="font-medium text-slate-500">
@@ -378,7 +378,7 @@ export default function LearningPage() {
 
                           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
                             <div
-                              className="h-full rounded-full bg-yellow-500 transition-all"
+                              className="h-full rounded-full bg-emerald-600 transition-all"
                               style={{
                                 width: `${Math.min(
                                   100,
@@ -395,7 +395,7 @@ export default function LearningPage() {
 
                         </div>
 
-                        <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
+                        <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-5">
 
                           <span className="text-sm font-semibold text-slate-700">
                             {course.progress === 100
