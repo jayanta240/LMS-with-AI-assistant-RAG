@@ -99,68 +99,51 @@ export default function LearningPage() {
 
   return (
     <EmployeeLayout>
-      <div className="min-h-screen bg-slate-50">
+      
 
         {/* =====================================================
             HERO
            ===================================================== */}
 
-        <section className="border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-6 py-8 lg:px-10 lg:py-10">
-
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-
-              <div className="max-w-3xl">
-
-                <div
-                  className="mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold text-slate-700"
-                  style={{
-                    borderColor:
-                      "color-mix(in srgb, var(--brand-accent) 28%, #e2e8f0)",
-                    backgroundColor:
-                      "color-mix(in srgb, var(--brand-accent) 10%, white)",
-                  }}
-                >
-                  <Sparkles
-                    size={14}
-                    style={{
-                      color: "var(--brand-accent)",
-                    }}
-                  />
-                  Future-ready learning
+        <div className="min-h-full space-y-5 bg-transparent">
+          <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-emerald-50/80 shadow-[0_12px_35px_rgba(15,23,42,0.055)]">
+            <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-emerald-200/25 blur-3xl" />
+            <div className="relative flex flex-col gap-5 px-5 py-6 sm:px-7 lg:flex-row lg:items-center lg:justify-between lg:px-9 lg:py-7">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-emerald-800 shadow-sm">
+                  <Sparkles size={13} className="text-emerald-600" />
+                  YOUR LEARNING LIBRARY
                 </div>
-
-                <h1 className="text-4xl font-bold tracking-tight text-slate-950 lg:text-5xl">
-                  Welcome, {userName}
+                <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+                  My Courses
                 </h1>
-
-              </div>
-
-              <div className="hidden rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 lg:block">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Your Learning
-                </p>
-
-                <p className="mt-1 text-sm font-medium text-slate-700">
-                  Learn • Apply • Progress
+                <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-600">
+                  Welcome back, {userName}. Find your assigned courses, continue learning, and track every achievement.
                 </p>
               </div>
-
+              <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-white/90 bg-white/85 px-4 py-3 shadow-sm backdrop-blur-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                  <GraduationCap size={21} />
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Assigned to you</p>
+                  <p className="text-xl font-bold leading-tight text-slate-950">{courses.length} <span className="text-xs font-medium text-slate-500">courses</span></p>
+                </div>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
         {/* =====================================================
             STATS
            ===================================================== */}
 
-        <main className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
+        <main className="mx-auto max-w-7xl px-0 py-0">
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-50 text-yellow-700">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
                   <GraduationCap size={21} />
                 </div>
 
@@ -169,16 +152,16 @@ export default function LearningPage() {
                 </span>
               </div>
 
-              <p className="mt-5 text-sm text-slate-500">
+              <p className="mt-3 text-sm text-slate-500">
                 Total Courses
               </p>
 
-              <p className="mt-1 text-3xl font-bold text-slate-950">
+              <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
                 {courses.length}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                   <Clock3 size={21} />
@@ -189,16 +172,16 @@ export default function LearningPage() {
                 </span>
               </div>
 
-              <p className="mt-5 text-sm text-slate-500">
+              <p className="mt-3 text-sm text-slate-500">
                 In Progress
               </p>
 
-              <p className="mt-1 text-3xl font-bold text-slate-950">
+              <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
                 {inProgressCourses.length}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-700">
                   <CheckCircle2 size={21} />
@@ -209,16 +192,16 @@ export default function LearningPage() {
                 </span>
               </div>
 
-              <p className="mt-5 text-sm text-slate-500">
+              <p className="mt-3 text-sm text-slate-500">
                 Completed Courses
               </p>
 
-              <p className="mt-1 text-3xl font-bold text-slate-950">
+              <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
                 {completedCourses.length}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
                   <BookOpen size={21} />
@@ -229,11 +212,11 @@ export default function LearningPage() {
                 </span>
               </div>
 
-              <p className="mt-5 text-sm text-slate-500">
+              <p className="mt-3 text-sm text-slate-500">
                 Awaiting Start
               </p>
 
-              <p className="mt-1 text-3xl font-bold text-slate-950">
+              <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
                 {notStartedCourses.length}
               </p>
             </div>
@@ -244,16 +227,16 @@ export default function LearningPage() {
               COURSES
              =================================================== */}
 
-          <section className="mt-12">
+          <section className="mt-7">
 
-            <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-yellow-600">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">
                   Learning Programs
                 </p>
 
-                <h2 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
                   My Courses
                 </h2>
 
@@ -265,7 +248,7 @@ export default function LearningPage() {
                   onClick={() => setShowBookmarksOnly((value) => !value)}
                   className={`mt-4 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
                     showBookmarksOnly
-                      ? "border-yellow-300 bg-yellow-50 text-yellow-800"
+                      ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                       : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
                   aria-pressed={showBookmarksOnly}
@@ -318,7 +301,7 @@ export default function LearningPage() {
                   <p className="mt-1 text-sm text-slate-500">Bookmark a course to find it here quickly.</p>
                 </div>
               ) : (
-              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
 
                 {(showBookmarksOnly
                   ? courses.filter((course) => bookmarkedIds.includes(Number(course.id)))
@@ -327,7 +310,7 @@ export default function LearningPage() {
 
                   <article
                     key={course.id}
-                    className="group relative h-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg"
+                    className="group relative h-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg"
                   >
                     <button
                       type="button"
@@ -335,17 +318,17 @@ export default function LearningPage() {
                       disabled={bookmarkBusyId === Number(course.id)}
                       aria-label={bookmarkedIds.includes(Number(course.id)) ? "Remove bookmark" : "Bookmark course"}
                       aria-pressed={bookmarkedIds.includes(Number(course.id))}
-                      className="absolute right-4 top-5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-yellow-300 hover:text-yellow-700 disabled:cursor-wait disabled:opacity-60"
+                      className="absolute right-4 top-5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-wait disabled:opacity-60"
                     >
                       {bookmarkedIds.includes(Number(course.id))
-                        ? <BookmarkCheck size={19} className="text-yellow-600" />
+                        ? <BookmarkCheck size={19} className="text-emerald-700" />
                         : <Bookmark size={19} />}
                     </button>
                     <Link href={`/learning/${course.id}`} className="block h-full">
 
                       <div className="relative h-2 bg-slate-100">
                         <div
-                          className="h-full bg-yellow-500"
+                          className="h-full bg-emerald-600"
                           style={{
                             width: `${Math.min(
                               100,
@@ -445,7 +428,7 @@ export default function LearningPage() {
              =================================================== */}
 
           <section
-            className="mt-12 overflow-hidden rounded-3xl border p-8 text-white"
+            className="mt-8 overflow-hidden rounded-3xl border p-8 text-white"
             style={{
               borderColor:
                 "color-mix(in srgb, var(--brand-secondary) 28%, #e2e8f0)",
