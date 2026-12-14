@@ -8,7 +8,7 @@ import re
 from datetime import date, datetime
 
 from services.postgres_db import get_db_connection
-from services.llm_service import ask_llm
+from services.llm_service import ask_llm, localize_fixed_response
 
 TERMS = (
     "employee", "employees", "staff", "workforce", "headcount",
@@ -25,6 +25,20 @@ ACTIONS = {
     "employee_count", "employee_list", "employee_lookup", "department_summary",
     "department_head_lookup", "employees_without_department", "employees_joined_after",
 }
+
+
+
+_ROMANIZED_INDIC_MARKERS = {
+    "ami", "amar", "apni", "tumi", "tomar", "koto", "koyjon", "kothay",
+    "kivabe", "ki", "ache", "hobe", "chai", "dekhao", "bolo", "kemon",
+    "mujhe", "kitne", "kaun", "kahan", "hai", "hain", "kya", "dikhao",
+    "batao", "karna", "chahiye", "mera", "meri", "aap", "kaise", "karo",
+}
+
+
+def _contains_romanized_indic(question):
+    words = set(re.findall(r"[a-z]+", (question or "").lower()))
+    return bool(words & _ROMANIZED_INDIC_MARKERS)
 
 
 def _is_employee_question(question):
@@ -240,7 +254,11 @@ def answer_employee_data_question(question, normalized_question, company_id):
         data = _fetch_rows(company_id, plan)
         if isinstance(data, dict) and data.get("error"):
             return data["error"]
-        return _format_live_result(question, data, plan)
+        answer = _format_live_result(question, data, plan)
+        # Preserve Bengali/Hindi and Romanized Bengali/Hindi response behavior.
+        if not question.isascii() or _contains_romanized_indic(question):
+            answer = localize_fixed_response(question, answer)
+        return answer
     except Exception:
         # Never fall back to document RAG for a live employee-data question.
         return "I couldn't retrieve the employee records right now. Please try again in a moment."
