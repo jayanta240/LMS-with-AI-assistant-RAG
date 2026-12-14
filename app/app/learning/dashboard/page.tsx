@@ -430,7 +430,7 @@ export default function LearningDashboardPage() {
                 </div>
 
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:shadow-md">
 
                   <div className="flex items-center justify-between">
 
@@ -445,19 +445,19 @@ export default function LearningDashboardPage() {
                   </div>
 
 
-                  <p className="mt-5 text-sm text-slate-500">
+                  <p className="mt-3 text-sm text-slate-500">
                     In Progress
                   </p>
 
 
-                  <p className="mt-1 text-3xl font-bold text-slate-950">
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
                     {stats.inProgress}
                   </p>
 
                 </div>
 
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:shadow-md">
 
                   <div className="flex items-center justify-between">
 
@@ -472,19 +472,19 @@ export default function LearningDashboardPage() {
                   </div>
 
 
-                  <p className="mt-5 text-sm text-slate-500">
+                  <p className="mt-3 text-sm text-slate-500">
                     Completed Courses
                   </p>
 
 
-                  <p className="mt-1 text-3xl font-bold text-slate-950">
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
                     {stats.completed}
                   </p>
 
                 </div>
 
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:shadow-md">
 
                   <div className="flex items-center justify-between">
 
@@ -499,12 +499,12 @@ export default function LearningDashboardPage() {
                   </div>
 
 
-                  <p className="mt-5 text-sm text-slate-500">
+                  <p className="mt-3 text-sm text-slate-500">
                     Learning Progress
                   </p>
 
 
-                  <p className="mt-1 text-3xl font-bold text-slate-950">
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
                     {stats.overallProgress}%
                   </p>
 
