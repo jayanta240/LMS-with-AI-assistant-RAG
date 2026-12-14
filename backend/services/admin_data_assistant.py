@@ -184,7 +184,7 @@ def _format_live_result(question, data, plan):
         lines = ["**Employee count by department**"]
         for row in data:
             lines.append(f"- **{row.get('department') or 'Unassigned'}:** {row.get('employee_count', 0)}")
-        return "\\n".join(lines)
+        return "\n".join(lines)
 
     if action == "department_head_lookup":
         lines = ["**Department heads**"]
@@ -194,7 +194,7 @@ def _format_live_result(question, data, plan):
                 f"{row.get('name') or 'Name unavailable'}"
                 + (f" — {row['email']}" if row.get("email") else "")
             )
-        return "\\n".join(lines)
+        return "\n".join(lines)
 
     if action == "employees_without_department":
         lines = ["**Employees without a department**"]
@@ -225,7 +225,7 @@ def _format_live_result(question, data, plan):
         if row.get("department_head"):
             details.append(f"Department head: {row['department_head']}")
         lines.append("- " + " · ".join(details))
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 def answer_employee_data_question(question, normalized_question, company_id):
     """Answer employee data questions from live SQL; return None for unrelated questions."""
