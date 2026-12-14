@@ -886,11 +886,11 @@ export default function BrandingPage() {
 
 
                 <span
+                  className="rounded-full px-4 py-2 text-xs font-bold"
                   style={{
-                    backgroundColor:
-                      accentColor,
+                    backgroundColor: accentColor,
+                    color: "var(--brand-accent-text)",
                   }}
-                  className="rounded-full px-4 py-2 text-xs font-bold" style={{ backgroundColor: accentColor, color: "var(--brand-accent-text)" }}
                 >
                   Accent
                 </span>
