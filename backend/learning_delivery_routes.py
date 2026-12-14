@@ -71,6 +71,8 @@ class LearningDeliveryAgentCreate(BaseModel):
     name: str = Field(min_length=2, max_length=160)
     email: str = Field(min_length=5, max_length=254)
     password: str = Field(min_length=8, max_length=128)
+    state: Optional[str] = None
+    location: Optional[str] = None
 
 
 class RequirementCreate(BaseModel):
@@ -401,6 +403,8 @@ def create_learning_delivery_agent(payload: LearningDeliveryAgentCreate, user=De
         role="learning_delivery_agent",
         company_id=company_id,
         department_id=None,
+        state=(payload.state or "").strip() or None,
+        location=(payload.location or "").strip() or None,
     )
     with get_db_connection() as conn:
         with conn.cursor() as cur:
