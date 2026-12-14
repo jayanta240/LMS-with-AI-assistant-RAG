@@ -864,7 +864,7 @@ export default function BrandingPage() {
                   style={{
                     backgroundColor:
                       primaryColor,
-                    color: "#FFFFFF",
+                    color: "var(--brand-primary-text)",
                   }}
                   className="rounded-xl px-5 py-3 text-sm font-semibold shadow-sm"
                 >
@@ -877,7 +877,7 @@ export default function BrandingPage() {
                   style={{
                     backgroundColor:
                       secondaryColor,
-                    color: "#FFFFFF",
+                    color: "var(--brand-secondary-text)",
                   }}
                   className="rounded-xl px-5 py-3 text-sm font-semibold shadow-sm"
                 >
@@ -890,7 +890,7 @@ export default function BrandingPage() {
                     backgroundColor:
                       accentColor,
                   }}
-                  className="rounded-full px-4 py-2 text-xs font-bold text-slate-900"
+                  className="rounded-full px-4 py-2 text-xs font-bold" style={{ backgroundColor: accentColor, color: "var(--brand-accent-text)" }}
                 >
                   Accent
                 </span>
