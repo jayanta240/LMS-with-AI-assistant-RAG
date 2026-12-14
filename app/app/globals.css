@@ -110,7 +110,7 @@ body * {
 
 .user-msg {
   margin-left: auto;
-  background: linear-gradient(135deg,#2563eb,#60a5fa);
+  background: linear-gradient(135deg,var(--brand-primary),var(--brand-secondary));
 }
 
 .bot-msg {
@@ -142,7 +142,7 @@ body * {
 }
 
 .primary-btn {
-  background: linear-gradient(135deg,#2563eb,#3b82f6);
+  background: linear-gradient(135deg,var(--brand-primary),var(--brand-secondary));
   color: white;
 }
 
@@ -284,12 +284,12 @@ body * {
 }
 
 .active-tts {
-  background: #2563eb !important;
+  background: var(--brand-primary) !important;
 }
 
 .speaking-highlight {
-  border: 1px solid #60a5fa;
-  box-shadow: 0 0 0 1px #60a5fa;
+  border: 1px solid var(--brand-primary);
+  box-shadow: 0 0 0 1px var(--brand-primary);
 }
 .active-tts {
   background: #2563eb !important;
@@ -459,7 +459,7 @@ a:active {
 .lms-workspace-surface {
   background:
     radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--brand-primary, #2563eb) 7%, transparent), transparent 34rem),
-    radial-gradient(ellipse at 92% 8%, rgba(14, 165, 233, 0.045), transparent 30rem),
+    radial-gradient(ellipse at 92% 8%, color-mix(in srgb, var(--brand-secondary, #0f172a) 5%, transparent), transparent 30rem),
     linear-gradient(180deg, #f7f9fc 0%, #f1f5f9 100%);
 }
 
@@ -477,3 +477,17 @@ a:active {
     background-size: 100% 100%, 100% 100%, 100% 100%;
   }
 }
+
+
+/* Company-controlled palette utilities for learner and shared module surfaces. */
+.brand-bg { background-color: var(--brand-primary) !important; }
+.brand-bg-hover:hover { background-color: color-mix(in srgb, var(--brand-primary) 86%, #000) !important; }
+.brand-bg-soft { background-color: color-mix(in srgb, var(--brand-primary) 10%, white) !important; }
+.brand-text { color: var(--brand-primary) !important; }
+.brand-text-strong { color: color-mix(in srgb, var(--brand-primary) 78%, #111827) !important; }
+.brand-text-inverse { color: var(--brand-primary-text, #fff) !important; }
+.brand-border { border-color: color-mix(in srgb, var(--brand-primary) 30%, #e2e8f0) !important; }
+.brand-border-soft { border-color: color-mix(in srgb, var(--brand-primary) 18%, #e2e8f0) !important; }
+.brand-glow { background-color: color-mix(in srgb, var(--brand-primary) 15%, transparent) !important; }
+.border-t-brand { border-top-color: var(--brand-primary) !important; }
+.from-brand-soft { --tw-gradient-from: color-mix(in srgb, var(--brand-primary) 9%, white) var(--tw-gradient-from-position); --tw-gradient-to: rgb(255 255 255 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
