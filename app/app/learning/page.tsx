@@ -106,7 +106,7 @@ export default function LearningPage() {
            ===================================================== */}
 
         <div className="min-h-full space-y-5 bg-transparent">
-          <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-emerald-50/80 shadow-[0_12px_35px_rgba(15,23,42,0.055)]">
+          <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-brand-soft shadow-[0_12px_35px_rgba(15,23,42,0.055)]">
             <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full brand-glow blur-3xl" />
             <div className="relative flex flex-col gap-5 px-5 py-6 sm:px-7 lg:flex-row lg:items-center lg:justify-between lg:px-9 lg:py-7">
               <div>
@@ -248,7 +248,7 @@ export default function LearningPage() {
                   onClick={() => setShowBookmarksOnly((value) => !value)}
                   className={`mt-4 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
                     showBookmarksOnly
-                      ? "border-emerald-300 brand-bg-soft brand-text-strong"
+                      ? "brand-border brand-bg-soft brand-text-strong"
                       : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
                   aria-pressed={showBookmarksOnly}
