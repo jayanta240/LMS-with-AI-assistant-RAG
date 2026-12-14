@@ -113,6 +113,8 @@ class UserRegister(BaseModel):
     date_of_confirmation: Optional[str] = None
     date_of_exit: Optional[str] = None
     designation: Optional[str] = None
+    state: Optional[str] = None
+    location: Optional[str] = None
     company_name: Optional[str] = None
 
 
