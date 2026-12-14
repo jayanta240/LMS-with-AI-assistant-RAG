@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { INDIA_STATES_AND_UTS } from "@/lib/india-locations";
 import { getCurrentUser } from "@/lib/current-user";
 import { Activity, ArrowRight, FileUp, GraduationCap, RefreshCw, Search, ShieldCheck, UploadCloud, Workflow, X } from "lucide-react";
 
@@ -31,6 +32,8 @@ export default function LearningDeliveryPage() {
   const [agentName,setAgentName] = useState("");
   const [agentEmail,setAgentEmail] = useState("");
   const [agentPassword,setAgentPassword] = useState("");
+  const [agentState,setAgentState] = useState("");
+  const [agentLocation,setAgentLocation] = useState("");
   const [selected,setSelected] = useState<RequestItem|null>(null);
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
@@ -126,11 +129,11 @@ export default function LearningDeliveryPage() {
   const createAgent = async () => {
     setSaving(true);setError("");setSuccess("");
     try {
-      const res=await fetch(API+"/api/learning-delivery/agent",{method:"POST",headers:headers(),body:JSON.stringify({name:agentName,email:agentEmail,password:agentPassword})});
+      const res=await fetch(API+"/api/learning-delivery/agent",{method:"POST",headers:headers(),body:JSON.stringify({name:agentName,email:agentEmail,password:agentPassword,state:agentState,location:agentLocation})});
       const data=await res.json();
       if(!res.ok) throw new Error(data?.detail||"Could not create the Learning & Delivery Agent account.");
       setAgent({id:data.user_id,name:data.name,email:data.email});
-      setAgentName("");setAgentEmail("");setAgentPassword("");
+      setAgentName("");setAgentEmail("");setAgentPassword("");setAgentState("");setAgentLocation("");
       setSuccess("Learning & Delivery Agent account created. Share the login credentials securely with the agent.");
     } catch(e:any) { setError(e.message); }
     finally { setSaving(false); }
@@ -177,7 +180,7 @@ export default function LearningDeliveryPage() {
             </div> : <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="text-sm font-medium text-slate-700">Agent name<input value={agentName} onChange={e=>setAgentName(e.target.value)} placeholder="Full name" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"/></label>
               <label className="text-sm font-medium text-slate-700">Login email<input type="email" value={agentEmail} onChange={e=>setAgentEmail(e.target.value)} placeholder="agent@company.com" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"/></label>
-              <label className="text-sm font-medium text-slate-700 sm:col-span-2">Temporary password<input type="password" value={agentPassword} onChange={e=>setAgentPassword(e.target.value)} minLength={8} placeholder="At least 8 characters" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"/></label>
+              <label className="text-sm font-medium text-slate-700">State / Union Territory<select value={agentState} onChange={e=>{setAgentState(e.target.value);setAgentLocation("");}} className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="">Select state or Union Territory</option>{INDIA_STATES_AND_UTS.map(item=><option key={item} value={item}>{item}</option>)}</select></label><label className="text-sm font-medium text-slate-700">City / Location<input value={agentLocation} onChange={e=>setAgentLocation(e.target.value)} disabled={!agentState} placeholder={agentState?"Enter city, town or locality":"Select a state first"} className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm disabled:opacity-60"/></label><label className="text-sm font-medium text-slate-700 sm:col-span-2">Temporary password<input type="password" value={agentPassword} onChange={e=>setAgentPassword(e.target.value)} minLength={8} placeholder="At least 8 characters" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"/></label>
               <div className="sm:col-span-2"><button disabled={saving||agentName.trim().length<2||!agentEmail.includes("@")||agentPassword.length<8} onClick={()=>void createAgent()} className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{saving?"Creating account...":"Create Learning & Delivery Agent"}</button></div>
             </div>}
           </div>
