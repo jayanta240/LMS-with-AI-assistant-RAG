@@ -348,7 +348,7 @@ export default function Sidebar({
         className={`
           fixed inset-y-0 z-[70]
           flex h-dvh w-[252px] shrink-0 flex-col overflow-hidden
-          border-r border-slate-200/80 bg-white
+          lms-sidebar-surface border-r border-slate-200/80
           shadow-xl transition-[left] duration-200
           md:static md:shadow-none
         `}
