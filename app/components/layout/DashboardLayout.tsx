@@ -16,7 +16,7 @@ export default function DashboardLayout({
   const pathname = usePathname();
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-slate-50">
+    <div className="lms-workspace-surface flex h-dvh overflow-hidden">
 
       <Sidebar
         mobileOpen={mobileOpen}
