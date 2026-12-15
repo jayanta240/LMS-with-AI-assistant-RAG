@@ -149,6 +149,11 @@ const companyMenu: MenuItem[] = [
     icon: Bot,
   },
   {
+    name: "Admin Copilot",
+    href: "/dashboard/admin-copilot",
+    icon: Bot,
+  },
+  {
     name: "Settings",
     href: "/dashboard/settings",
     icon: Settings,
