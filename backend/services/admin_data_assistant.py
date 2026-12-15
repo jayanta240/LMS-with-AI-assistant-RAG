@@ -67,7 +67,7 @@ def _is_employee_question(question):
 
 def _make_plan(question):
     prompt = f"""Convert the administrator's question into one JSON query plan. Do not write SQL.
-Return JSON only with keys: action, department, employee_id, employee_name,
+Return JSON only with keys: action, department, state, location, employee_id, employee_name,
 joined_after, status, limit.
 Allowed actions:
 course_summary (count company courses grouped by status),
@@ -76,9 +76,9 @@ enrollment_summary (count enrollments for company courses),
 learning_progress_summary (summarize lesson completion for company courses),
 certificate_summary (count certificates for this company),
 recent_activity (show recent company audit events),
-employee_count (count employees, optional department/status filter),
-employee_list (list employees, optional department/status/name filter),
-employee_lookup (one employee by ID or name; use this for requests for details, information or a profile about a named person),
+employee_count (count employees, optional department/state/location/status filter),
+employee_list (list employees, optional department/state/location/status/name filter),
+employee_lookup (one employee by ID or name; use this for requests for details, information or a profile about a named person; optional state/location filter),
 department_summary (counts grouped by department),
 department_head_lookup (department heads, optional department),
 employees_without_department (employees with no department),
@@ -115,6 +115,8 @@ def _fetch_rows(company_id, plan):
     employee_name = _clean(plan.get("employee_name"))
     joined_after = _clean(plan.get("joined_after"), 10)
     status = _clean(plan.get("status"), 40)
+    state = _clean(plan.get("state"), 100)
+    location = _clean(plan.get("location"), 120)
     try:
         limit = max(1, min(int(plan.get("limit") or 20), 50))
     except (TypeError, ValueError):
@@ -145,6 +147,12 @@ def _fetch_rows(company_id, plan):
     if status:
         where.append("LOWER(COALESCE(u.employment_status, '')) = LOWER(%s)")
         params.append(status)
+    if state:
+        where.append("LOWER(COALESCE(u.state, '')) = LOWER(%s)")
+        params.append(state)
+    if location:
+        where.append("LOWER(COALESCE(u.location, '')) LIKE LOWER(%s)")
+        params.append(f"%{location}%")
     where_sql = " AND ".join(where)
 
     if action == "employee_count":
