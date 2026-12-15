@@ -8,8 +8,27 @@ from services.admin_data_assistant import answer_employee_data_question
 router = APIRouter(prefix="/api/admin-copilot", tags=["Admin Copilot"])
 
 
+class AdminCopilotMessage(BaseModel):
+    role: str
+    content: str = Field(min_length=1, max_length=2000)
+
+
 class AdminCopilotRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
+    history: list[AdminCopilotMessage] = Field(default_factory=list, max_length=12)
+
+
+def _build_conversation_context(history, question: str) -> str:
+    """Keep recent turns so short follow-ups retain their meaning."""
+    allowed = []
+    for item in history[-12:]:
+        if item.role not in {"user", "assistant"}:
+            continue
+        content = item.content.strip()
+        if content:
+            allowed.append(f"{item.role.upper()}: {content[:2000]}")
+    allowed.append(f"USER: {question}")
+    return "\n".join(allowed)
 
 
 _DATA_QUERY_CUES = (
@@ -34,7 +53,7 @@ def _is_live_data_question(question: str) -> bool:
     )
 
 
-def _admin_guide_prompt(question: str) -> str:
+def _admin_guide_prompt(question: str, conversation: str) -> str:
     return f"""
 You are Admin Copilot, a practical product guide for the authenticated Company Admin
 of this LMS. Explain how to use the existing LMS. You do not execute actions or modify records.
@@ -73,8 +92,17 @@ GUIDANCE:
 - Do not describe routes or pages outside the verified list as existing.
 - Be concise, friendly, and professional. Use Markdown where helpful.
 
-USER QUESTION:
+RECENT CONVERSATION (oldest to newest):
+{conversation}
+
+LATEST USER MESSAGE:
 {question}
+
+Treat the latest message as part of the conversation, not as a standalone request.
+Resolve references and short replies (yes/no, that person, them, more details, etc.)
+using the recent conversation. If the user confirms that a named person is an employee,
+continue with that person's employee record lookup when appropriate. If the confirmation
+does not identify what information they want, ask one focused follow-up question.
 """
 
 
@@ -91,20 +119,21 @@ def admin_copilot_chat(
         raise HTTPException(status_code=403, detail="Your account is not associated with a company.")
 
     question = request.message.strip()
+    conversation = _build_conversation_context(request.history, question)
     if not question:
         raise HTTPException(status_code=400, detail="Please enter a question.")
 
-    if _is_live_data_question(question):
+    if _is_live_data_question(conversation):
         answer = answer_employee_data_question(
             question=question,
-            normalized_question=question,
+            normalized_question=conversation,
             company_id=company_id,
         )
         if answer is not None:
             return {"answer": answer, "kind": "company_data"}
 
     try:
-        answer = ask_llm(_admin_guide_prompt(question))
+        answer = ask_llm(_admin_guide_prompt(question, conversation))
         if not answer or not answer.strip():
             raise RuntimeError("Empty response")
         return {"answer": answer.strip(), "kind": "lms_guide"}
