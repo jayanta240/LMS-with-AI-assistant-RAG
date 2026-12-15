@@ -62,6 +62,8 @@ type Employee = {
   company_id?: number;
   progress?: number;
   profile_photo_url?: string | null;
+  state?: string | null;
+  location?: string | null;
 };
 
 
@@ -261,6 +263,12 @@ export default function EmployeesPage() {
     useState("");
 
   const [departmentFilter, setDepartmentFilter] =
+    useState("");
+
+  const [stateFilter, setStateFilter] =
+    useState("");
+
+  const [locationFilter, setLocationFilter] =
     useState("");
 
   const [loading, setLoading] =
@@ -775,10 +783,19 @@ export default function EmployeesPage() {
             ) ===
               departmentFilter;
 
+          const matchesState =
+            !stateFilter ||
+            (user.state || "").trim().toLowerCase() === stateFilter.toLowerCase();
+
+          const matchesLocation =
+            !locationFilter ||
+            (user.location || "").trim().toLowerCase() === locationFilter.toLowerCase();
 
           return (
             matchesSearch &&
-            matchesDepartment
+            matchesDepartment &&
+            matchesState &&
+            matchesLocation
           );
 
         }
@@ -788,6 +805,8 @@ export default function EmployeesPage() {
       users,
       search,
       departmentFilter,
+      stateFilter,
+      locationFilter,
     ]);
 
 
@@ -1651,6 +1670,37 @@ export default function EmployeesPage() {
 
             </select>
 
+
+            <select
+              value={stateFilter}
+              onChange={(e) => {
+                setStateFilter(e.target.value);
+                setLocationFilter("");
+              }}
+              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-600 outline-none focus:border-amber-400"
+              aria-label="Filter employees by state"
+            >
+              <option value="">All States / UTs</option>
+              {INDIA_STATES_AND_UTS.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+
+            <select
+              value={locationFilter}
+              onChange={(e) => setLocationFilter(e.target.value)}
+              disabled={!stateFilter}
+              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-600 outline-none focus:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+              aria-label="Filter employees by city or location"
+            >
+              <option value="">All Cities / Locations</option>
+              {[...new Set(users
+                .filter((user) => !stateFilter || (user.state || "").trim().toLowerCase() === stateFilter.toLowerCase())
+                .map((user) => (user.location || "").trim())
+                .filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b))
+                .map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
 
             <span className="flex items-center justify-center rounded-xl bg-slate-50 px-4 text-sm text-slate-500">
 
