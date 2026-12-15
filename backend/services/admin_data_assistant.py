@@ -69,7 +69,7 @@ def _is_employee_question(question):
 def _make_plan(question):
     # Direct named-person requests should go straight to the employee directory.
     lookup_patterns = (
-        r"\b(?:details?|information|info)\s+(?:of|about|for)\s+([A-Za-z][A-Za-z .'-]{0,79}?)(?:[?.!,]|$)",
+        r"\b(?:details?|information|info)\s+(?:of|about|for)\s+([A-Za-z][A-Za-z .'-]{0,79}?)(?:[\\n?.!,]|$)",
         r"\b(?:tell me about|profile of)\s+([A-Za-z][A-Za-z .'-]{0,79}?)(?:[?.!,]|$)",
     )
     for pattern in lookup_patterns:
