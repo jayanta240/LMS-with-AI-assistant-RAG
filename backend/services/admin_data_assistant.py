@@ -205,7 +205,8 @@ def _fetch_rows(company_id, plan):
         sql = f"""SELECT u.employee_id, u.name, u.email, u.designation,
                          u.employment_status, u.employment_type,
                          u.date_of_joining, u.date_of_confirmation,
-                         d.department_name, head.name AS department_head
+                         d.department_name, head.name AS department_head,
+                         u.state, u.location
                   FROM users u LEFT JOIN departments d ON d.id = u.department_id
                   LEFT JOIN users head ON head.id = u.department_head_id
                   WHERE {' AND '.join(where)}
@@ -295,6 +296,10 @@ def _format_live_result(question, data, plan):
             details.append(f"Joined: {row['date_of_joining']}")
         if row.get("department_head"):
             details.append(f"Department head: {row['department_head']}")
+        if row.get("state"):
+            details.append(f"State: {row['state']}")
+        if row.get("location"):
+            details.append(f"City/Location: {row['location']}")
         lines.append("- " + " · ".join(details))
     return "\n".join(lines)
 
