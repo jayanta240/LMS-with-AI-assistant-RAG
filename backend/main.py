@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 from services.auth_dependency import get_current_user
 from report_routes import router as report_router
 from audit_routes import router as audit_router
+from admin_copilot_routes import router as admin_copilot_router
 from services.audit_service import audit_request_middleware, init_audit_db, record_audit_event
 from bulk_registration_routes import router as bulk_registration_router
 from scorm_routes import router as scorm_router, init_scorm_db
@@ -193,6 +194,7 @@ app = FastAPI()
 app.middleware("http")(audit_request_middleware)
 app.include_router(report_router)
 app.include_router(audit_router)
+app.include_router(admin_copilot_router)
 app.include_router(bulk_registration_router)
 app.include_router(scorm_router)
 app.include_router(bookmark_router)
