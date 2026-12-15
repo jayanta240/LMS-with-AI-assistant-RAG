@@ -39,7 +39,8 @@ export default function AdminCopilotPage() {
     const question = value.trim();
     if (!question || sending) return;
     setInput("");
-    setMessages((current) => [...current, { role: "user", content: question }]);
+    const conversation = [...messages, { role: "user" as const, content: question }].slice(-12);
+    setMessages(conversation);
     setSending(true);
     try {
       const token = localStorage.getItem("token");
@@ -47,7 +48,7 @@ export default function AdminCopilotPage() {
       const response = await fetch(`${base}/api/admin-copilot/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ message: question }),
+        body: JSON.stringify({ message: question, history: conversation }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.detail || "Unable to get a response.");
