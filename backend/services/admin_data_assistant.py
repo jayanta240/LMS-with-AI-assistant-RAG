@@ -53,9 +53,10 @@ def _is_employee_question(question):
     # Route natural-language person lookups (e.g. "give me details about Debdeep")
     # to the authenticated company's employee directory instead of document RAG.
     person_lookup_cues = (
-        "details about", "detail about", "information about", "tell me about",
-        "give me details", "show me details", "profile of", "who is",
-        "find employee", "look up",
+        "details about", "detail about", "details of", "detail of",
+        "information about", "information of", "info about", "info of",
+        "tell me about", "give me details", "show me details", "profile of",
+        "who is", "find employee", "look up",
     )
     if any(cue in value for cue in person_lookup_cues):
         return True
@@ -66,6 +67,23 @@ def _is_employee_question(question):
 
 
 def _make_plan(question):
+    # Direct named-person requests should go straight to the employee directory.
+    lookup_patterns = (
+        r"\b(?:details?|information|info)\s+(?:of|about|for)\s+([A-Za-z][A-Za-z .'-]{0,79}?)(?:[?.!,]|$)",
+        r"\b(?:tell me about|profile of)\s+([A-Za-z][A-Za-z .'-]{0,79}?)(?:[?.!,]|$)",
+    )
+    for pattern in lookup_patterns:
+        match = re.search(pattern, question or "", re.IGNORECASE)
+        if match:
+            name = re.sub(r"\s+", " ", match.group(1)).strip(" .'-")
+            if name:
+                return {
+                    "action": "employee_lookup", "employee_name": name,
+                    "employee_id": None, "department": None, "state": None,
+                    "location": None, "joined_after": None, "status": None,
+                    "limit": 1,
+                }
+
     prompt = f"""Convert the administrator's question into one JSON query plan. Do not write SQL.
 Return JSON only with keys: action, department, state, location, employee_id, employee_name,
 joined_after, status, limit.
