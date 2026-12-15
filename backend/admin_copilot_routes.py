@@ -1,3 +1,4 @@
+import re
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
@@ -49,8 +50,8 @@ def _is_live_data_question(question: str) -> bool:
     value = question.lower()
     # A confirmation can complete a prior employee-identification question.
     confirmed_employee_context = bool(
-        re.search(r"\\bis\\s+[\\w .'-]+\\s+an?\\s+employee\\b", value)
-        and re.search(r"\\buser:\\s*(yes|yeah|yep|correct|হ্যাঁ|हाँ)\\b", value)
+        re.search(r"\bis\s+[\w .'-]+\s+an?\s+employee\b", value)
+        and re.search(r"\buser:\s*(yes|yeah|yep|correct|হ্যাঁ|हाँ)\b", value)
     )
     return confirmed_employee_context or (
         any(term in value for term in _DATA_TERMS) and (
