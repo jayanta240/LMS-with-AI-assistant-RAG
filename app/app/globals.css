@@ -499,7 +499,7 @@ a:active {
 .bg-slate-900 {
   background-color: var(--brand-secondary, #0f172a) !important;
 }
-.hover\\:bg-slate-700:hover {
+.hover\:bg-slate-700:hover {
   background-color: color-mix(in srgb, var(--brand-secondary, #0f172a) 84%, white) !important;
 }
 .text-slate-900 {
