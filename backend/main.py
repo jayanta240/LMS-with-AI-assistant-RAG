@@ -20,6 +20,7 @@ from services.certificate_template_service import (
     get_company_certificate_template,
     save_company_certificate_template,
     delete_company_certificate_template,
+    set_company_certificate_template_active,
 )
 import asyncio
 import json
@@ -4623,7 +4624,7 @@ async def review_certificate_approval_request(
                 active_certificate_template = get_company_certificate_template(company_id)
                 pdf_url = generate_certificate_pdf(certificate={
                     **certificate,
-                    "template_pdf_url": active_certificate_template.get("pdf_url") if active_certificate_template else "",
+                    "template_pdf_url": active_certificate_template.get("pdf_url") if active_certificate_template and active_certificate_template.get("is_active", True) else "",
                     "user_name": user[1] or "Learner",
                     "course_title": course_title,
                     "company_name": company_name,
@@ -4758,6 +4759,28 @@ async def upload_company_certificate_template(template_file: UploadFile = File(.
     except Exception:
         logging.getLogger(__name__).exception("Company certificate template upload failed")
         raise HTTPException(status_code=500, detail="Could not upload certificate template. Please try again.")
+
+@app.put("/api/company/certificate-template/selection")
+async def select_company_certificate_template(payload: dict, current_user=Depends(get_current_user)):
+    if current_user.get("role") != "company_admin":
+        raise HTTPException(status_code=403, detail="Only Company Admin can change certificate generation settings.")
+    company_id = current_user.get("company_id")
+    if company_id is None:
+        raise HTTPException(status_code=400, detail="Company ID not available.")
+    mode = payload.get("mode")
+    if mode not in {"default", "uploaded"}:
+        raise HTTPException(status_code=422, detail="Choose either the default or uploaded certificate template.")
+    if mode == "uploaded":
+        template = get_company_certificate_template(company_id)
+        if not template:
+            raise HTTPException(status_code=400, detail="Upload a company certificate template before selecting it.")
+        set_company_certificate_template_active(company_id, True)
+    else:
+        set_company_certificate_template_active(company_id, False)
+    selected = get_company_certificate_template(company_id)
+    record_audit_event(actor_user_id=current_user.get("user_id"), actor_email=current_user.get("email"), actor_role=current_user.get("role"), company_id=company_id, department_id=current_user.get("department_id"), action="certificate_template_mode_changed", resource="certificate_template", resource_id=str(company_id), method="PUT", endpoint="/api/company/certificate-template/selection", status_code=200)
+    return {"success": True, "mode": "uploaded" if selected and selected.get("is_active") else "default", "template": selected}
+
 
 @app.delete("/api/company/certificate-template")
 async def remove_company_certificate_template(current_user=Depends(get_current_user)):
