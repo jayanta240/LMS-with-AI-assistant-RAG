@@ -491,3 +491,32 @@ a:active {
 .brand-glow { background-color: color-mix(in srgb, var(--brand-primary) 15%, transparent) !important; }
 .border-t-brand { border-top-color: var(--brand-primary) !important; }
 .from-brand-soft { --tw-gradient-from: color-mix(in srgb, var(--brand-primary) 9%, white) var(--tw-gradient-from-position); --tw-gradient-to: rgb(255 255 255 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+
+
+/* Company secondary branding must drive the shared dark button surfaces.
+   Several existing modules use Tailwind slate utilities; map those utilities
+   to the live company palette instead of leaving buttons permanently black. */
+.bg-slate-900 {
+  background-color: var(--brand-secondary, #0f172a) !important;
+}
+.hover\\:bg-slate-700:hover {
+  background-color: color-mix(in srgb, var(--brand-secondary, #0f172a) 84%, white) !important;
+}
+.text-slate-900 {
+  color: var(--brand-secondary, #0f172a);
+}
+.border-slate-900 {
+  border-color: var(--brand-secondary, #0f172a);
+}
+
+/* Shared typography contract for every LMS surface and interactive control. */
+html,
+body,
+body *,
+button,
+input,
+textarea,
+select,
+option {
+  font-family: var(--font-geist-sans), "Geist", ui-sans-serif, system-ui, sans-serif !important;
+}
