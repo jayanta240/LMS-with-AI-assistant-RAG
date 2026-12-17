@@ -10,7 +10,7 @@ const ACCEPTED = ".pdf,.png,.jpg,.jpeg,.webp,.svg,.doc,.docx,.odt,.rtf,.ppt,.ppt
 const FORMAT_HELP = "PDF, PNG, JPG, JPEG, WEBP, SVG, DOC, DOCX, ODT, RTF, PPT, PPTX and ODP · Max 20 MB";
 
 type Tab = "template" | "expiry";
-type Template = { original_url: string; pdf_url: string; original_filename: string; file_extension: string; file_size: number; updated_at: string | null };
+type Template = { original_url: string; pdf_url: string; original_filename: string; file_extension: string; file_size: number; updated_at: string | null; is_active?: boolean };
 
 export default function CertificateManagementSettingsPage() {
   const [tab, setTab] = useState<Tab>("template");
@@ -21,6 +21,7 @@ export default function CertificateManagementSettingsPage() {
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [template, setTemplate] = useState<Template | null>(null);
+  const [templateMode, setTemplateMode] = useState<"default" | "uploaded">("default");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -47,6 +48,7 @@ export default function CertificateManagementSettingsPage() {
       else if ([180, 365, 730].includes(days)) setValidity(String(days));
       else { setValidity("custom"); setCustomDays(String(days)); }
       setTemplate(templateData?.template || null);
+      setTemplateMode(templateData?.template?.is_active ? "uploaded" : "default");
     } catch (err: any) {
       setError(err?.message || "Could not load certificate settings.");
     } finally {
@@ -69,11 +71,39 @@ export default function CertificateManagementSettingsPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data?.detail || "Template upload failed.");
       setTemplate(data.template);
-      setMessage("Certificate template uploaded and activated. Newly issued certificates will use this design.");
+      setTemplateMode("uploaded");
+      setMessage("Certificate template uploaded and selected. Newly issued certificates will use this design.");
     } catch (err: any) {
       setError(err?.message || "Could not upload certificate template.");
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function saveTemplateMode(mode: "default" | "uploaded") {
+    if (mode === "uploaded" && !template) {
+      setError("Upload a company template before selecting this option.");
+      return;
+    }
+    setSaving(true); setMessage(""); setError("");
+    try {
+      const headers = await apiHeaders();
+      const response = await fetch(`${BASE}/api/company/certificate-template/selection`, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ mode }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.detail || "Could not update certificate generation option.");
+      setTemplate(data.template || template);
+      setTemplateMode(data.mode === "uploaded" ? "uploaded" : "default");
+      setMessage(mode === "default"
+        ? "The original automatic LMS certificate format is selected. Your uploaded template is kept for later."
+        : "Your uploaded company certificate template is selected for newly generated certificates.");
+    } catch (err: any) {
+      setError(err?.message || "Could not update certificate generation option.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -86,6 +116,7 @@ export default function CertificateManagementSettingsPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data?.detail || "Could not remove template.");
       setTemplate(null);
+      setTemplateMode("default");
       setMessage("Company template removed. The default LMS certificate design is active.");
     } catch (err: any) { setError(err?.message || "Could not remove template."); }
     finally { setRemoving(false); }
@@ -128,9 +159,20 @@ export default function CertificateManagementSettingsPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: "color-mix(in srgb, var(--brand-primary) 10%, white)", color: "var(--brand-primary)" }}><Palette size={21} /></div>
-                <div><h2 className="font-semibold text-slate-900">Company certificate template</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Upload your own certificate design. The LMS converts supported files into a print-ready PDF and places employee and course details on it when certificates are issued.</p></div>
+                <div><h2 className="font-semibold text-slate-900">Company certificate template</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Choose the original automatic LMS certificate design or upload your company’s own template. The selected design is used for newly generated certificates.</p></div>
               </div>
               {template && <span className="inline-flex h-fit items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"><Check size={13} /> Active company template</span>}
+            </div>
+
+            <div className="mt-6 grid gap-3 md:grid-cols-2">
+              <button type="button" onClick={() => void saveTemplateMode("default")} disabled={saving} className={`rounded-xl border-2 p-4 text-left transition ${templateMode === "default" ? "border-[var(--brand-primary)] bg-[color-mix(in_srgb,var(--brand-primary)_7%,white)]" : "border-slate-200 bg-white hover:border-slate-300"}`}>
+                <span className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-slate-900">Use previous LMS format</span>{templateMode === "default" && <Check size={17} style={{ color: "var(--brand-primary)" }} />}</span>
+                <span className="mt-2 block text-xs leading-5 text-slate-500">Keep using the certificate design the LMS automatically generates. No upload required.</span>
+              </button>
+              <button type="button" onClick={() => void saveTemplateMode("uploaded")} disabled={saving || !template} className={`rounded-xl border-2 p-4 text-left transition ${templateMode === "uploaded" ? "border-[var(--brand-primary)] bg-[color-mix(in_srgb,var(--brand-primary)_7%,white)]" : "border-slate-200 bg-white hover:border-slate-300"} disabled:cursor-not-allowed disabled:opacity-60`}>
+                <span className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-slate-900">Use uploaded company template</span>{templateMode === "uploaded" && <Check size={17} style={{ color: "var(--brand-primary)" }} />}</span>
+                <span className="mt-2 block text-xs leading-5 text-slate-500">{template ? "Generate certificates using your uploaded design." : "Upload a template below to enable this option."}</span>
+              </button>
             </div>
 
             <div className="mt-6 grid gap-5 lg:grid-cols-[1.35fr_1fr]">
