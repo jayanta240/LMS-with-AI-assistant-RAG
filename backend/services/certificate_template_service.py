@@ -43,9 +43,15 @@ def ensure_certificate_template_table():
                     file_extension TEXT NOT NULL,
                     file_size BIGINT NOT NULL,
                     updated_by INTEGER,
-                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    is_active BOOLEAN NOT NULL DEFAULT TRUE
                 )
             """)
+
+
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("ALTER TABLE company_certificate_templates ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE")
 
 
 def get_company_certificate_template(company_id):
@@ -53,7 +59,7 @@ def get_company_certificate_template(company_id):
         with conn.cursor() as cursor:
             cursor.execute("""
                 SELECT company_id, original_url, pdf_url, original_filename,
-                       file_extension, file_size, updated_at
+                       file_extension, file_size, updated_at, is_active
                 FROM company_certificate_templates
                 WHERE company_id = %s
             """, (company_id,))
@@ -65,7 +71,15 @@ def get_company_certificate_template(company_id):
         "original_filename": row[3], "file_extension": row[4],
         "file_size": row[5],
         "updated_at": row[6].isoformat() if row[6] else None,
+        "is_active": bool(row[7]),
     }
+
+
+def set_company_certificate_template_active(company_id, is_active):
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("UPDATE company_certificate_templates SET is_active = %s, updated_at = CURRENT_TIMESTAMP WHERE company_id = %s", (bool(is_active), company_id))
+            return cursor.rowcount > 0
 
 
 def _convert_to_pdf(contents, filename):
