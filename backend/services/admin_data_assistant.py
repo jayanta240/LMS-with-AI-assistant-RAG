@@ -299,26 +299,25 @@ def _format_live_result(question, data, plan):
         name = row.get("name") or "Name unavailable"
         employee_id = row.get("employee_id")
         department = row.get("department_name")
-        details = [f"**{name}**"]
+        lines.append(f"\n### {name}")
         if employee_id:
-            details.append(f"ID: {employee_id}")
+            lines.append(f"- **Employee ID:** {employee_id}")
         if department:
-            details.append(f"Department: {department}")
+            lines.append(f"- **Department:** {department}")
         if row.get("designation"):
-            details.append(f"Designation: {row['designation']}")
+            lines.append(f"- **Designation:** {row['designation']}")
         if row.get("employment_status"):
-            details.append(f"Status: {row['employment_status']}")
+            lines.append(f"- **Employment status:** {row['employment_status']}")
         if row.get("email"):
-            details.append(f"Email: {row['email']}")
+            lines.append(f"- **Email:** {row['email']}")
         if row.get("date_of_joining"):
-            details.append(f"Joined: {row['date_of_joining']}")
+            lines.append(f"- **Date of joining:** {row['date_of_joining']}")
         if row.get("department_head"):
-            details.append(f"Department head: {row['department_head']}")
+            lines.append(f"- **Department head:** {row['department_head']}")
         if row.get("state"):
-            details.append(f"State: {row['state']}")
+            lines.append(f"- **State:** {row['state']}")
         if row.get("location"):
-            details.append(f"City/Location: {row['location']}")
-        lines.append("- " + " · ".join(details))
+            lines.append(f"- **City / Location:** {row['location']}")
     return "\n".join(lines)
 
 def answer_employee_data_question(question, normalized_question, company_id):
