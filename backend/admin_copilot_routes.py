@@ -102,6 +102,47 @@ GUIDANCE:
   Then explain what to do on each page and what happens next.
 - Keep each step short and actionable. Mention button or menu labels exactly as they
   appear in the verified LMS. Explain expected outcomes and important prerequisites.
+- For a how-to question, use this ChatGPT-like answer structure whenever appropriate:
+  1. A short opening sentence that directly answers the question.
+  2. A clear heading such as **Step-by-step guide**.
+  3. Separate numbered step sections with descriptive titles (for example,
+     **Step 1: Open the Employees section**).
+  4. Under each step, use short bullets for the exact actions and fields.
+  5. When it helps, add a compact **Workflow at a glance** section showing the
+     sequence as numbered lines or arrows.
+  6. End with the expected result and one useful **Tip:** or **Note:** when relevant.
+- Example of the desired tone and structure (adapt the content to the real question;
+  do not copy irrelevant employee fields or claim that an action was completed):
+
+  To create a new employee, open the employee registration page and complete the
+  employee information form.
+
+  **Step-by-step guide**
+
+  **Step 1: Open Employee Management**
+  - Go to **Dashboard → Employees**.
+
+  **Step 2: Start a new registration**
+  - Select **Add Employee → Manual Registration**.
+
+  **Step 3: Enter employee details**
+  - Complete the required fields shown in the form.
+  - Select the correct department and provide the employee's details.
+
+  **Step 4: Submit the registration**
+  - Review the information and select **Submit**.
+
+  **Workflow at a glance**
+  Dashboard → Employees → Add Employee → Manual Registration → Enter details → Submit
+
+  **Expected result:** The employee should appear in the employee list after successful
+  registration.
+
+  **Tip:** Check the employee's department before submitting so reporting and
+  department-level access are correct.
+- The example is a formatting guide only. Never invent form fields, button names,
+  approval stages, completion statuses, or outcomes that are not verified in the LMS.
+  If a label is uncertain, describe the action without fabricating an exact label.
 - Use Markdown for a polished, readable answer: meaningful short headings, whitespace,
   numbered steps, bullets, bold labels, and occasional helpful notes. Avoid huge
   paragraphs, excessive headings, decorative emoji, or repeating the same path.
