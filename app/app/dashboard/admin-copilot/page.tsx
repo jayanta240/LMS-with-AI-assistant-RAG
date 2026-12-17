@@ -99,8 +99,12 @@ export default function AdminCopilotPage() {
               {messages.map((message, index) => (
                 <div key={index} className={`flex gap-3 ${message.role === "user" ? "justify-end" : "justify-start"}`}>
                   {message.role === "assistant" && <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white"><Bot size={17} /></div>}
-                  <div className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-7 sm:max-w-[80%] ${message.role === "user" ? "bg-slate-900 text-white" : "border border-slate-200 bg-white text-slate-700 shadow-sm"}`}>
-                    {message.role === "assistant" ? <div className="prose prose-sm max-w-none prose-headings:text-slate-900 prose-p:text-slate-700 prose-li:text-slate-700 prose-strong:text-slate-900"><ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown></div> : <p className="whitespace-pre-wrap">{message.content}</p>}
+                  <div className={`max-w-[92%] rounded-2xl px-4 py-3.5 text-sm leading-7 sm:max-w-[84%] ${message.role === "user" ? "bg-slate-900 text-white shadow-sm" : "border border-slate-200/90 bg-white text-slate-700 shadow-[0_4px_18px_rgba(15,23,42,0.05)] sm:px-5 sm:py-4"}`}>
+                    {message.role === "assistant" ? (
+                      <div className="prose prose-sm max-w-none prose-headings:mb-2 prose-headings:mt-5 prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-slate-900 prose-h1:text-lg prose-h2:text-base prose-h3:text-sm prose-p:my-2.5 prose-p:leading-7 prose-p:text-slate-700 prose-ol:my-3 prose-ol:space-y-2 prose-ol:pl-5 prose-ul:my-3 prose-ul:space-y-1.5 prose-ul:pl-5 prose-li:my-0 prose-li:leading-7 prose-li:text-slate-700 prose-strong:font-semibold prose-strong:text-slate-900 prose-a:font-medium prose-a:text-blue-700 prose-a:underline prose-a:underline-offset-2 prose-blockquote:my-3 prose-blockquote:rounded-r-lg prose-blockquote:border-l-2 prose-blockquote:border-amber-400 prose-blockquote:bg-amber-50/70 prose-blockquote:px-4 prose-blockquote:py-2 prose-blockquote:text-slate-700 prose-hr:my-4 prose-table:my-3 prose-th:bg-slate-50 prose-th:px-3 prose-th:py-2 prose-td:px-3 prose-td:py-2">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
+                      </div>
+                    ) : <p className="whitespace-pre-wrap leading-6">{message.content}</p>}
                   </div>
                   {message.role === "user" && <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800"><UserRound size={17} /></div>}
                 </div>
