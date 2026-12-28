@@ -4620,11 +4620,22 @@ async def review_certificate_approval_request(
                 secondary_color=branding.get("secondary_color") or "#0F172A",
                 accent_color=branding.get("accent_color") or "#F59E0B",
             )
+            # Template selection is optional. If no uploaded template exists (or the
+            # template settings cannot be read), keep the original LMS PDF design.
+            template_pdf_url = ""
             try:
                 active_certificate_template = get_company_certificate_template(company_id)
+                if active_certificate_template and active_certificate_template.get("is_active", True):
+                    template_pdf_url = active_certificate_template.get("pdf_url") or ""
+            except Exception:
+                logging.getLogger(__name__).exception(
+                    "Could not read optional certificate template; using the default LMS design"
+                )
+
+            try:
                 pdf_url = generate_certificate_pdf(certificate={
                     **certificate,
-                    "template_pdf_url": active_certificate_template.get("pdf_url") if active_certificate_template and active_certificate_template.get("is_active", True) else "",
+                    "template_pdf_url": template_pdf_url,
                     "user_name": user[1] or "Learner",
                     "course_title": course_title,
                     "company_name": company_name,
@@ -4634,15 +4645,22 @@ async def review_certificate_approval_request(
                     "accent_color": branding.get("accent_color") or "#F59E0B",
                 })
                 update_certificate_pdf_url(certificate["id"], pdf_url)
-                notification_settings = get_notification_settings(company_id)
-                if notification_settings["certificate_email"]:
-                    from services.email_service import send_certificate_email
-                    background_tasks.add_task(
-                        send_certificate_email, user[2], user[1] or "Learner",
-                        course_title, pdf_url, certificate.get("certificate_number", ""), company_name,
-                    )
-            except Exception:
-                logging.getLogger(__name__).exception("Certificate PDF generation failed after final approval")
+            except Exception as exc:
+                logging.getLogger(__name__).exception(
+                    "Certificate PDF generation failed after final approval"
+                )
+                raise HTTPException(
+                    status_code=500,
+                    detail="The certificate record was created, but its PDF could not be generated. Please retry after checking the certificate storage configuration.",
+                ) from exc
+
+            notification_settings = get_notification_settings(company_id)
+            if notification_settings["certificate_email"]:
+                from services.email_service import send_certificate_email
+                background_tasks.add_task(
+                    send_certificate_email, user[2], user[1] or "Learner",
+                    course_title, pdf_url, certificate.get("certificate_number", ""), company_name,
+                )
             create_notification(
                 user_id=employee_id, company_id=company_id,
                 title="Certificate approved and issued",
