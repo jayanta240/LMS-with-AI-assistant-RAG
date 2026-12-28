@@ -28,6 +28,10 @@ COPY requirements.txt .
 
 RUN pip install --upgrade pip setuptools wheel
 
+# gTTS is used only through its Python TTS class (not its CLI). Its package metadata
+# pins Click below the version required by the secure Hugging Face Hub stack.
+RUN pip install --no-deps gTTS==2.5.4
+
 # PyTorch CPU wheel + remaining requirements
 RUN pip install \
         --extra-index-url https://download.pytorch.org/whl/cpu \
