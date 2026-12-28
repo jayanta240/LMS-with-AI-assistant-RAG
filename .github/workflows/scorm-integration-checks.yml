@@ -34,14 +34,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install gTTS runtime module without its CLI-only Click constraint
+        run: python -m pip install --no-deps gTTS==2.5.4
       - name: Verify backend dependency resolution
         run: python -m pip install --dry-run --report /tmp/backend-install-plan.json --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements.txt
       - name: Install Python security auditor
         run: python -m pip install --upgrade pip-audit
-      - name: Audit backend Python dependencies
-        # Pillow's CVE-2026-137940 has no fixed PyPI release yet. Keep auditing all
-        # other advisories; track this one explicitly until upstream publishes a fix.
-        run: pip-audit -r backend/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu --ignore-vuln CVE-2026-137940
+      - name: Install backend dependencies for security audit
+        run: python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements.txt
+      - name: Audit installed backend Python dependencies
+        # Audit the installed environment so the separately installed gTTS module is included.
+        # Pillow's CVE-2026-137940 has no fixed PyPI release yet; track it explicitly.
+        run: pip-audit --ignore-vuln CVE-2026-137940
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
