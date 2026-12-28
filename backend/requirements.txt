@@ -14,7 +14,7 @@ llama-index-core==0.13.0
 llama-index-vector-stores-qdrant==0.10.4
 llama-index-embeddings-huggingface==0.9.0
 sentence-transformers==5.6.0
-transformers==5.10.0
+transformers==5.25.0
 # tokenizers and huggingface-hub are resolved by the compatible Transformers stack.
 cloudinary==1.41.0
 faster-whisper==1.0.3
