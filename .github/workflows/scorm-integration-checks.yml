@@ -39,7 +39,9 @@ jobs:
       - name: Install Python security auditor
         run: python -m pip install --upgrade pip-audit
       - name: Audit backend Python dependencies
-        run: pip-audit -r backend/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+        # Pillow's CVE-2026-137940 has no fixed PyPI release yet. Keep auditing all
+        # other advisories; track this one explicitly until upstream publishes a fix.
+        run: pip-audit -r backend/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu --ignore-vuln CVE-2026-137940
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
