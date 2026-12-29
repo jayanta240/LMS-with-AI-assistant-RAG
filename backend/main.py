@@ -313,7 +313,16 @@ def startup():
     init_assistant_upload_approval_db()
     init_password_reset_db()
     print("🚀 Initializing Qdrant...")
-    init_qdrant()
+    try:
+        init_qdrant()
+    except Exception:
+        # Qdrant is an external RAG dependency. Its temporary outage must not
+        # prevent the LMS API (including Admin Copilot and non-RAG features)
+        # from starting. RAG requests will retry initialization through
+        # get_client()/get_embed_model() when Qdrant becomes reachable.
+        logging.getLogger(__name__).exception(
+            "Qdrant is unavailable during startup; continuing without RAG until it recovers"
+        )
 
 
 # -----------------------------
