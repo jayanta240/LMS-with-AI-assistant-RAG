@@ -11,6 +11,7 @@ import {
   Building2,
   Users,
   Clock3,
+  Download,
 } from "lucide-react";
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
@@ -75,6 +76,7 @@ export default function AuditLogsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,6 +136,39 @@ export default function AuditLogsPage() {
     };
   }, [offset, search, refreshKey]);
 
+  async function downloadCsv() {
+    setExporting(true);
+    setError("");
+    try {
+      const token = localStorage.getItem("token");
+      const params = new URLSearchParams({ search });
+      const response = await fetch(
+        `${API_BASE}/api/audit-logs/export?${params.toString()}`,
+        {
+          headers: { Authorization: `Bearer ${token || ""}` },
+          cache: "no-store",
+        }
+      );
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data?.detail || "Unable to download audit logs.");
+      }
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "lms-audit-logs.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to download audit logs.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const pageNumber = Math.floor(offset / PAGE_SIZE) + 1;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -174,7 +209,17 @@ export default function AuditLogsPage() {
               </p>
             </div>
 
-            <div className="relative w-full sm:max-w-sm">
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+              <button
+                type="button"
+                onClick={downloadCsv}
+                disabled={exporting}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60"
+              >
+                <Download size={16} />
+                {exporting ? "Preparing CSV..." : "Download CSV"}
+              </button>
+              <div className="relative w-full sm:max-w-sm">
               <Search
                 size={16}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -188,6 +233,7 @@ export default function AuditLogsPage() {
                 placeholder="Search people, actions, modules, IDs or endpoints..."
                 className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
               />
+              </div>
             </div>
           </div>
 
