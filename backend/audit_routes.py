@@ -1,4 +1,8 @@
+import csv
+import io
+
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 
 from services.auth_dependency import get_current_user
 from services.postgres_db import get_db_connection
@@ -161,3 +165,91 @@ def get_audit_logs(
         })
 
     return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+
+@router.get("/api/audit-logs/export")
+def export_audit_logs_csv(
+    search: str = Query(default="", max_length=120),
+    current_user=Depends(get_current_user),
+):
+    """Download every audit event visible to the authenticated user's scope."""
+    role = str(current_user.get("role") or "").lower()
+    conditions = []
+    params = []
+
+    if role == "super_admin":
+        pass
+    elif role == "company_admin":
+        company_id = current_user.get("company_id")
+        if company_id is None:
+            raise HTTPException(status_code=403, detail="Your account is not associated with a company.")
+        conditions.append("a.company_id = %s")
+        params.append(company_id)
+    elif role == "department_head":
+        company_id = current_user.get("company_id")
+        department_id = current_user.get("department_id")
+        if company_id is None or department_id is None:
+            raise HTTPException(status_code=403, detail="Your account is not assigned to a department.")
+        conditions.extend(["a.company_id = %s", "a.department_id = %s"])
+        params.extend([company_id, department_id])
+    else:
+        raise HTTPException(status_code=403, detail="You do not have permission to export audit logs.")
+
+    search_text = search.strip()
+    if search_text:
+        conditions.append("""
+            (
+                COALESCE(u.name, '') ILIKE %s OR
+                COALESCE(a.actor_email, '') ILIKE %s OR
+                a.action ILIKE %s OR
+                COALESCE(c.company_name, '') ILIKE %s OR
+                COALESCE(d.department_name, '') ILIKE %s OR
+                COALESCE(a.resource, '') ILIKE %s OR
+                COALESCE(a.resource_id, '') ILIKE %s OR
+                COALESCE(a.endpoint, '') ILIKE %s
+            )
+        """)
+        pattern = f"%{search_text}%"
+        params.extend([pattern] * 8)
+
+    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(f"""
+                SELECT
+                    a.id, a.created_at,
+                    COALESCE(u.name, a.actor_email, 'Unknown user'),
+                    COALESCE(a.actor_email, ''), COALESCE(a.actor_role, ''),
+                    COALESCE(c.company_name, ''), COALESCE(d.department_name, ''),
+                    COALESCE(a.action, ''), COALESCE(a.resource, ''),
+                    COALESCE(a.resource_id, ''), COALESCE(a.method, ''),
+                    COALESCE(a.endpoint, ''), a.status_code,
+                    COALESCE(a.ip_address, ''), COALESCE(a.user_agent, '')
+                FROM audit_logs a
+                LEFT JOIN users u ON u.id = a.actor_user_id
+                LEFT JOIN companies c ON c.id = a.company_id
+                LEFT JOIN departments d ON d.id = a.department_id
+                {where_clause}
+                ORDER BY a.created_at DESC, a.id DESC
+            """, tuple(params))
+            rows = cursor.fetchall()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow([
+        "Event ID", "Date & Time", "User", "Email", "Role", "Company",
+        "Department", "Action", "Resource", "Resource ID", "HTTP Method",
+        "Endpoint", "Status Code", "IP Address", "User Agent",
+    ])
+    for row in rows:
+        writer.writerow([
+            value.isoformat() if hasattr(value, "isoformat") else value
+            for value in row
+        ])
+
+    output.seek(0)
+    return StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="lms-audit-logs.csv"'},
+    )
